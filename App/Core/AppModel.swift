@@ -252,13 +252,23 @@ final class AppModel {
         today = Day.today()
         changed()
     }
-    /// Adds evidence and lets the reducer keep what matters.
-    private func add(_ sightings: [Sighting]) {
+    private func add(_ sightings: [Sighting]) async {
         guard !sightings.isEmpty else { return }
         guard storage == .ready else { parked += sightings; return }
-        archive.sightings = EvidenceReducer.reduce(archive.sightings + sightings)
+        guard await reduce({ $0 + sightings }) else { return }
         today = Day.today()
         changed()
+    }
+    /// Changes the evidence and lets the reducer keep what matters, off the main actor: it looks up the borders. False when the archive
+    /// was replaced meanwhile.
+    private func reduce(_ change: @escaping @Sendable ([Sighting]) -> [Sighting]) async -> Bool {
+        while true {
+            let base = archive.sightings, begun = generation
+            let reduced = await Task.detached { EvidenceReducer.reduce(change(base)) }.value
+            guard begun == generation, !Task.isCancelled else { return false }
+            // Other evidence may have come during the work: start again with it.
+            if archive.sightings == base { archive.sightings = reduced; return true }
+        }
     }
     private func replaceArchive(with new: Archive, folder change: FolderChange) {
         generation += 1
@@ -281,17 +291,18 @@ final class AppModel {
         let start = generation
         do {
             let loaded = try await vault.load()
-            guard generation == start else { return } // Replaced by a backup meanwhile.
+            guard generation == start, storage != .ready else { return } // A backup or another reload came first.
             archive = loaded
             saved = loaded
             storage = .ready
             problem = nil
         } catch {
-            guard generation == start else { return }
+            guard generation == start, storage != .ready else { return }
             // Home must show the problem, not the welcome screens of a new user. Nothing is written in this state.
             storage = .unreadable
             archive.settings.onboarded = true
-            problem = String(localized: "Threshold cannot read its data. It keeps the file as it is and saves nothing for now. Restart your iPhone, or restore a backup.")
+            problem = (error as? any LocalizedError)?.errorDescription
+                ?? String(localized: "Threshold cannot read its data. It keeps the file as it is and saves nothing for now. Restart your iPhone, or restore a backup.")
         }
     }
     /// The file cannot be read between a restart of the phone and its first unlock, so try again.
@@ -301,7 +312,7 @@ final class AppModel {
         guard storage == .ready else { return }
         let late = parked
         parked = []
-        if late.isEmpty { refreshDay() } else { add(late) }
+        if late.isEmpty { refreshDay() } else { await add(late) }
     }
 
     /// One write at a time. Changes that come during a write go together in the next one.
@@ -333,7 +344,8 @@ final class AppModel {
                 saved = archive
                 problem = nil
             } catch {
-                problem = String(localized: "Threshold cannot save your days. Check that your iPhone has free storage.")
+                problem = (error as? any LocalizedError)?.errorDescription
+                    ?? String(localized: "Threshold cannot save your days. Check that your iPhone has free storage.")
             }
         }
         let (new, isNew) = await Task.detached { () -> (Snapshot?, Bool) in
@@ -379,7 +391,7 @@ final class AppModel {
             let before = presence?.country
             switch event {
             case .fixes(let fixes): for fix in fixes { await take(fix, mayImprove: fix == fixes.last) }
-            case .visit(let visit): add(await Self.sightings(of: visit).filter { FixRules.isWelcome($0.0, isCertain: $0.1, among: archive.sightings) }.map(\.0))
+            case .visit(let visit): await add(Self.sightings(of: visit))
             case .permission: break
             }
             await announceBorder(from: before)
@@ -399,23 +411,25 @@ final class AppModel {
 
     private func take(_ fix: RawFix, mayImprove: Bool) async {
         guard FixRules.isUsable(fix, after: newestFix, now: Date()) else { return }
-        var (sighting, isCertain) = await Self.sighting(of: fix)
+        let (first, isCertain) = await Self.sighting(of: fix)
+        var sighting = first
         if !isCertain, mayImprove, let better = await location?.fix(accuracy: kCLLocationAccuracyHundredMeters, within: 10),
            FixRules.isUsable(better, after: newestFix, now: Date()), better.accuracy < fix.accuracy {
-            (sighting, isCertain) = await Self.sighting(of: better)
+            sighting = await Self.sighting(of: better).0
         }
-        if FixRules.isWelcome(sighting, isCertain: isCertain, among: archive.sightings) { add([sighting]) }
+        // Still doubtful? The reducer lets it name the country of an empty day, but not add one to a day that has evidence.
+        await add([sighting])
     }
     /// The borders take a moment to load, so the lookup stays off the main actor.
     @concurrent private static func sighting(of fix: RawFix) async -> (Sighting, Bool) {
         (Sighting(instant: fix.instant, coordinate: fix.coordinate, source: .live, accuracy: fix.accuracy),
          CountryIndex.shared.match(fix.coordinate).isCertain(accuracy: fix.accuracy))
     }
-    @concurrent private static func sightings(of visit: RawVisit) async -> [(Sighting, Bool)] {
-        let match = CountryIndex.shared.match(visit.coordinate), zone = CountryIndex.shared.timeZone(at: visit.coordinate, in: match.country)
+    @concurrent private static func sightings(of visit: RawVisit) async -> [Sighting] {
+        let country = CountryIndex.shared.match(visit.coordinate).country, zone = CountryIndex.shared.timeZone(at: visit.coordinate, in: country)
         return VisitRules.instants(of: visit, in: zone, now: Date()).map {
-            (Sighting(instant: $0, day: Day($0, in: zone), timeZoneID: zone.identifier, country: match.country, coordinate: visit.coordinate,
-                      source: .visit, accuracy: visit.accuracy), match.isCertain(accuracy: visit.accuracy))
+            Sighting(instant: $0, day: Day($0, in: zone), timeZoneID: zone.identifier, country: country, coordinate: visit.coordinate,
+                     source: .visit, accuracy: visit.accuracy)
         }
     }
     /// Only when the app is not on the screen: there, Home says it already.
@@ -431,10 +445,11 @@ final class AppModel {
     private func catchUp() async {
         guard !isCatchingUp else { return }
         isCatchingUp = true
-        defer { isCatchingUp = false }
         updatePermissions()
         await reload()
         await locate()
+        isCatchingUp = false
+        guard scanning == nil else { return }
         if DeviceState.isScanUnfinished {
             await scan(full: false, isQuiet: false)
         } else if archive.settings.photosReadUntil != nil, Date().timeIntervalSince(lastQuietScan) > 900 {
@@ -448,9 +463,7 @@ final class AppModel {
         await start()
         await reload()
         refreshDay()
-        let before = presence?.country
         await locate()
-        await announceBorder(from: before)
         await saving?.value
     }
     func scanPhotosInBackground() async {
@@ -501,7 +514,13 @@ final class AppModel {
                 Task { @MainActor in self?.showProgress(done: done, total: total) }
             }
             // An empty library where there were photos is a library that does not answer.
-            if !found.read.isEmpty { try await merge(found, full: full, begun: begun) }
+            if !found.read.isEmpty {
+                let isMerged = await reduce { base in
+                    let kept = base.filter { $0.source != .photo || !(full || $0.assetID.map(found.read.contains) == true) }
+                    return kept + PhotoRules.trusted(found.photos, known: kept)
+                }
+                guard isMerged else { throw CancellationError() }
+            }
             guard begun == generation else { throw CancellationError() }
             let until = max(archive.settings.photosReadUntil ?? .distantPast, found.newest ?? .distantPast)
             archive.settings.photosReadUntil = until == .distantPast ? Date() : until
@@ -521,17 +540,6 @@ final class AppModel {
             DeviceState.isScanUnfinished = false
             photoScan = error is CancellationError ? .idle : .failed(String(localized: "The photos could not be read. Try again."))
         }
-    }
-    private func merge(_ found: PhotoScanner.Found, full: Bool, begun: Int) async throws {
-        let base = archive.sightings
-        let reduced = await Task.detached {
-            let kept = base.filter { $0.source != .photo || !(full || $0.assetID.map(found.read.contains) == true) }
-            return EvidenceReducer.reduce(kept + PhotoRules.trusted(found.photos, known: kept))
-        }.value
-        guard begun == generation, !Task.isCancelled else { throw CancellationError() }
-        // A fix may have come during the work.
-        let known = Set(base.map(\.id)), late = archive.sightings.filter { !known.contains($0.id) }
-        archive.sightings = late.isEmpty ? reduced : EvidenceReducer.reduce(reduced + late)
     }
     private func showProgress(done: Int, total: Int) {
         if case .running(let before, _) = photoScan, done >= before { photoScan = .running(done: done, total: total) }

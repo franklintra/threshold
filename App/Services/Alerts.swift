@@ -55,7 +55,7 @@ import UserNotifications
         try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
-    /// 10:00 wherever the phone is that day. The calendar is named, because the phone may use a Buddhist or a Japanese one.
+    /// 10:00 local. The calendar is named, because the phone may use a Buddhist or a Japanese one.
     private static func components(_ day: Day) -> DateComponents {
         let (year, month, dayOfMonth) = day.ymd
         return DateComponents(calendar: Calendar(identifier: .gregorian), year: year, month: month, day: dayOfMonth, hour: AlertPlan.hour)

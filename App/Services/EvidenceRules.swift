@@ -31,13 +31,6 @@ enum FixRules {
         fix.accuracy >= 0 && !isInFlight(speed: fix.speed, altitude: fix.altitude)
             && fix.instant > (newest ?? .distantPast) && fix.instant < now.addingTimeInterval(300)
     }
-
-    /// A doubtful position (near a border, or over 5 km wide) can confirm a day or start one, but not add a country to it.
-    static func isWelcome(_ sighting: Sighting, isCertain: Bool, among known: [Sighting]) -> Bool {
-        if isCertain, (sighting.accuracy ?? 0) <= 5_000 { return true }
-        let countries = Set(known.lazy.filter { $0.day == sighting.day }.map(\.country))
-        return countries.isEmpty || countries.contains(sighting.country)
-    }
 }
 
 enum VisitRules {
@@ -71,7 +64,7 @@ enum PhotoRules {
     }
     private static let oldest = Day(2007, 1, 1).noonUTC
 
-    /// The camera adds its photo at once. A synced one keeps that date.
+    /// The camera adds its photo at once, and a video when it ends: `taken` is then its end.
     static func isLate(taken: Date, added: Date?) -> Bool { added.map { $0.timeIntervalSince(taken) > 600 } ?? false }
 
     /// Drops the late photos that the phone itself contradicts: it has evidence of its own that day, and none in that country from the

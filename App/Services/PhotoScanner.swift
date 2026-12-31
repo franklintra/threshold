@@ -102,7 +102,7 @@ enum PhotoScanner {
                 guard PhotoRules.isUsable(taken: taken, coordinate: place, speed: location.speed, altitude: location.altitude, now: now) else { return }
                 let sighting = Sighting(instant: taken, coordinate: place, source: .photo,
                                         accuracy: location.horizontalAccuracy > 0 ? location.horizontalAccuracy : nil, assetID: asset.localIdentifier)
-                found.photos.append(.init(sighting: sighting, isLate: PhotoRules.isLate(taken: taken, added: asset.addedDate)))
+                found.photos.append(.init(sighting: sighting, isLate: PhotoRules.isLate(taken: taken.addingTimeInterval(asset.duration), added: asset.addedDate)))
             }
             switch batch {
             case .range(let all, let range):

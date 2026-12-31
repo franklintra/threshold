@@ -33,16 +33,16 @@ enum AlertPlan {
     static func day(of rule: Rule, daysLeft left: Int, ledger: Ledger, today: Day, evaluate: Evaluate) -> Day? {
         let target = rule.limit - left
         guard left >= 0, target > 0 else { return nil }
-        if evaluate(rule, ledger, today).used >= target {
-            let yesterday = Ledger(records: Array(ledger.records.prefix { $0.day < today }))
-            return evaluate(rule, yesterday, today.advanced(by: -1)).used < target ? today : nil
-        }
         // The engine already simulates a stay: ask it about a rule with a lower limit. `target` days are used on the day a goal of
         // `target` is reached, or on the first day over a limit of `target - 1`.
         var nearer = rule
         nearer.limit = rule.goal == .reach ? target : target - 1
-        let horizon = evaluate(nearer, ledger, today).horizon
-        return rule.goal == .reach ? horizon : horizon?.advanced(by: 1)
+        let now = evaluate(nearer, ledger, today), isPast: RuleEvaluation.State = rule.goal == .reach ? .reached : .exceeded
+        if now.state == isPast {
+            let yesterday = Ledger(records: Array(ledger.records.prefix { $0.day < today }))
+            return evaluate(nearer, yesterday, today.advanced(by: -1)).state == isPast ? nil : today
+        }
+        return rule.goal == .reach ? now.horizon : now.horizon?.advanced(by: 1)
     }
 
     enum Delivery: Hashable, Sendable { case at(Day), now, done }
