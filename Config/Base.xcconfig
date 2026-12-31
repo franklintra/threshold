@@ -1,0 +1,5 @@
+// Your own values go in Config/Local.xcconfig (not in Git):
+//   APP_BUNDLE_ID = com.example.threshold
+//   DEVELOPMENT_TEAM = ABCDE12345
+APP_BUNDLE_ID = org.tranie.threshold
+#include? "Local.xcconfig"

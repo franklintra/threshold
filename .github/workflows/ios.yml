@@ -1,0 +1,63 @@
+name: iOS
+on:
+  push:
+    branches: [main, 'ci/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift test --package-path ThresholdKit
+  strings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 Tools/strings.py --check
+  app:
+    # A faster Mac when the repository variable MAC_RUNNER names one; GitHub's own otherwise.
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select the newest Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          if [ -n "$latest" ]; then sudo xcode-select -s "$latest"; fi
+          xcodebuild -version
+      - run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - run: python3 Tools/strings.py && xcodegen generate
+      - name: Build for the simulator
+        run: |
+          mkdir -p build
+          # Signed ad hoc: the simulator gives the keychain only to an app with entitlements.
+          xcodebuild -project Threshold.xcodeproj -scheme Threshold -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- build \
+            > build/simulator.log 2>&1 || { grep -E 'error:|BUILD' build/simulator.log | sort -u; exit 1; }
+          grep -E 'warning:' build/simulator.log | sort -u | head -30 || true
+      - name: Build for devices
+        run: |
+          xcodebuild -project Threshold.xcodeproj -scheme Threshold -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build \
+            > build/device.log 2>&1 || { grep -E 'error:|BUILD' build/device.log | sort -u; exit 1; }
+          mkdir build/package
+          ditto build/dd/Build/Products/Release-iphoneos/Threshold.app build/package/Threshold.app
+          ditto Entitlements build/package/Entitlements
+          ditto -c -k build/package build/Threshold-iOS.zip
+      - uses: actions/upload-artifact@v7
+        with: {name: 'Threshold-iOS-${{ github.sha }}', path: build/Threshold-iOS.zip, compression-level: 0, retention-days: 14}
+      - name: Pictures of every screen
+        run: |
+          Tools/run-simulator.sh build/dd/Build/Products/Debug-iphonesimulator/Threshold.app iPhone
+          Tools/run-simulator.sh build/dd/Build/Products/Debug-iphonesimulator/Threshold.app iPad
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'shots-${{ github.sha }}', path: "build/shots/\nbuild/crash/\nbuild/*.log", retention-days: 7}

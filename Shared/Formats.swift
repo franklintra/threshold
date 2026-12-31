@@ -1,0 +1,24 @@
+import SwiftUI
+import ThresholdKit
+
+extension Day {
+    /// Formats the civil date itself. Always use this: `Date.formatted` would shift it with the phone's time zone.
+    func formatted(_ style: Date.FormatStyle = .init().day().month(.wide)) -> String {
+        var style = style
+        style.timeZone = .gmt
+        return noonUTC.formatted(style)
+    }
+}
+
+extension CountryCode {
+    var localizedName: String { self == .internationalWaters ? String(localized: "International waters") : name() }
+}
+
+extension Rule {
+    /// The user's name for the rule, or the preset's, or the countries.
+    var displayName: String {
+        if !name.isEmpty { return name }
+        if let preset = RuleCatalog.preset(presetID) { return String(localized: String.LocalizationValue(preset.name)) }
+        return countries.map(\.localizedName).formatted(.list(type: .and, width: .narrow))
+    }
+}
