@@ -1,6 +1,8 @@
+import CoreLocation
 import Observation
 import SwiftUI
 import ThresholdKit
+import WidgetKit
 
 /// The one source of truth of the app. Views read its properties and call its methods; they never touch a service or the vault.
 @MainActor @Observable
@@ -87,14 +89,37 @@ final class AppModel {
     func deleteRule(_ id: UUID) { archive.rules.removeAll { $0.id == id }; changed() }
     func moveRules(from: IndexSet, to: Int) { archive.rules.move(fromOffsets: from, toOffset: to); changed() }
 
-    // MARK: Permissions and scans (services: platform agent)
+    // MARK: Permissions and scans
 
     /// Asks for "While using", then at once for "Always".
-    func requestLocation() async {}
-    func requestPhotos() async {}
-    func requestNotifications() async {}
+    func requestLocation() async {
+        guard !isDemo else { return }
+        prepare()
+        await location?.ask()
+        updatePermissions()
+        Task { await locate() }
+    }
+    func requestPhotos() async {
+        guard !isDemo else { return }
+        await PhotoScanner.ask()
+        updatePermissions()
+    }
+    /// A user who says yes to the system wants the alerts, so it also turns them on.
+    func requestNotifications() async {
+        guard !isDemo else { return }
+        let before = await alerts.permission()
+        await alerts.ask()
+        notificationPermission = await alerts.permission()
+        if before == .notAsked, notificationPermission == .granted { setAlerts(true) }
+    }
     /// Reads the date and place of the photos. `full` reads the whole library again.
-    func scanPhotos(full: Bool = false) async {}
+    func scanPhotos(full: Bool = false) async {
+        guard !isDemo else { return }
+        await start()
+        await scan(full: full, isQuiet: false)
+    }
+    /// Stops the scan. What the archive knew before stays.
+    func cancelPhotoScan() { scanning?.cancel() }
     func setAlerts(_ on: Bool) { archive.settings.alertsEnabled = on; changed() }
     func setLongestInferredGap(_ days: Int) { archive.settings.ledger.longestInferredGap = days; changed() }
     func finishOnboarding() { archive.settings.onboarded = true; changed() }
@@ -106,7 +131,10 @@ final class AppModel {
         Export.daysCSV(ledger: ledger, archive: archive, range: year.map { Day.startOfYear($0)...Day.endOfYear($0) })
     }
     /// Replaces everything with a backup.
-    func restore(_ data: Data) throws { archive = try Export.archive(fromJSON: data); changed() }
+    func restore(_ data: Data) throws {
+        let backup = try Export.archive(fromJSON: data)
+        replaceArchive(with: backup, folder: storage == .unreadable ? .setAside : .keep)
+    }
     /// Adds the days of a CSV as the user's own. Returns how many.
     @discardableResult func importCSV(_ text: String) throws -> Int {
         let days = try Export.overrides(fromCSV: text), set = Set(days.map(\.day))
@@ -116,20 +144,60 @@ final class AppModel {
         return days.count
     }
     /// Erases the evidence, the corrections and the rules.
-    func eraseEverything() { let onboarded = isOnboarded; archive = Archive(); archive.settings.onboarded = onboarded; changed() }
+    func eraseEverything() {
+        var empty = Archive()
+        empty.settings.onboarded = isOnboarded
+        if !isDemo { DeviceState.erase() }
+        replaceArchive(with: empty, folder: .erase)
+    }
 
     // MARK: Life
 
-    /// Loads the archive and starts the services. Called once, also when iOS starts the app in the background for a location.
+    /// What must exist before the launch ends: iOS then hands over the location, the notification or the background task it started the app for.
+    func prepare() {
+        guard !isDemo, location == nil else { return }
+        alerts.listen()
+        BackgroundRefresh.register()
+        location = LocationService { [weak self] in self?.received($0) }
+        observe(UIApplication.significantTimeChangeNotification) { $0.refreshDay() }
+        observe(UIApplication.protectedDataDidBecomeAvailableNotification) { model in Task { await model.reload() } }
+        observe(UIApplication.didEnterBackgroundNotification) { _ in Task { await BackgroundRefresh.schedule() } }
+    }
+    private func observe(_ name: Notification.Name, _ action: @escaping @MainActor @Sendable (AppModel) -> Void) {
+        NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { if let self { action(self) } }
+        }
+    }
+
+    /// Loads the archive and starts the services, also when iOS starts the app in the background for a location. Later calls wait for the first.
     func start() async {
-        isLoaded = true
-        changed()
+        guard !isDemo else { return }
+        prepare()
+        if starting == nil {
+            starting = Task {
+                let time = BackgroundTime("start")
+                await load()
+                updatePermissions()
+                isLoaded = true
+                refreshDay()
+                await BackgroundRefresh.schedule()
+                if UIApplication.shared.applicationState == .active { Task { await catchUp() } }
+                await saving?.value
+                time.end()
+            }
+        }
+        await starting?.value
     }
     /// The app is in front again, or the date changed.
-    func refresh() { today = Day.today(); changed() }
+    func refresh() {
+        guard !isDemo, isLoaded else { return }
+        refreshDay()
+        Task { await catchUp() }
+    }
 
     /// Fills the model with a made-up year, for previews and simulator pictures. It never saves.
     func loadDemo() {
+        storage = .demo
         archive = SampleData.archive
         ledger = SampleData.ledger
         today = SampleData.today
@@ -139,9 +207,333 @@ final class AppModel {
         isLoaded = true
     }
 
-    /// Recomputes what depends on the archive. The platform agent adds: save, snapshot, widgets, alerts.
+    // MARK: Private state
+
+    private enum Storage { case notLoaded, ready, unreadable, demo }
+    /// What to do with the files on disk before the next write.
+    private enum FolderChange { case keep, setAside, erase }
+
+    @ObservationIgnored private var storage = Storage.notLoaded
+    @ObservationIgnored private var folderChange = FolderChange.keep
+    @ObservationIgnored private var vault = AppModel.newVault()
+    @ObservationIgnored private var location: LocationService?
+    @ObservationIgnored private let alerts = Alerts()
+    @ObservationIgnored private var starting: Task<Void, Never>?
+    @ObservationIgnored private var saving: Task<Void, Never>?
+    @ObservationIgnored private var needsSave = false
+    @ObservationIgnored private var saved: Archive?
+    @ObservationIgnored private var snapshot: Snapshot?
+    @ObservationIgnored private var scanning: Task<Void, Never>?
+    @ObservationIgnored private var isCatchingUp = false
+    @ObservationIgnored private var lastQuietScan = Date.distantPast
+    /// Evidence that came while the vault could not be read, for example before the first unlock after a restart.
+    @ObservationIgnored private var parked: [Sighting] = []
+    /// Changes when the whole archive is replaced, so that a scan begun before does not write into the new one.
+    @ObservationIgnored private var generation = 0
+
+    private var isDemo: Bool { storage == .demo }
+    private static let folder = URL.applicationSupportDirectory.appending(path: "Threshold", directoryHint: .isDirectory)
+    private static func newVault() -> Vault { Vault(url: folder.appending(path: "archive.json")) }
+
+    // MARK: Changes
+
+    /// Recomputes what depends on the archive, then saves it and tells the widgets and the alerts.
     private func changed() {
         ledger = LedgerBuilder.build(sightings: archive.sightings, overrides: archive.overrides, through: today, settings: archive.settings.ledger)
+        let colors = Derived.colors(archive.settings.colors, for: ledger)
+        if colors != archive.settings.colors { archive.settings.colors = colors }
         statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
+        guard !isDemo else { return }
+        presence = Derived.presence(ledger: ledger, sightings: archive.sightings, today: today)
+        save()
+    }
+    private func refreshDay() {
+        guard isLoaded, !isDemo else { return }
+        today = Day.today()
+        changed()
+    }
+    /// Adds evidence and lets the reducer keep what matters.
+    private func add(_ sightings: [Sighting]) {
+        guard !sightings.isEmpty else { return }
+        guard storage == .ready else { parked += sightings; return }
+        archive.sightings = EvidenceReducer.reduce(archive.sightings + sightings)
+        today = Day.today()
+        changed()
+    }
+    private func replaceArchive(with new: Archive, folder change: FolderChange) {
+        generation += 1
+        scanning?.cancel()
+        archive = new
+        if !isDemo {
+            // The user chose what the archive holds, so the file that could not be read no longer stands in the way.
+            storage = .ready
+            parked = []
+            problem = nil
+            if change != .keep { folderChange = change }
+        }
+        changed()
+    }
+
+    // MARK: Vault
+
+    private func load() async {
+        try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
+        let start = generation
+        do {
+            let loaded = try await vault.load()
+            guard generation == start else { return } // Replaced by a backup meanwhile.
+            archive = loaded
+            saved = loaded
+            storage = .ready
+            problem = nil
+        } catch {
+            guard generation == start else { return }
+            // Home must show the problem, not the welcome screens of a new user. Nothing is written in this state.
+            storage = .unreadable
+            archive.settings.onboarded = true
+            problem = String(localized: "Threshold cannot read its data. It keeps the file as it is and saves nothing for now. Restart your iPhone, or restore a backup.")
+        }
+    }
+    /// The file cannot be read between a restart of the phone and its first unlock, so try again.
+    private func reload() async {
+        guard storage == .unreadable else { return }
+        await load()
+        guard storage == .ready else { return }
+        let late = parked
+        parked = []
+        if late.isEmpty { refreshDay() } else { add(late) }
+    }
+
+    /// One write at a time. Changes that come during a write go together in the next one.
+    private func save() {
+        guard storage == .ready else { return }
+        needsSave = true
+        guard saving == nil else { return }
+        saving = Task {
+            let time = BackgroundTime("save")
+            while needsSave {
+                needsSave = false
+                await write()
+            }
+            saving = nil
+            time.end()
+        }
+    }
+    private func write() async {
+        let archive = archive, ledger = ledger, today = today, country = presence?.country, place = presence?.place, old = snapshot
+        let change = folderChange
+        if archive != saved || change != .keep {
+            folderChange = .keep
+            if change != .keep {
+                await Self.apply(change, to: Self.folder)
+                vault = Self.newVault() // The old one may remember the files that were there.
+            }
+            do {
+                try await vault.save(archive)
+                saved = archive
+                problem = nil
+            } catch {
+                problem = String(localized: "Threshold cannot save your days. Check that your iPhone has free storage.")
+            }
+        }
+        let (new, isNew) = await Task.detached { () -> (Snapshot?, Bool) in
+            let new = Snapshot(ledger: ledger, rules: archive.rules, colors: archive.settings.colors, currentCountry: country, currentPlace: place)
+            guard Derived.needsReload(old: old ?? SnapshotStore.read(), new: new) else { return (new, false) }
+            return SnapshotStore.write(new) ? (new, true) : (old, false)
+        }.value
+        snapshot = new
+        if isNew { WidgetCenter.shared.reloadAllTimelines() }
+
+        let plan = archive.settings.alertsEnabled
+            ? await Task.detached { AlertPlan.plan(rules: archive.rules, ledger: ledger, country: country, today: today) }.value : []
+        await alerts.schedule(plan, today: today)
+    }
+    @concurrent private static func apply(_ change: FolderChange, to folder: URL) async {
+        let files = FileManager.default
+        switch change {
+        case .keep: return
+        case .setAside: try? files.moveItem(at: folder, to: folder.deletingLastPathComponent().appending(path: "Threshold unreadable \(Int(Date().timeIntervalSince1970))"))
+        case .erase:
+            // The vault keeps its last good copy, and an unreadable folder may lie next to it: "erase" means these too.
+            for item in (try? files.contentsOfDirectory(at: folder.deletingLastPathComponent(), includingPropertiesForKeys: nil)) ?? []
+            where item.lastPathComponent.hasPrefix("Threshold") { try? files.removeItem(at: item) }
+        }
+        try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    // MARK: Permissions
+
+    private func updatePermissions() {
+        if let location { locationPermission = location.permission }
+        photoPermission = PhotoScanner.permission
+        Task { notificationPermission = await alerts.permission() }
+    }
+
+    // MARK: Location
+
+    private func received(_ event: LocationService.Event) {
+        if case .permission = event { return updatePermissions() }
+        let time = BackgroundTime("location")
+        Task {
+            await start()
+            let before = presence?.country
+            switch event {
+            case .fixes(let fixes): for fix in fixes { await take(fix, mayImprove: fix == fixes.last) }
+            case .visit(let visit): add(await Self.sightings(of: visit).filter { FixRules.isWelcome($0.0, isCertain: $0.1, among: archive.sightings) }.map(\.0))
+            case .permission: break
+            }
+            await announceBorder(from: before)
+            await saving?.value
+            time.end()
+        }
+    }
+    /// One fix now, unless there is a fresh one.
+    private func locate() async {
+        if let newest = newestFix, Date().timeIntervalSince(newest) < 300 { return }
+        let before = presence?.country
+        guard let fix = await location?.fix(accuracy: kCLLocationAccuracyKilometer, within: 15) else { return }
+        await take(fix, mayImprove: true)
+        await announceBorder(from: before)
+    }
+    private var newestFix: Date? { archive.sightings.lazy.filter { $0.source == .live }.map(\.instant).max() }
+
+    private func take(_ fix: RawFix, mayImprove: Bool) async {
+        guard FixRules.isUsable(fix, after: newestFix, now: Date()) else { return }
+        var (sighting, isCertain) = await Self.sighting(of: fix)
+        if !isCertain, mayImprove, let better = await location?.fix(accuracy: kCLLocationAccuracyHundredMeters, within: 10),
+           FixRules.isUsable(better, after: newestFix, now: Date()), better.accuracy < fix.accuracy {
+            (sighting, isCertain) = await Self.sighting(of: better)
+        }
+        if FixRules.isWelcome(sighting, isCertain: isCertain, among: archive.sightings) { add([sighting]) }
+    }
+    /// The borders take a moment to load, so the lookup stays off the main actor.
+    @concurrent private static func sighting(of fix: RawFix) async -> (Sighting, Bool) {
+        (Sighting(instant: fix.instant, coordinate: fix.coordinate, source: .live, accuracy: fix.accuracy),
+         CountryIndex.shared.match(fix.coordinate).isCertain(accuracy: fix.accuracy))
+    }
+    @concurrent private static func sightings(of visit: RawVisit) async -> [(Sighting, Bool)] {
+        let match = CountryIndex.shared.match(visit.coordinate), zone = CountryIndex.shared.timeZone(at: visit.coordinate, in: match.country)
+        return VisitRules.instants(of: visit, in: zone, now: Date()).map {
+            (Sighting(instant: $0, day: Day($0, in: zone), timeZoneID: zone.identifier, country: match.country, coordinate: visit.coordinate,
+                      source: .visit, accuracy: visit.accuracy), match.isCertain(accuracy: visit.accuracy))
+        }
+    }
+    /// Only when the app is not on the screen: there, Home says it already.
+    private func announceBorder(from before: CountryCode?) async {
+        guard let before, let country = presence?.country, country != before, archive.settings.alertsEnabled,
+              UIApplication.shared.applicationState != .active else { return }
+        let year = Day.startOfYear(today.year)...today
+        await alerts.crossed(into: country, rule: AlertPlan.rule(for: country, among: statuses.map { ($0.rule, $0.evaluation) }),
+                             daysThisYear: ledger.tallies(in: year)[country]?.days ?? 1, today: today)
+    }
+
+    /// The app is in front: what may have changed while it was not there.
+    private func catchUp() async {
+        guard !isCatchingUp else { return }
+        isCatchingUp = true
+        defer { isCatchingUp = false }
+        updatePermissions()
+        await reload()
+        await locate()
+        if DeviceState.isScanUnfinished {
+            await scan(full: false, isQuiet: false)
+        } else if archive.settings.photosReadUntil != nil, Date().timeIntervalSince(lastQuietScan) > 900 {
+            await scan(full: false, isQuiet: true)
+        }
+    }
+
+    // MARK: Background tasks
+
+    func refreshInBackground() async {
+        await start()
+        await reload()
+        refreshDay()
+        let before = presence?.country
+        await locate()
+        await announceBorder(from: before)
+        await saving?.value
+    }
+    func scanPhotosInBackground() async {
+        await start()
+        await reload()
+        refreshDay()
+        if archive.settings.photosReadUntil != nil {
+            await withTaskCancellationHandler { await scan(full: false, isQuiet: true) } onCancel: { Task { @MainActor in self.cancelPhotoScan() } }
+        }
+        await saving?.value
+    }
+
+    // MARK: Photos
+
+    /// One scan at a time. A quiet one, which the user did not ask for, leaves `photoScan` alone.
+    private func scan(full: Bool, isQuiet: Bool) async {
+        while let scanning { await scanning.value }
+        let task = Task {
+            await readPhotos(full: full, isQuiet: isQuiet)
+            scanning = nil
+        }
+        scanning = task
+        await task.value
+    }
+    private func readPhotos(full: Bool, isQuiet: Bool) async {
+        updatePermissions()
+        guard storage == .ready, photoPermission == .granted || photoPermission == .limited else {
+            if !isQuiet { photoScan = .failed(String(localized: "Threshold has no access to your photos. You can allow it in the Settings app.")) }
+            return
+        }
+        let time = BackgroundTime("photos")
+        defer { time.end() }
+        if isQuiet { lastQuietScan = Date() } else { DeviceState.isScanUnfinished = true; photoScan = .running(done: 0, total: 0) }
+
+        let isLimited = photoPermission == .limited, mark = DeviceState.photoMark, token = PhotoScanner.token(), begun = generation
+        let reach: PhotoScanner.Reach
+        // A limited access that changed shows older photos, and no token tells which.
+        if let until = archive.settings.photosReadUntil, !full, !isLimited, mark?.wasLimited != true {
+            // The archive may keep whole seconds only.
+            let isSame = mark.map { abs($0.readUntil.timeIntervalSince(until)) < 1 } ?? false
+            reach = .changes(since: isSame ? mark.flatMap { PhotoScanner.token(from: $0.token) } : nil, orAfter: until)
+        } else {
+            reach = .everything
+        }
+        do {
+            let found = try await PhotoScanner.scan(reach) { [weak self] done, total in
+                guard !isQuiet else { return }
+                Task { @MainActor in self?.showProgress(done: done, total: total) }
+            }
+            // An empty library where there were photos is a library that does not answer.
+            if !found.read.isEmpty { try await merge(found, full: full, begun: begun) }
+            guard begun == generation else { throw CancellationError() }
+            let until = max(archive.settings.photosReadUntil ?? .distantPast, found.newest ?? .distantPast)
+            archive.settings.photosReadUntil = until == .distantPast ? Date() : until
+            changed()
+            if !isQuiet {
+                let kept = archive.sightings.filter { $0.source == .photo }
+                photoScan = .finished(photos: found.photos.count, days: Set(kept.map(\.day)).count, countries: Set(kept.map(\.country)).subtracting([.internationalWaters]).count)
+                DeviceState.isScanUnfinished = false
+            }
+            await saving?.value
+            // Only once the archive is safe, or a crash here would lose these photos until a full scan.
+            if problem == nil, begun == generation, let token, let until = archive.settings.photosReadUntil {
+                DeviceState.photoMark = .init(token: token, readUntil: until, wasLimited: isLimited)
+            }
+        } catch {
+            guard !isQuiet else { return }
+            DeviceState.isScanUnfinished = false
+            photoScan = error is CancellationError ? .idle : .failed(String(localized: "The photos could not be read. Try again."))
+        }
+    }
+    private func merge(_ found: PhotoScanner.Found, full: Bool, begun: Int) async throws {
+        let base = archive.sightings
+        let reduced = await Task.detached {
+            let kept = base.filter { $0.source != .photo || !(full || $0.assetID.map(found.read.contains) == true) }
+            return EvidenceReducer.reduce(kept + PhotoRules.trusted(found.photos, known: kept))
+        }.value
+        guard begun == generation, !Task.isCancelled else { throw CancellationError() }
+        // A fix may have come during the work.
+        let known = Set(base.map(\.id)), late = archive.sightings.filter { !known.contains($0.id) }
+        archive.sightings = late.isEmpty ? reduced : EvidenceReducer.reduce(reduced + late)
+    }
+    private func showProgress(done: Int, total: Int) {
+        if case .running(let before, _) = photoScan, done >= before { photoScan = .running(done: done, total: total) }
     }
 }

@@ -15,6 +15,7 @@ struct ThresholdApp: App {
             return
         }
         #endif
+        AppModel.shared.prepare()
         Task { await AppModel.shared.start() }
     }
 
