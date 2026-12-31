@@ -37,6 +37,15 @@ public struct Sighting: Identifiable, Hashable, Codable, Sendable {
         self.id = id; self.instant = instant; self.day = day; self.timeZoneID = timeZoneID; self.country = country
         self.coordinate = coordinate; self.source = source; self.accuracy = accuracy; self.place = place; self.assetID = assetID
     }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(id: try c.value(.id, default: UUID()), instant: try c.decode(Date.self, forKey: .instant), day: try c.decode(Day.self, forKey: .day),
+                  timeZoneID: try c.value(.timeZoneID, default: "GMT"), country: try c.decode(CountryCode.self, forKey: .country),
+                  coordinate: try c.decode(Coordinate.self, forKey: .coordinate), source: try c.decode(Source.self, forKey: .source),
+                  accuracy: try c.decodeIfPresent(Double.self, forKey: .accuracy), place: try c.decodeIfPresent(String.self, forKey: .place),
+                  assetID: try c.decodeIfPresent(String.self, forKey: .assetID))
+    }
 }
 
 /// What the user says about a day. It wins over every sighting.
@@ -46,4 +55,14 @@ public struct DayOverride: Hashable, Codable, Sendable {
     public var countries: [CountryCode]
     public var note: String
     public init(day: Day, countries: [CountryCode], note: String = "") { self.day = day; self.countries = countries; self.note = note }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(day: try c.decode(Day.self, forKey: .day), countries: try c.decode([CountryCode].self, forKey: .countries),
+                  note: try c.value(.note, default: ""))
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// For fields that older files do not have. Synthesized decoders throw on them.
+    func value<T: Decodable>(_ key: Key, default fallback: T) throws -> T { try decodeIfPresent(T.self, forKey: key) ?? fallback }
 }
