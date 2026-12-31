@@ -1,0 +1,10 @@
+{
+  "A newer version of Threshold wrote this file. Update the app to open it.": "Une version plus récente de Threshold a écrit ce fichier. Mets l’app à jour pour l’ouvrir.",
+  "Threshold cannot read its file, and the copy of it is damaged too. Restore a backup.": "Threshold n’arrive pas à lire son fichier, et sa copie est abîmée aussi. Restaure une sauvegarde.",
+  "This file is not a Threshold backup, or it is damaged.": "Ce fichier n’est pas une sauvegarde de Threshold, ou il est abîmé.",
+  "Line %lld: “%@” is not a date like 2026-01-31 or 31/01/2026.": "Ligne %lld : « %@ » n’est pas une date comme 2026-01-31 ou 31/01/2026.",
+  "Line %lld: there is no country after the date.": "Ligne %lld : il n’y a pas de pays après la date.",
+  "Line %lld: “%@” is not a country. Use a code such as CH, or the English name.": "Ligne %lld : « %@ » n’est pas un pays. Écris un code comme CH, ou le nom en anglais.",
+  "Line %lld: a quotation mark is never closed.": "Ligne %lld : un guillemet n’est jamais fermé.",
+  "There is no day in this file.": "Il n’y a aucun jour dans ce fichier."
+}
