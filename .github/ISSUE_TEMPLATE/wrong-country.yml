@@ -1,0 +1,47 @@
+name: A day is in the wrong country
+description: Threshold found the wrong country, or none, for a place.
+title: "Country: "
+labels: [borders]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Do not post your travel history, a backup, a CSV file, a photo or an exact position.** The name of a town near the place is enough.
+  - type: input
+    id: place
+    attributes:
+      label: Approximate place
+      description: A town, a lake, an island or a border crossing nearby. Not an address.
+      placeholder: Near Basel, on the French side
+    validations:
+      required: true
+  - type: input
+    id: found
+    attributes:
+      label: Country that Threshold shows
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Country that is right
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does the position come from?
+      description: Open the day in the app to see it.
+      options: [A photo, The location of the phone, I do not know]
+    validations:
+      required: true
+  - type: dropdown
+    id: situation
+    attributes:
+      label: Where were you?
+      options: [On land, On a coast or an island, On a boat, In a plane, Another situation]
+  - type: input
+    id: version
+    attributes:
+      label: Version of Threshold
+      description: In the settings of the app, under "About".

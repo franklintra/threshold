@@ -1,0 +1,40 @@
+name: A rule is wrong
+description: A preset has a wrong number of days, a wrong period or an old source.
+title: "Rule: "
+labels: [rule]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Describe the rule, not your own situation.
+  - type: input
+    id: rule
+    attributes:
+      label: Which rule?
+      description: The country and the name shown in the app.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what is right?
+      description: For example the number of days, the period, or the days that count.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: A link to the law, the tax office or the immigration office. A blog is not enough.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The sentence of the source that says so
+      description: In its original language.
+  - type: input
+    id: version
+    attributes:
+      label: Version of Threshold
+      description: In the settings of the app, under "About".
