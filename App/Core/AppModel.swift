@@ -172,7 +172,9 @@ final class AppModel {
     func exportJSON() throws -> Data { try Export.json(archive) }
     /// Replaces everything with a backup.
     func restore(_ data: Data) throws {
-        let backup = try Export.archive(fromJSON: data)
+        var backup = try Export.archive(fromJSON: data)
+        // Whether this device keeps a copy in iCloud is not part of the history.
+        backup.settings.cloudID = archive.settings.cloudID
         replaceArchive(with: backup, folder: storage == .unreadable ? .setAside : .keep)
         Task { if await dropUselessPhotos() { changed() } }
     }
