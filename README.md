@@ -1,3 +1,5 @@
+<p><img src="docs/icon/light.svg" width="96" alt="The icon of Threshold: a globe made of small squares"></p>
+
 # Threshold
 
 Threshold is an iPhone and iPad app that counts the days you spend in each country. It uses the location of your phone and the photos you already have, and it warns you before you reach a limit, such as 183 days in a year or 90 days in the Schengen area.
