@@ -98,13 +98,16 @@ public enum EvidenceReducer {
     }
 
     /// Drops the received photos that the phone itself contradicts: it has evidence of its own that day, and none in that country from
-    /// the day before to the day after. They are judged at each reduction, because the evidence of a day can come after the photo.
+    /// the day before to the day after. With a visit that day the days around it do not help: the phone was followed, and someone who
+    /// stays one day longer sends photos too. They are judged at each reduction, because the evidence of a day can come after the photo.
     private static func notContradicted(_ received: [Sighting], by own: [Sighting]) -> [Sighting] {
         guard !received.isEmpty else { return [] }
         var countries: [Day: Set<CountryCode>] = [:]
         for s in own { countries[s.day, default: []].insert(s.country) }
+        let followed = Set(own.lazy.filter { $0.source == .visit }.map(\.day))
         return received.filter { s in
-            countries[s.day] == nil || (-1...1).contains { countries[s.day.advanced(by: $0)]?.contains(s.country) == true }
+            let around = followed.contains(s.day) ? 0...0 : -1...1
+            return countries[s.day] == nil || around.contains { countries[s.day.advanced(by: $0)]?.contains(s.country) == true }
         }
     }
 

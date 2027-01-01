@@ -66,6 +66,9 @@ import Testing
         #expect(reduce([home, photo]) == [home])
         // The phone was there the day after, so the evening before is no surprise.
         #expect(reduce([home, photo, Make.seen(day.advanced(by: 1), "FR")]).count == 3)
+        // Unless a visit says where it was: someone else went there a day earlier.
+        let visit = Make.seen(day, "CH", at: 8, .visit), after = Make.seen(day.advanced(by: 1), "FR")
+        #expect(reduce([visit, photo, after]) == [visit, after])
         // The same photo from the camera of the phone is a day trip.
         #expect(reduce([home, Make.seen(day, "FR", .photo)]).count == 2)
     }
