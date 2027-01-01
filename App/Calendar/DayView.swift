@@ -112,6 +112,7 @@ struct DayView: View {
                                         if i == record.countries.count - 1 { Text("At midnight").foregroundStyle(Palette.secondary) }
                                     }
                                 }
+                                .multilineTextAlignment(.leading) // A borderless button centres its text.
                                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                                 if isLarge { Spacer(minLength: 0) }
                                 if record.countries.count == 1 {
@@ -157,7 +158,6 @@ struct DayView: View {
                 }
             }
             .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.leading)
         }
         .listRowBackground(Palette.surface)
     }

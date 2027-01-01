@@ -33,7 +33,7 @@ A photo someone sent, or a wrong clock, must not create a trip. The reducer drop
 
 ## Look
 
-The mosaic is the signature: one square per day, in the colour of its country. Colour belongs to the countries only; the interface itself is ink on ground (`Palette`). Numbers are large and tabular. Native controls and iOS 26 materials everywhere else: `NavigationStack`, `List`, `.glassEffect` only where the system would use it. Light and dark, Dynamic Type up to the accessibility sizes, VoiceOver labels that say the numbers, Reduce Motion respected. No emoji except country flags. No text under 11 pt.
+The mosaic is the signature: one square per day, in the colour of its country. Colour belongs to the countries only; the interface itself is ink on ground (`Palette`), and so is the accent colour. Switches and sliders take `Palette.control`, or their white knob would vanish in the dark. Numbers are large and tabular. Native controls and iOS 26 materials everywhere else: `NavigationStack`, `List`, `.glassEffect` only where the system would use it. Light and dark, Dynamic Type up to the accessibility sizes, VoiceOver labels that say the numbers, Reduce Motion respected. No emoji except country flags. No text under 11 pt.
 
 Voice: plain, short, sentence case, the words of the user ("days left", "to check"), never of the code ("ledger", "sighting", "override"). In French, "tu". A button says what it does.
 
