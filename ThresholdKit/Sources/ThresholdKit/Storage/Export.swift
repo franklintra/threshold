@@ -17,14 +17,20 @@ public enum Export {
 
     /// Reads "date,countries" (countries split by "+" or ";", more columns ignored) as overrides.
     /// A line with no country is skipped: it says that the day is unknown, not that it counts nowhere. Only `daysCSV` can say the
-    /// second, with the status "manual". Two lines with the same date add up.
+    /// second, with the status "manual". In our own file, the days that are inferred or guessed are skipped too: they would come back as the
+    /// user's word. Two lines with the same date add up.
     public static func overrides(fromCSV text: String) throws -> [DayOverride] {
         var days: [DayOverride] = [], index: [Day: Int] = [:]
-        for (n, row) in try CSVReader.rows(text).enumerated() {
+        let rows = try CSVReader.rows(text)
+        // Ours has the status in the third column of every line, whatever the language of the titles.
+        let states = rows.filter { CSVReader.day($0.cells[0].trimmingCharacters(in: .whitespaces)) != nil && $0.cells.count > 2 }.map { DayStatus(rawValue: $0.cells[2]) }
+        let isOurs = !states.contains(nil)
+        for (n, row) in rows.enumerated() {
             let cells = row.cells.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             if n == 0, !cells[0].unicodeScalars.contains(where: { ("0"..."9").contains($0) }) { continue }
             guard let day = CSVReader.day(cells[0]) else { throw ImportError.badDate(line: row.line, text: cells[0]) }
             guard cells.count > 1 else { throw ImportError.noCountry(line: row.line) }
+            if isOurs, cells.count > 2, [DayStatus.unresolved, .inferred].map(\.rawValue).contains(cells[2]) { continue }
             let countries = try CSVReader.countries(cells[1], line: row.line)
             if countries.isEmpty, cells.count < 3 || cells[2] != DayStatus.manual.rawValue { continue }
             if let i = index[day] {

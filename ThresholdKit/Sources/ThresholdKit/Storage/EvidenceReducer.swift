@@ -3,10 +3,10 @@ import Synchronization
 
 /// Keeps the evidence small: a phone gives thousands of fixes and photos.
 ///
-/// Reducing old evidence with new evidence gives the same days as reducing everything at once, in any split, as long as no sighting
-/// is impossible. For impossible photos it holds when the new evidence is later than the old. A false photo that arrives after its
-/// day was reduced meets one sighting for every three hours of it, so it can stay when its place is less than some 3,000 km away;
-/// a real one is never lost that way.
+/// Reducing old evidence with new evidence gives each day the same proven countries as reducing everything at once, in any split, as long
+/// as no sighting is impossible. For impossible photos it holds when the new evidence is later than the old. A false photo that arrives
+/// after its day was reduced meets one sighting for every three hours of it, so it can stay when its place is less than some 3,000 km
+/// away; a real one is never lost that way.
 public enum EvidenceReducer {
     /// Faster than any airliner, wind included.
     static let topSpeed = 1_100_000.0 / 3_600
@@ -14,6 +14,8 @@ public enum EvidenceReducer {
     static let slack = 10_000.0
     /// A fix worse than this, in metres, does not add a country to a day.
     static let worstAccuracy = 5_000.0
+    /// A photo worse than this, in metres, was taken in a plane or far from any antenna: its place is the last one the phone knew.
+    static let worstPhotoAccuracy = 25_000.0
     /// The first sighting of each such part of the day stays, in seconds: a false photo that comes later must still meet a witness.
     static let witnessInterval = 10_800.0
 
@@ -23,7 +25,7 @@ public enum EvidenceReducer {
     public static func reduce(_ sightings: [Sighting]) -> [Sighting] { reduce(sightings, borderDistance: BorderDistances.shared.distance) }
 
     static func reduce(_ sightings: [Sighting], borderDistance: (Coordinate) -> Double) -> [Sighting] {
-        var sorted = sightings.sorted(by: precedes)
+        var sorted = sightings.filter { !isUseless($0) }.sorted(by: precedes)
         dropRepeats(&sorted)
         // The phone's own evidence first: a photo that someone sent says nothing against it.
         var kept = dropImpossible(sorted.filter { !isReceived($0) }) { $0.source == .photo }
@@ -34,6 +36,9 @@ public enum EvidenceReducer {
     }
     /// Whether a fix may come from the other side of a border, so that a better one is worth asking for.
     public static func isVague(_ fix: Sighting) -> Bool { isVague(fix, BorderDistances.shared.distance) }
+
+    /// A photo that the next reduction drops, whatever the other evidence says.
+    public static func isUseless(_ s: Sighting) -> Bool { s.source == .photo && (s.accuracy ?? 0) > worstPhotoAccuracy }
 
     private static func isReceived(_ s: Sighting) -> Bool { s.isReceived == true }
     /// Keeps of each day the indices that `choose` gives, in the same order.

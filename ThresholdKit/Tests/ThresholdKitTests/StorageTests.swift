@@ -119,29 +119,39 @@ import Testing
     }
 
     @Test func givesTheLedgerBack() throws {
-        let ledger = Make.ledger(from: date("2026-05-01"), "CH CH CH+FR ~FR ~FR ?FR+IT . - IT"), snapshot = snapshot(ledger, SampleData.rules, current: "IT")
-        #expect(snapshot.runs.count == 7)
-        #expect(snapshot.ledger(through: date("2026-05-09")) == ledger)
+        let ledger = Make.ledger(from: date("2026-05-01"), "CH CH ch+FR FR ~FR FR?FR+IT FR+IT?FR+IT . - IT IT!US IT+fr"), snapshot = snapshot(ledger, SampleData.rules, current: "IT")
+        #expect(snapshot.runs.count == 11)
+        #expect(snapshot.ledger(through: date("2026-05-12")) == ledger)
         #expect(try coded(snapshot).0 == snapshot)
         #expect(try coded(self.snapshot(Ledger())).0.ledger(through: date("2026-05-09")) == Ledger())
+    }
+    @Test func theWordOfAnOlderAppStillReads() throws {
+        let old = try JSONDecoder().decode(Snapshot.self, from: Data(#"{"written":0,"start":"2026-05-01","days":"o1:CH u2:?CH+FR o1:FR"}"#.utf8))
+        #expect(old.ledger(through: date("2026-05-04")) == Make.ledger(from: date("2026-05-01"), "CH ?CH+FR ?CH+FR FR"))
+        let record = try JSONDecoder().decode(DayRecord.self, from: Data(#"{"day":"2026-05-01","status":"observed","countries":["CH"],"candidates":[]}"#.utf8))
+        #expect(record == DayRecord(day: date("2026-05-01"), status: .observed, countries: ["CH"]))
     }
     @Test func aDamagedRunIsAnError() {
         #expect(throws: (any Error).self) { try JSONDecoder().decode(Snapshot.self, from: Data(#"{"written":0,"start":"2026-05-01","days":"o1:CH x2:FR"}"#.utf8)) }
     }
     /// The widget alone, days after the app, must say what the app would say.
     @Test func goesOnLikeTheApp() {
-        let sightings = [Make.seen(date("2026-05-01"), "FR"), Make.seen(date("2026-05-03"), "CH")]
-        for overrides in [[], [DayOverride(day: date("2026-05-04"), countries: [])]] {
-            for written in 4...25 {
-                func app(_ today: Day) -> Ledger { LedgerBuilder.build(sightings: sightings, overrides: overrides, through: today) }
-                let snapshot = snapshot(app(Day(2026, 5, written)))
+        // A journey overnight, a gap between two countries, a lone photo, then nothing more.
+        let days = [("IT", 1, 20), ("FR", 2, 18), ("CH", 5, 12)].map { Make.seen(Day(2026, 5, $0.1), $0.0, at: $0.2) }
+        let sightings = days + [Make.seen(date("2026-05-06"), "US", .photo), Make.seen(date("2026-05-07"), "CH")]
+        for (overrides, gap) in [([], 14), ([], 3), ([], 0), ([DayOverride(day: date("2026-05-08"), countries: [])], 14), ([DayOverride(day: date("2026-05-08"), countries: ["CH", "IT"])], 3)] {
+            for written in 8...29 {
+                func app(_ today: Day) -> Ledger { LedgerBuilder.build(sightings: sightings, overrides: overrides, through: today, settings: .init(longestInferredGap: gap)) }
+                let ledger = app(Day(2026, 5, written))
+                var snapshot = snapshot(ledger, current: ledger.records.last.flatMap { $0.status == .unresolved ? nil : $0.countries.last })
+                snapshot.longestInferredGap = gap
                 for later in 0...20 { #expect(snapshot.ledger(through: Day(2026, 5, written).advanced(by: later)) == app(Day(2026, 5, written).advanced(by: later))) }
             }
         }
     }
     @Test func repeatsTheCurrentCountryForTwoWeeks() {
         let ledger = snapshot(Make.ledger(from: date("2026-05-01"), "CH ~CH"), current: "CH").ledger(through: date("2026-05-20"))
-        #expect(ledger.tallies(in: date("2026-05-01")...date("2026-05-20")) == ["CH": Tally(days: 15, inferred: 14, possible: 5)])
+        #expect(ledger.tallies(in: date("2026-05-01")...date("2026-05-20")) == ["CH": Tally(days: 20, inferred: 14, unchecked: 5)])
         var patient = snapshot(Make.ledger(from: date("2026-05-01"), "CH"), current: "CH")
         patient.longestInferredGap = 30
         #expect(patient.ledger(through: date("2026-05-20")).gaps().isEmpty)
@@ -164,8 +174,10 @@ import Testing
     @Test func theWorstCaseIsSmall() throws {
         // Another country every other day, with a border crossed in between: no two days are alike. Ten years of it, for a citizenship.
         let codes = CSVReader.codes.sorted()
-        let records = (0..<3_650).map { i in
-            DayRecord(day: Day(2017, 1, 1).advanced(by: i), status: .observed, countries: i % 2 == 0 ? [codes[i / 2 % codes.count]] : [codes[i / 2 % codes.count], codes[(i / 2 + 1) % codes.count]])
+        let records = (0..<3_650).map { i -> DayRecord in
+            let here = codes[i / 2 % codes.count], next = codes[(i / 2 + 1) % codes.count], isGuess = i % 20 == 1
+            return DayRecord(day: Day(2017, 1, 1).advanced(by: i), status: isGuess ? .unresolved : .observed, countries: i % 2 == 0 ? [here] : [here, next],
+                             candidates: isGuess ? [here, next] : [], assumed: isGuess ? [here, next] : i % 2 == 0 ? [] : [here])
         }
         let rules = (0..<20).map { _ in Rule(name: "A name that somebody typed", countries: Array(codes.prefix(29)), window: .since(date("2017-01-01")), limit: 3_650) }
         let worst = Snapshot(ledger: Ledger(records: records), rules: rules, colors: Dictionary(uniqueKeysWithValues: codes.map { ($0.rawValue, 11) }), currentCountry: "CH", currentPlace: "Zürich")

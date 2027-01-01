@@ -49,7 +49,13 @@ import Testing
         }
         let last = truth.keys.max()!, ledger = LedgerBuilder.build(sightings: kept, overrides: [], through: last)
         #expect(truth.count > 110)
-        for (day, countries) in truth { #expect(Set(ledger[day].countries) == countries, "\(day)") }
+        for (day, countries) in truth {
+            let record = ledger[day]
+            #expect(Set(record.countries).subtracting(record.assumed) == countries && !record.isToCheck, "\(day)")
+            // After a night in the air, the country without a proof is the one next door.
+            let nextDoor = [-1, 1].reduce(into: Set<CountryCode>()) { $0.formUnion(truth[day.advanced(by: $1)] ?? []) }
+            #expect(nextDoor.isSuperset(of: record.assumed), "\(day)")
+        }
         // "Read all the photos again" changes nothing.
         let photos = PhotoRules.sightings(of: events.flatMap(\.photos)), again = EvidenceReducer.reduce(kept.filter { $0.source != .photo } + photos, borderDistance: { _ in .infinity })
         #expect(LedgerBuilder.build(sightings: again, overrides: [], through: last) == ledger)

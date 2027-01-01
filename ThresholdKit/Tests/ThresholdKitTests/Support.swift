@@ -38,7 +38,8 @@ enum Make {
         return photo
     }
 
-    /// "CH CH FR+CH . ?FR+IT ~CH -": observed, observed, two countries, empty override, unresolved, inferred, unresolved without a guess.
+    /// "CH FR+ch ~CH =IT . FR?FR+IT FR!US ?FR+IT -": observed, observed with an assumed country in small letters, inferred, set by hand,
+    /// counted nowhere, guessed among candidates, observed with a doubt, unresolved without a guess, unresolved with nothing to say.
     static func ledger(from first: Day, _ text: String) -> Ledger {
         Ledger(records: text.split(separator: " ").enumerated().map { i, word in
             let day = first.advanced(by: i)
@@ -48,8 +49,16 @@ enum Make {
             case "-": return DayRecord(day: day, status: .unresolved)
             case "?": return DayRecord(day: day, status: .unresolved, candidates: list(word.dropFirst()))
             case "~": return DayRecord(day: day, status: .inferred, countries: list(word.dropFirst()))
-            default: return DayRecord(day: day, status: .observed, countries: list(word))
+            case "=": return DayRecord(day: day, status: .manual, countries: list(word.dropFirst()))
+            default: break
             }
+            if let i = word.firstIndex(of: "?") {
+                let guess = list(word[..<i])
+                return DayRecord(day: day, status: .unresolved, countries: guess, candidates: list(word[i...].dropFirst()), assumed: guess)
+            }
+            let parts = word.split(separator: "!"), countries = list(parts[0])
+            return DayRecord(day: day, status: .observed, countries: countries, candidates: parts.count > 1 ? countries + list(parts[1]) : [],
+                             assumed: list(Substring(parts[0].split(separator: "+").filter { $0 == $0.lowercased() }.joined(separator: "+"))))
         })
     }
     /// The same country on every day of the ranges, and another country between them.
@@ -66,9 +75,13 @@ enum Make {
             if rng.chance(0.1) {
                 let before = here
                 here = pool.randomElement(using: &rng)!
-                words.append(DayRecord(day: day, status: .observed, countries: before == here ? [here] : [before, here]))
-            } else if rng.chance(0.1) {
-                words.append(DayRecord(day: day, status: .unresolved, candidates: [here, pool.randomElement(using: &rng)!]))
+                words.append(DayRecord(day: day, status: .observed, countries: before == here ? [here] : [before, here], assumed: before != here && rng.chance(0.5) ? [before] : []))
+            } else if rng.chance(0.15) {
+                let other = pool.filter { $0 != here }.randomElement(using: &rng)!
+                let guess = [[], [here], [here], [here, other]].randomElement(using: &rng)!
+                words.append(DayRecord(day: day, status: .unresolved, countries: guess, candidates: [here, other], assumed: guess))
+            } else if rng.chance(0.03) {
+                words.append(DayRecord(day: day, status: .observed, countries: [here], candidates: [here, "US"]))
             } else {
                 words.append(DayRecord(day: day, status: rng.chance(0.2) ? .inferred : .observed, countries: [here]))
             }

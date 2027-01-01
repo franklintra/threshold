@@ -17,7 +17,9 @@ public enum SampleData {
             before = country
         }
         for i in 40...43 { records[i].status = .inferred }
-        for i in 120...122 { records[i] = DayRecord(day: records[i].day, status: .unresolved, candidates: ["FR", "IT"].map { CountryCode($0) }) }
+        for (i, guess) in zip(120...122, [["FR"], ["FR", "IT"], ["IT"]].map { $0.map { CountryCode($0) } }) {
+            records[i] = DayRecord(day: records[i].day, status: .unresolved, countries: guess, candidates: [CountryCode("FR"), CountryCode("IT")], assumed: guess)
+        }
         return Ledger(records: records)
     }()
 

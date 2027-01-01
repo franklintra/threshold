@@ -26,7 +26,7 @@ public struct Archive: Codable, Hashable, Sendable {
 
     public struct Settings: Codable, Hashable, Sendable {
         public var ledger = LedgerSettings()
-        /// The colour of each country, by order of first appearance: an index in the palette.
+        /// The colours of the most visited countries: for each, an index in the palette. See `CountryColors`.
         public var colors: [String: Int] = [:]
         public var onboarded = false
         public var alertsEnabled = false

@@ -66,7 +66,9 @@ public struct RuleEvaluation: Hashable, Sendable {
     /// Days used. A weighted sum is rounded down: "at least 183" is then exact for the sum and for `used` alike, and `remaining`
     /// is the number of whole days still to spend before the limit.
     public var used: Int
-    /// Unresolved days that could add to `used`.
+    /// What the guessed days add to `used`: without them, the count is `used - unchecked`.
+    public var unchecked: Int
+    /// What the days to check that count elsewhere could add to `used`.
     public var possible: Int
     public var limit: Int
     /// Days left before the limit; 0 when it is reached. For `.reach`, the days still missing.
@@ -78,8 +80,8 @@ public struct RuleEvaluation: Hashable, Sendable {
     public var horizon: Day?
     /// Rolling windows: the next day on which an old day leaves the window and gives one back.
     public var nextFreedDay: Day?
-    public init(window: ClosedRange<Day>, used: Int, possible: Int, limit: Int, state: State, horizon: Day? = nil, nextFreedDay: Day? = nil) {
-        self.window = window; self.used = used; self.possible = possible; self.limit = limit; self.state = state
+    public init(window: ClosedRange<Day>, used: Int, unchecked: Int = 0, possible: Int, limit: Int, state: State, horizon: Day? = nil, nextFreedDay: Day? = nil) {
+        self.window = window; self.used = used; self.unchecked = unchecked; self.possible = possible; self.limit = limit; self.state = state
         self.horizon = horizon; self.nextFreedDay = nextFreedDay
     }
 }
@@ -93,7 +95,7 @@ public enum RuleEngine {
         let history = History(rule: rule, ledger: ledger, from: window.lowerBound, today: today)
         let score = score(rule, history, on: today, staying: false)
         let state = state(rule, score)
-        return RuleEvaluation(window: window, used: score.used, possible: score.possible, limit: rule.limit, state: state,
+        return RuleEvaluation(window: window, used: score.used, unchecked: score.unchecked, possible: score.possible, limit: rule.limit, state: state,
                               horizon: state == .exceeded ? nil : horizon(rule, history, today: today),
                               nextFreedDay: nextFreedDay(rule, history, window: window))
     }
@@ -114,6 +116,7 @@ public enum RuleEngine {
 
     private struct Score {
         var used: Int
+        var unchecked: Int
         var possible: Int
         /// False while a condition besides the limit is not met.
         var qualifies = true
@@ -122,16 +125,17 @@ public enum RuleEngine {
     private static func score(_ rule: Rule, _ history: History, on day: Day, staying: Bool) -> Score {
         guard case .substantialPresence = rule.window else {
             let start = window(of: rule, on: day).lowerBound
-            return Score(used: history.days(start, day, staying: staying), possible: history.possible(start, day))
+            return Score(used: history.days(start, day, staying: staying), unchecked: history.unchecked(start, day), possible: history.possible(start, day))
         }
         // In sixths: 6 for a day of this year, 2 for one of last year, 1 for one of the year before.
-        var used = 0, possible = 0
+        var used = 0, unchecked = 0, possible = 0
         for (yearsAgo, weight) in [(0, 6), (1, 2), (2, 1)] {
             let start = Day.startOfYear(day.year - yearsAgo), end = min(day, Day.endOfYear(day.year - yearsAgo))
             used += weight * history.days(start, end, staying: staying)
+            unchecked += weight * history.unchecked(start, end)
             possible += weight * history.possible(start, end)
         }
-        return Score(used: used / 6, possible: (used + possible) / 6 - used / 6,
+        return Score(used: used / 6, unchecked: used / 6 - (used - unchecked) / 6, possible: (used + possible) / 6 - used / 6,
                      qualifies: history.days(Day.startOfYear(day.year), day, staying: staying) >= substantialPresenceMinimum)
     }
 
@@ -176,8 +180,8 @@ public enum RuleEngine {
     private struct History {
         let start: Day
         let today: Day
-        /// At index i: the days that count, or may count, from `start` to the day before `start + i`.
-        var counted = [0], unresolved = [0]
+        /// At index i: the days that count, those of them that are guesses, and those that may count, from `start` to the day before `start + i`.
+        var counted = [0], guessed = [0], open = [0]
         var firstCounted: Day?
 
         init(rule: Rule, ledger: Ledger, from lower: Day, today: Day) {
@@ -190,10 +194,11 @@ public enum RuleEngine {
                 case .anyPart: record.countries.contains(where: countries.contains)
                 case .midnight: record.countries.last.map(countries.contains) ?? false
                 }
-                let mayBeIn = record.status == .unresolved && record.candidates.contains(where: countries.contains)
+                let mayBeIn = !isIn && record.candidates.contains(where: countries.contains)
                 if isIn && firstCounted == nil { firstCounted = record.day }
                 counted.append(counted.last! + (isIn ? 1 : 0))
-                unresolved.append(unresolved.last! + (mayBeIn ? 1 : 0))
+                guessed.append(guessed.last! + (isIn && record.status == .unresolved ? 1 : 0))
+                open.append(open.last! + (mayBeIn ? 1 : 0))
             }
         }
 
@@ -202,7 +207,8 @@ public enum RuleEngine {
             guard staying else { return sum(counted, first, last) }
             return sum(counted, first, min(last, today.advanced(by: -1))) + max(0, max(first, today).distance(to: last) + 1)
         }
-        func possible(_ first: Day, _ last: Day) -> Int { sum(unresolved, first, last) }
+        func possible(_ first: Day, _ last: Day) -> Int { sum(open, first, last) }
+        func unchecked(_ first: Day, _ last: Day) -> Int { sum(guessed, first, last) }
 
         private func sum(_ totals: [Int], _ first: Day, _ last: Day) -> Int {
             func total(before day: Day) -> Int { totals[min(totals.count - 1, max(0, start.distance(to: day)))] }

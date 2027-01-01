@@ -8,8 +8,8 @@ public enum DayStatus: String, Codable, Sendable {
     case observed
     /// No sighting, but the same country on both sides of a short gap. It counts.
     case inferred
-    /// No sighting, and the country is a guess: the gap is long, or the country changed. It does
-    /// not count, but it widens the range a rule shows ("112, up to 115").
+    /// No proof, and the country is a guess: the gap is long, the country changed, or a lone photo contradicts the days around it.
+    /// The most likely country counts, and the day stays to check.
     case unresolved
     /// Before the first sighting, or still in the future.
     case empty
@@ -18,24 +18,45 @@ public enum DayStatus: String, Codable, Sendable {
 public struct DayRecord: Hashable, Codable, Sendable {
     public var day: Day
     public var status: DayStatus
-    /// Every country of the day, in order: a border crossed that day gives two. Empty when unresolved.
+    /// Every country of the day, in order: a border crossed that day gives two. For an unresolved day, the most likely ones; empty when
+    /// nothing tells.
     public var countries: [CountryCode]
-    /// For an unresolved day: where it may have been.
+    /// For a day to check: every country where it may have been, those of `countries` included.
     public var candidates: [CountryCode]
-    public init(day: Day, status: DayStatus, countries: [CountryCode] = [], candidates: [CountryCode] = []) {
-        self.day = day; self.status = status; self.countries = countries; self.candidates = candidates
+    /// The countries of `countries` that no proof gives: all of them on an unresolved day, and on a day that was seen, the one that a
+    /// journey must have touched.
+    public var assumed: [CountryCode]
+    public init(day: Day, status: DayStatus, countries: [CountryCode] = [], candidates: [CountryCode] = [], assumed: [CountryCode] = []) {
+        self.day = day; self.status = status; self.countries = countries; self.candidates = candidates; self.assumed = assumed
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(day: try c.decode(Day.self, forKey: .day), status: try c.decode(DayStatus.self, forKey: .status),
+                  countries: try c.value(.countries, default: []), candidates: try c.value(.candidates, default: []), assumed: try c.value(.assumed, default: []))
     }
     public var counts: Bool { !countries.isEmpty }
+    /// The user should say where this day was. A day that was seen is one of them when a lone photo puts it in another country too.
+    public var isToCheck: Bool { status == .unresolved || !candidates.isEmpty }
+    /// Where the day may have been besides the countries it counts in.
+    public var alternatives: [CountryCode] { candidates.filter { !countries.contains($0) } }
+    /// Seen there, or set by hand. Every other country of a day is drawn paler.
+    public func isCertain(in country: CountryCode) -> Bool { status == .manual || (status == .observed && !assumed.contains(country)) }
+    /// Whether the day counts in this country without a proof and without a question: a short gap, or a journey.
+    public func isInferred(in country: CountryCode) -> Bool { status == .inferred || (status == .observed && assumed.contains(country)) }
 }
 
 public struct Tally: Hashable, Codable, Sendable {
-    /// Days that count, inferred ones included.
+    /// Days that count, inferred and guessed ones included.
     public var days = 0
-    /// Of `days`, those that are inferred.
+    /// Of `days`, those that are inferred: short gaps, and the days of a journey that no proof places here.
     public var inferred = 0
-    /// Unresolved days that may add to `days`.
+    /// Of `days`, those to check: this country is only the most likely one.
+    public var unchecked = 0
+    /// Days to check that count elsewhere and may have been here.
     public var possible = 0
-    public init(days: Int = 0, inferred: Int = 0, possible: Int = 0) { self.days = days; self.inferred = inferred; self.possible = possible }
+    public init(days: Int = 0, inferred: Int = 0, unchecked: Int = 0, possible: Int = 0) {
+        self.days = days; self.inferred = inferred; self.unchecked = unchecked; self.possible = possible
+    }
 }
 
 /// A run of consecutive days in one country.

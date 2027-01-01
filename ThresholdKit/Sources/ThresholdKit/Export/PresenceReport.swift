@@ -15,9 +15,12 @@ public struct ExportScope: Hashable, Sendable {
         var new = record
         new.countries = record.countries.filter(includes)
         new.candidates = record.candidates.filter(includes)
+        new.assumed = record.assumed.filter(includes)
         let isElsewhere = new.countries.isEmpty && new.candidates.isEmpty && !(record.countries.isEmpty && record.candidates.isEmpty)
         // A day that counts nowhere says nothing of the countries chosen. An unknown one may be in any of them.
         if isElsewhere || (record.countries.isEmpty && record.status == .manual) { new = DayRecord(day: record.day, status: .empty) }
+        // Seen in a country left out, and perhaps in one of these: for this export, a day to check like the others.
+        if new.countries.isEmpty, !new.candidates.isEmpty { new.status = .unresolved }
         return new
     }
 }
@@ -41,9 +44,9 @@ public struct PresenceReport: Sendable {
         public init(seen: Int = 0, inferred: Int = 0, toCheck: Int = 0, byHand: Int = 0) {
             self.seen = seen; self.inferred = inferred; self.toCheck = toCheck; self.byHand = byHand
         }
-        mutating func add(_ status: DayStatus) {
-            switch status {
-            case .observed: seen += 1
+        mutating func add(_ record: DayRecord, in country: CountryCode) {
+            switch record.status {
+            case .observed: if record.isInferred(in: country) { inferred += 1 } else { seen += 1 }
             case .inferred: inferred += 1
             case .unresolved: toCheck += 1
             case .manual: byHand += 1
@@ -106,13 +109,13 @@ public struct PresenceReport: Sendable {
 
         var totals: [CountryCode: Total] = [:], counted = 0, crossings = 0, nowhere = 0, toCheck = 0, gaps: [ClosedRange<Day>] = []
         for record in ledger.records {
-            for country in Set(record.countries) { totals[country, default: Total(country: country)].count.add(record.status) }
+            for country in Set(record.countries) { totals[country, default: Total(country: country)].count.add(record, in: country) }
             if record.counts { counted += 1 }
             if Set(record.countries).count > 1 { crossings += 1 }
             if record.status == .manual, !record.counts { nowhere += 1 }
-            guard record.status == .unresolved else { continue }
+            guard record.isToCheck else { continue }
             toCheck += 1
-            for country in Set(record.candidates).subtracting(record.countries) { totals[country, default: Total(country: country)].possible += 1 }
+            for country in record.alternatives { totals[country, default: Total(country: country)].possible += 1 }
             guard !record.counts else { continue }
             if let last = gaps.last, last.upperBound.distance(to: record.day) == 1 { gaps[gaps.count - 1] = last.lowerBound...record.day } else { gaps.append(record.day...record.day) }
         }
@@ -124,7 +127,7 @@ public struct PresenceReport: Sendable {
         func order(_ a: Stay, _ b: Stay) -> Bool { (a.first, a.last, a.country) < (b.first, b.last, b.country) }
         func line(_ stay: Stay, in ledger: Ledger) -> StayLine {
             var line = StayLine(stay: stay)
-            for record in ledger.records(in: stay.first...stay.last) { line.count.add(record.status) }
+            for record in ledger.records(in: stay.first...stay.last) { line.count.add(record, in: stay.country) }
             return line
         }
         stays = ledger.stays().sorted(by: order).map { [range] stay in
@@ -172,7 +175,9 @@ public struct PresenceReport: Sendable {
         /// What the user wrote about the day.
         public var note: String
         /// Other countries a day to check may have been in.
-        public var alternatives: [CountryCode] { record.candidates.filter { !record.countries.contains($0) } }
+        public var alternatives: [CountryCode] { record.alternatives }
+        /// The country of a day that was seen which only a journey explains.
+        public var journey: [CountryCode] { record.countries.filter { record.status == .observed && record.assumed.contains($0) } }
     }
 
     /// One line per day that is known or to check, oldest first.
@@ -181,7 +186,7 @@ public struct PresenceReport: Sendable {
         let notes = Dictionary(overrides.map { ($0.day, $0.note) }, uniquingKeysWith: { first, _ in first })
         return ledger.records.filter { $0.status != .empty }.map { record in
             // A proof in another country than the day's, left out or corrected by hand, would contradict the line without a word.
-            let seen = (proofs[record.day] ?? []).filter { record.countries.contains($0.country) }.sorted { $0.instant < $1.instant }
+            let seen = (proofs[record.day] ?? []).filter { record.countries.contains($0.country) && !record.assumed.contains($0.country) }.sorted { $0.instant < $1.instant }
             let isPhoto = Set(seen.map { $0.source == .photo })
             let basis: DayBasis = switch record.status {
             case .manual: .manual

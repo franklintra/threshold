@@ -15,7 +15,7 @@ import Testing
         #expect(Export.daysCSV(ledger: ledger, archive: archive) == """
             date,countries,status,sources,note
             2026-05-01,CH,observed,live+photo,
-            2026-05-02,,unresolved,,
+            2026-05-02,CH+FR,unresolved,,
             2026-05-03,FR,observed,visit,
             2026-05-04,FR+CH,manual,,"Train, ""late""
             then home"
@@ -32,6 +32,20 @@ import Testing
         let ledger = LedgerBuilder.build(sightings: [], overrides: archive.overrides, through: date("2026-05-05"))
         // The unresolved days stay unknown; the day that counts nowhere stays so.
         #expect(try read(Export.daysCSV(ledger: ledger, archive: archive)) == [date("2026-05-01"): ["FR", "CH"], date("2026-05-03"): [], date("2026-05-05"): ["IT"]])
+    }
+
+    /// Only what was seen, and what the user said, may come back as the user's word.
+    @Test func aGuessDoesNotComeBackAsACorrection() throws {
+        var archive = Archive()
+        archive.sightings = [Make.seen(date("2026-05-01"), "CH"), Make.seen(date("2026-05-03"), "CH"), Make.seen(date("2026-05-05"), "FR")]
+        let today = date("2026-05-06"), ledger = LedgerBuilder.build(sightings: archive.sightings, overrides: [], through: today), csv = Export.daysCSV(ledger: ledger, archive: archive)
+        #expect(csv.contains("2026-05-04,CH+FR,unresolved") && csv.contains("2026-05-02,CH,inferred"))
+        let seen: [Day: [CountryCode]] = [date("2026-05-01"): ["CH"], date("2026-05-03"): ["CH"], date("2026-05-05"): ["FR"]]
+        #expect(try read(csv) == seen)
+        // Also after a spreadsheet saved it, and with a day added by hand.
+        #expect(try read(csv.replacingOccurrences(of: ",", with: ";") + "2026-06-01;IT\n") == seen.merging([date("2026-06-01"): ["IT"]]) { a, _ in a })
+        // The third column of another file is its own affair.
+        #expect(try read("date,country,remark\n2026-05-01,CH,inferred\n2026-05-02,FR,holidays") == [date("2026-05-01"): ["CH"], date("2026-05-02"): ["FR"]])
     }
 
     @Test func dates() throws {

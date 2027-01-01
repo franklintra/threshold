@@ -27,7 +27,7 @@ import Testing
     /// An unresolved day may carry its most likely country: it counts, and it stays marked.
     @Test func aDayToCheckThatCountsStaysToCheck() throws {
         var records = Make.ledger(from: start, "FR FR FR IT").records
-        records[2] = DayRecord(day: records[2].day, status: .unresolved, countries: ["FR"], candidates: ["FR", "IT"])
+        records[2] = DayRecord(day: records[2].day, status: .unresolved, countries: ["FR"], candidates: ["FR", "IT"], assumed: ["FR"])
         let r = try #require(PresenceReport(ledger: Ledger(records: records), scope: ExportScope(range: start...start.advanced(by: 3)), today: start.advanced(by: 3)))
         #expect(total(r, "FR")?.count == Count(seen: 2, toCheck: 1))
         #expect(total(r, "FR")?.possible == 0 && total(r, "IT")?.possible == 1)
@@ -35,6 +35,23 @@ import Testing
         #expect(r.stays.map(\.count) == [Count(seen: 2, toCheck: 1), Count(seen: 1)])
         let line = r.days(sightings: [Make.seen(start, "FR")], overrides: [])[2]
         #expect(line.basis == .toCheck && line.alternatives == ["IT"] && line.first == nil)
+    }
+    /// A journey overnight: the country without a proof counts as inferred, and the proofs of the day stay those of the other one.
+    @Test func aJourneyIsInferredInOneCountry() throws {
+        let r = try report("CH ch+FR FR")
+        #expect(total(r, "CH")?.count == Count(seen: 1, inferred: 1) && total(r, "FR")?.count == Count(seen: 2))
+        #expect(r.stays.map(\.count) == [Count(seen: 1, inferred: 1), Count(seen: 2)] && r.toCheck == 0 && r.crossings == 1)
+        let line = r.days(sightings: [Make.seen(start.advanced(by: 1), "FR")], overrides: [])[1]
+        #expect(line.basis == .location && line.record.assumed == ["CH"] && line.alternatives.isEmpty)
+        #expect(try report("CH ch+FR FR", countries: ["FR"]).ledger.records[1].assumed.isEmpty)
+    }
+    @Test func aLonePhotoAddsAPossibility() throws {
+        let r = try report("FR FR!US FR FR?FR+US FR")
+        #expect(total(r, "FR")?.count == Count(seen: 4, toCheck: 1) && total(r, "US")?.possible == 2 && total(r, "US")?.count.days == 0)
+        #expect(r.toCheck == 2 && r.counted == 5 && r.gaps.isEmpty)
+        let other = try report("FR FR!US FR FR?FR+US FR", countries: ["US"])
+        #expect(other.toCheck == 2 && other.gaps.count == 2 && other.elsewhere == 3 && other.unknown == 0)
+        #expect(other.days(sightings: [], overrides: []).map(\.basis) == [.toCheck, .toCheck])
     }
     @Test func thePeriodEndsToday() throws {
         let r = try report("CH CH CH", from: -10, to: 200)
@@ -94,6 +111,7 @@ import Testing
             let tallies = ledger.tallies(in: range)
             for total in r.totals {
                 #expect(total.count.days == tallies[total.country]?.days && total.count.inferred == tallies[total.country]?.inferred)
+                #expect(total.count.toCheck == tallies[total.country]?.unchecked && total.possible == tallies[total.country]?.possible)
                 #expect(r.stays.filter { $0.stay.country == total.country }.reduce(0) { $0 + $1.count.days } == total.count.days)
             }
             #expect(r.stays.allSatisfy { $0.count.days == $0.stay.length })

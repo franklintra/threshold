@@ -11,27 +11,34 @@ import Testing
 
     // MARK: Counting
 
-    @Test func inferredDaysCountAndUnresolvedOnesAreARange() {
-        let e = RuleEngine.evaluate(rule(calendarYear, 183), in: Make.ledger(from: date("2026-01-01"), "CH ~CH ?CH+FR ?FR+IT FR CH+FR"), on: date("2026-01-06"))
-        #expect(e.used == 3)
-        #expect(e.possible == 1)
-        #expect(e.remaining == 180)
+    @Test func guessedDaysCountAndAreToldApart() {
+        let ledger = Make.ledger(from: date("2026-01-01"), "CH ~CH CH?CH+FR FR?FR+CH FR ch+FR ?CH+FR FR!CH FR?FR+IT")
+        let e = RuleEngine.evaluate(rule(calendarYear, 183), in: ledger, on: date("2026-01-09"))
+        #expect(e.used == 4)
+        #expect(e.unchecked == 1)
+        #expect(e.possible == 3)
+        #expect(e.remaining == 179)
         #expect(e.state == .comfortable)
         #expect(e.window == date("2026-01-01")...date("2026-12-31"))
     }
     @Test func aDayInTwoCountriesOfARuleCountsOnce() {
-        let ledger = Make.ledger(from: date("2026-01-01"), "CH+FR FR ?CH+FR")
-        let e = RuleEngine.evaluate(rule(.rolling(days: 180), 90, ["CH", "FR"]), in: ledger, on: date("2026-01-03"))
-        #expect((e.used, e.possible) == (2, 1))
+        let ledger = Make.ledger(from: date("2026-01-01"), "CH+FR FR CH+FR?CH+FR CH?CH+FR")
+        let e = RuleEngine.evaluate(rule(.rolling(days: 180), 90, ["CH", "FR"]), in: ledger, on: date("2026-01-04"))
+        #expect((e.used, e.unchecked, e.possible) == (4, 2, 0))
     }
     @Test func midnightCountsTheLastCountry() {
         let ledger = Make.ledger(from: date("2026-01-01"), "CH+FR FR FR+CH")
         #expect(RuleEngine.evaluate(rule(calendarYear, 183, ["FR"], counting: .midnight), in: ledger, on: date("2026-01-03")).used == 2)
         #expect(RuleEngine.evaluate(rule(calendarYear, 183, ["FR"]), in: ledger, on: date("2026-01-03")).used == 3)
+        // The day of a guessed journey counts where it ends, and may still have ended where it began.
+        let guess = Make.ledger(from: date("2026-01-01"), "CH CH+FR?CH+FR FR")
+        let there = RuleEngine.evaluate(rule(calendarYear, 183, ["FR"], counting: .midnight), in: guess, on: date("2026-01-03"))
+        let back = RuleEngine.evaluate(rule(calendarYear, 183, ["CH"], counting: .midnight), in: guess, on: date("2026-01-03"))
+        #expect((there.used, there.unchecked, there.possible) == (2, 1, 0) && (back.used, back.unchecked, back.possible) == (1, 0, 1))
     }
     @Test func internationalWatersNeverCount() {
-        let e = RuleEngine.evaluate(rule(calendarYear, 183, ["XZ"]), in: Make.ledger(from: date("2026-01-01"), "XZ ?XZ+CH"), on: date("2026-01-02"))
-        #expect((e.used, e.possible) == (0, 0))
+        let e = RuleEngine.evaluate(rule(calendarYear, 183, ["XZ"]), in: Make.ledger(from: date("2026-01-01"), "XZ XZ?XZ+CH"), on: date("2026-01-02"))
+        #expect((e.used, e.unchecked, e.possible) == (0, 0, 0))
     }
     @Test func anEmptyLedger() {
         for window in [calendarYear, .rolling(days: 180), .rollingMonths(count: 12), .since(date("2020-01-01")), .substantialPresence] {
@@ -129,6 +136,18 @@ import Testing
         #expect(RuleEngine.evaluate(rule(.rollingMonths(count: 1), 5), in: ledger, on: date("2026-02-02")).nextFreedDay == date("2026-03-01"))
         #expect(RuleEngine.evaluate(rule(calendarYear, 5), in: ledger, on: date("2026-02-02")).nextFreedDay == nil)
     }
+    @Test func aGuessedDayLeavesTheWindowLikeTheOthers() {
+        // Ten days: two guessed, then one seen. On 10 January the window still holds them all.
+        let ledger = Make.ledger(from: date("2026-01-01"), "FR CH?CH+FR CH?CH+FR CH FR FR FR FR FR FR FR")
+        let full = RuleEngine.evaluate(rule(.rolling(days: 10), 5), in: ledger, on: date("2026-01-10"))
+        #expect((full.used, full.unchecked, full.possible, full.nextFreedDay) == (3, 2, 0, date("2026-01-12")))
+        // From today: three days used, two more, then each new day frees an old one until they are gone.
+        #expect(full.horizon == date("2026-01-14"))
+        #expect(RuleEngine.evaluate(rule(.rolling(days: 10), 5), in: Make.ledger(from: date("2026-01-02"), "CH?CH+FR CH?CH+FR CH"), on: date("2026-01-12")).used == 2)
+        // For the other country the same days only widen the count.
+        let other = RuleEngine.evaluate(rule(.rolling(days: 9), 5, ["FR"]), in: ledger, on: date("2026-01-10"))
+        #expect((other.used, other.unchecked, other.possible) == (6, 0, 2))
+    }
     @Test func goals() {
         let ledger = Make.ledger(from: date("2026-01-01"), "CH CH FR")
         #expect(RuleEngine.evaluate(rule(calendarYear, 5, goal: .reach), in: ledger, on: date("2026-01-03")).horizon == date("2026-01-05"))
@@ -171,9 +190,10 @@ import Testing
     // MARK: Against a plain recount
 
     /// The definition itself, with no memory from one day to the next.
-    func recount(_ rule: Rule, _ ledger: Ledger, on day: Day, stayingFrom today: Day? = nil) -> (used: Int, thisYear: Int) {
+    func recount(_ rule: Rule, _ ledger: Ledger, on day: Day, stayingFrom today: Day? = nil, where isKept: (DayRecord) -> Bool = { _ in true }) -> (used: Int, thisYear: Int) {
         func counts(_ d: Day) -> Bool {
             if let today, d >= today { return true }
+            guard isKept(ledger[d]) else { return false }
             let countries = ledger[d].countries.filter { $0 != .internationalWaters }
             return rule.counting == .midnight ? ledger[d].countries.last.map { countries.contains($0) && rule.countries.contains($0) } ?? false
                 : countries.contains { rule.countries.contains($0) }
@@ -195,6 +215,15 @@ import Testing
                             goal: rng.chance(0.3) ? .reach : .stayWithin, counting: rng.chance(0.5) ? .midnight : .anyPart)
             let today = first.advanced(by: .random(in: 300..<700, using: &rng)), e = RuleEngine.evaluate(rule, in: ledger, on: today)
             #expect(e.used == recount(rule, ledger, on: today).used, "\(window)")
+            #expect(e.used - e.unchecked == recount(rule, ledger, on: today) { $0.status != .unresolved }.used, "\(window)")
+            // Every day to check goes to the rule, wherever it may be.
+            let generous = Ledger(records: ledger.records.map { record in
+                var record = record
+                if let country = record.alternatives.first(where: { $0 != .internationalWaters && rule.countries.contains($0) }) ?? record.countries.first(where: { $0 != .internationalWaters && rule.countries.contains($0) }),
+                   record.isToCheck { record.countries = [country] }
+                return record
+            })
+            #expect(e.used + e.possible == recount(rule, generous, on: today).used, "\(window)")
 
             // Two months of the future are enough to compare the horizon day by day.
             let isTest = window == .substantialPresence
