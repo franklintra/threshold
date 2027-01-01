@@ -44,7 +44,8 @@ struct DaysLeftIntent: AppIntent {
         guard let chosen = overview.limits.chosen(limit) else { throw CountError.noLimit }
         let evaluation = chosen.evaluation, sentence = chosen.sentence
         let left = chosen.rule.goal == .reach ? evaluation.remaining : evaluation.limit - evaluation.used
-        let range = max(evaluation.window.lowerBound, overview.today.advanced(by: -364))...overview.today
+        // A limit can start tomorrow: it was made today, and the phone has flown west since.
+        let range = min(overview.today, max(evaluation.window.lowerBound, overview.today.advanced(by: -364)))...overview.today
         return .result(value: left, dialog: IntentDialog("\(sentence)")) {
             CountSnippet(figure: chosen.figure, sentence: sentence, overview: overview, range: range, countries: Set(chosen.rule.countries))
         }

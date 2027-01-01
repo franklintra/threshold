@@ -21,9 +21,8 @@ struct Overview: Sendable {
     }
 
     init(_ snapshot: Snapshot, today: Day) {
-        let ledger = snapshot.ledger(through: today), record = ledger[today]
-        // What the user says about today wins over the last fix.
-        let country = record.status == .manual ? record.countries.last : snapshot.currentCountry ?? record.countries.last
+        // As in the app: what the user says about today wins, and two weeks without evidence name no country any more.
+        let ledger = snapshot.ledger(through: today), country = ledger[today].countries.last
         self.init(today: today, ledger: ledger, rules: snapshot.rules, colors: snapshot.colors, country: country,
                   place: country == snapshot.currentCountry ? snapshot.currentPlace : nil)
     }
