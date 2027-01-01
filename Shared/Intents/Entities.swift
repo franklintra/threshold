@@ -53,10 +53,13 @@ struct CountryQuery: EntityStringQuery {
     }
     /// Every country by name, from the system's list: `CountryIndex` is too heavy for the widget extension.
     func entities(matching string: String) async throws -> [CountryEntity] {
-        Locale.Region.isoRegions.map(\.identifier).filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }.map { CountryCode($0) }
-            .filter { $0.rawValue == string.uppercased() || $0.localizedName.localizedStandardContains(string) }
-            .sorted { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
-            .map(CountryEntity.init)
+        // In steps: as one chain, the type checker gives up on a slow Mac.
+        let codes: [String] = Locale.Region.isoRegions.map(\.identifier).filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }
+        let wanted = string.uppercased()
+        var found: [CountryCode] = codes.map { CountryCode($0) }
+        found.removeAll { $0.rawValue != wanted && !$0.localizedName.localizedStandardContains(string) }
+        found.sort { $0.localizedName.localizedStandardCompare($1.localizedName) == .orderedAscending }
+        return found.map { CountryEntity($0) }
     }
 }
 
