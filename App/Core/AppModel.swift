@@ -68,15 +68,19 @@ final class AppModel {
 
     /// Says where the user was on these days. It wins over the evidence.
     func setDays(_ days: ClosedRange<Day>, to countries: [CountryCode], note: String? = nil) {
-        for day in stride(from: days.lowerBound, through: days.upperBound, by: 1) {
-            let old = override(on: day)?.note ?? ""
-            archive.overrides.removeAll { $0.day == day }
-            archive.overrides.append(DayOverride(day: day, countries: countries, note: note ?? old))
-        }
-        changed()
+        let old = Dictionary(archive.overrides.lazy.filter { days.contains($0.day) }.map { ($0.day, $0.note) }) { first, _ in first }
+        replaceOverrides(days, with: stride(from: days.lowerBound, through: days.upperBound, by: 1).map {
+            DayOverride(day: $0, countries: countries, note: note ?? old[$0] ?? "")
+        })
     }
     /// Goes back to what the evidence says.
-    func clearOverrides(_ days: ClosedRange<Day>) { archive.overrides.removeAll { days.contains($0.day) }; changed() }
+    func clearOverrides(_ days: ClosedRange<Day>) { replaceOverrides(days, with: []) }
+    /// All at once: each change counts every day again.
+    func replaceOverrides(_ days: ClosedRange<Day>, with new: [DayOverride]) {
+        archive.overrides.removeAll { days.contains($0.day) }
+        archive.overrides += new
+        changed()
+    }
 
     // MARK: Rules
 

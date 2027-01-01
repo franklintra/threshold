@@ -79,10 +79,7 @@ struct DaysUndo: Equatable {
         self.label = label
         old = model.archive.overrides.filter { days.contains($0.day) }
     }
-    @MainActor func restore(in model: AppModel) {
-        model.clearOverrides(days)
-        for o in old { model.setDays(o.day...o.day, to: o.countries, note: o.note) }
-    }
+    @MainActor func restore(in model: AppModel) { model.replaceOverrides(days, with: old) }
 }
 
 /// The bar at the bottom of a screen that says what was done and takes it back.
