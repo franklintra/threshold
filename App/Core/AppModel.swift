@@ -227,7 +227,8 @@ final class AppModel {
                 updatePermissions()
                 isLoaded = true
                 cloudCopy = CloudStore.copy()
-                Task { await CloudStore.report() }
+                let owner = archive.settings.cloudID
+                Task { await CloudStore.report(owner: owner) }
                 refreshDay()
                 await BackgroundRefresh.schedule()
                 if UIApplication.shared.applicationState == .active { Task { await catchUp() } }
@@ -288,6 +289,8 @@ final class AppModel {
             photoScan = .finished(photos: 1_284, days: ledger.records.count { $0.counts }, countries: 5)
         }
     }
+    /// As if another device had taken over the copy in iCloud.
+    func loseCloud() { cloudCopy = CloudStore.Copy(owner: UUID(), saved: Date()) }
     enum Demonstration { case year, threeYears, doubts, firstDay, welcome, photosRead }
     static let lonePhotoDay = Day(2026, 9, 12)
 

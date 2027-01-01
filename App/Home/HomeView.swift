@@ -143,6 +143,7 @@ private struct HomeRows: View {
 /// The location, the photos: one calm row for each thing that stops the count.
 private struct ServiceRows: View {
     @Environment(AppModel.self) private var model
+    @Environment(Router.self) private var router
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -157,6 +158,11 @@ private struct ServiceRows: View {
         }
         if model.photoPermission == .notAsked {
             HomeRow(title: Text("Find past days in your photos"), value: Text("Start")) { Task { await readPhotos(model) } }
+        }
+        if model.isCloudElsewhere {
+            HomeRow(title: Text("iCloud is no longer up to date"), detail: Text("Another device has taken over the copy."), value: Text("Settings")) { router.sheet = .settings }
+        } else if model.isCloudFull {
+            HomeRow(title: Text("iCloud is no longer up to date"), detail: Text("Your history is too large for iCloud. Export a backup instead."), value: Text("Settings")) { router.sheet = .settings }
         }
         PhotoScanRow()
     }

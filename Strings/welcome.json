@@ -190,5 +190,7 @@
   "The days of this device take its place. You cannot undo this.": "Les jours de cet appareil prennent sa place. Tu ne pourras pas revenir en arrière.",
   "It replaces your corrections and every day found on this device. You cannot undo this.": "Elle remplace tes corrections et tous les jours trouvés sur cet appareil. Tu ne pourras pas revenir en arrière.",
   "The copy in iCloud": "La copie dans iCloud",
-  "Your data stays on your devices and in your iCloud": "Tes données restent sur tes appareils et dans ton iCloud"
+  "Your data stays on your devices and in your iCloud": "Tes données restent sur tes appareils et dans ton iCloud",
+  "iCloud is no longer up to date": "iCloud n’est plus à jour",
+  "Another device has taken over the copy.": "Un autre appareil a repris la copie."
 }

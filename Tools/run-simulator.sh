@@ -8,7 +8,7 @@ bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist
 # screen[:dark][:fr][:big], with the screens of App/Core/Demo.swift. Those with the same look stand together, because a change of look takes time.
 screens="home calendar stays map day/2026-10-14 day/2026-10-03 day/2026-05-02 review empty/home years/home past/2025 past/2024:dark doubts/home doubts/calendar doubts/review doubts/day months/2026-05-01
   onboarding/welcome onboarding/location onboarding/photos onboarding/found
-  onboarding/welcome:fr onboarding/location:fr onboarding/photos:fr onboarding/found:fr calendar:fr years/calendar:fr settings:fr doubts/review:fr doubts/journey:fr
+  onboarding/welcome:fr onboarding/location:fr onboarding/photos:fr onboarding/found:fr calendar:fr years/calendar:fr settings:fr elsewhere/home:fr elsewhere/settings:fr doubts/review:fr doubts/journey:fr
   home:dark:fr calendar:dark months/2026-05-01:dark review:dark doubts/review:dark doubts/day:dark:fr map:dark settings:dark controls:dark controls/alert:dark
   home:big calendar:big day/2026-10-03:big onboarding/location:big
   export export/report export/calendar export/picture export/sheet export:dark:fr export/report:dark:fr export/picture:dark export/report:big"

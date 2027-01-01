@@ -30,12 +30,12 @@ import ThresholdKit
     }
 
     /// Prints what iCloud holds when a developer starts the app from a Mac with `--cloud-report`: counts and a date, no place and no day.
-    static func report() async {
+    static func report(owner: UUID?) async {
         guard CommandLine.arguments.contains("--cloud-report") else { return }
         guard isAvailable else { return print("cloud: no entitlement") }
         for _ in 0..<20 where copy() == nil { store.synchronize(); try? await Task.sleep(for: .seconds(1)) }
         guard let copy = copy(), let archive = try? await archive() else { return print("cloud: no copy") }
-        print("cloud: saved \(copy.saved.formatted(.iso8601)), \(archive.sightings.count) proofs, \(archive.overrides.count) corrections, \(archive.settings.visited.count) visited")
+        print("cloud: \(copy.owner == owner ? "ours" : owner == nil ? "off here" : "of another device"), saved \(copy.saved.formatted(.iso8601)), \(archive.sightings.count) proofs, \(archive.overrides.count) corrections, \(archive.settings.visited.count) visited")
     }
 
     static func copy() -> Copy? {
