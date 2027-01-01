@@ -67,8 +67,13 @@ enum ExportFolder {
     private(set) var hasFailed = false
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var number = 0
+    @ObservationIgnored private var made: AnyHashable?
 
-    func start(_ make: @escaping @Sendable (_ progress: @escaping @Sendable (Double) -> Void) async throws -> Output) {
+    /// Does nothing when the file of this choice is there: a page also starts when it comes back from under another one, and a new file
+    /// would remove the one that is being shared.
+    func start(for choice: some Hashable, _ make: @escaping @Sendable (_ progress: @escaping @Sendable (Double) -> Void) async throws -> Output) {
+        if output != nil, progress == nil, made == AnyHashable(choice) { return }
+        made = AnyHashable(choice)
         task?.cancel()
         number += 1
         let mine = number
@@ -77,9 +82,9 @@ enum ExportFolder {
             do {
                 // Typing a name or moving a date must not start a file for each step.
                 try await Task.sleep(for: .milliseconds(output == nil ? 0 : 350))
-                let made = try await make { value in Task { @MainActor in if self.number == mine, self.progress != nil { self.progress = max(self.progress ?? 0, value) } } }
+                let new = try await make { value in Task { @MainActor in if self.number == mine, self.progress != nil { self.progress = max(self.progress ?? 0, value) } } }
                 guard number == mine else { return }
-                output = made
+                output = new
             } catch is CancellationError {
                 guard number == mine else { return }
             } catch {

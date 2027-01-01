@@ -139,16 +139,20 @@ private struct ExportForm: View {
 
 private struct FormatRow: View {
     var format: ExportFormat
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
+
     var body: some View {
-        Label {
+        // Not a Label: in very large text it winds the lines around its icon.
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            if !typeSize.isAccessibilitySize { Image(systemName: format.symbol).font(.body).frame(width: iconWidth).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: 3) {
-                Text(format.title).foregroundStyle(Palette.ink)
+                Text(format.title)
                 Text(format.purpose).font(.subheadline).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 4)
-        } icon: {
-            Image(systemName: format.symbol).foregroundStyle(Palette.ink)
         }
+        .foregroundStyle(Palette.ink)
+        .padding(.vertical, 4)
     }
 }
 
@@ -190,7 +194,7 @@ private struct ExportCountries: View {
 }
 
 extension View {
-    func exportGround() -> some View { scrollContentBackground(.hidden).background(Palette.ground) }
+    func exportGround() -> some View { contentMargins(.top, 12, for: .scrollContent).scrollContentBackground(.hidden).background(Palette.ground) }
 }
 
 #Preview {

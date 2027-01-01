@@ -40,20 +40,23 @@ struct ReportLanguage: Sendable {
         let style = Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: .gmt).day().month(.wide).year()
         return first((range.lowerBound.noonUTC..<range.upperBound.noonUTC).formatted(style))
     }
-    /// French writes "1er mai – 3 juin"; the system writes "1 mai–3 juin".
+    /// "1er mai – 3 juin", where the system writes "1 mai–3 juin".
     private func first(_ date: String) -> String {
-        code == .fr ? date.replacing(/(^|\s|–)1(?=\s\p{L})/) { "\($0.output.1)1er" }.replacing(/\s*–\s*/, with: " – ") : date
+        let spaced = date.replacing(/\s*–\s*/, with: " – ")
+        return code == .fr ? spaced.replacing(/(^|\s)1(?=\s\p{L})/) { "\($0.output.1)1er" } : spaced
     }
 
-    func basis(_ basis: DayBasis) -> String {
-        switch basis {
+    /// How a day is known, with the countries a day to check may have been in.
+    func source(_ line: PresenceReport.DayLine) -> String {
+        switch line.basis {
         case .location: text(localized: "Phone location")
         case .photo: text(localized: "Photo")
         case .locationAndPhoto: text(localized: "Phone location and photo")
         case .manual: text(localized: "Set by hand")
         case .inferred: text(localized: "Inferred between two dates")
         case .continued: text(localized: "Inferred since the last proof")
-        case .toCheck: text(localized: "To check")
+        case .toCheck:
+            if line.alternatives.isEmpty { text(localized: "To check") } else { text(localized: "To check: may be \(names(line.alternatives, or: true))") }
         }
     }
 
@@ -62,6 +65,6 @@ struct ReportLanguage: Sendable {
             dayTitles: [text(localized: "Date"), text(localized: "Country codes"), text(localized: "Status code"), text(localized: "Countries"), text(localized: "Source"), text(localized: "Note")],
             stayTitles: [text(localized: "Country code"), text(localized: "Country"), text(localized: "First day"), text(localized: "Last day"), text(localized: "Days"),
                          text(localized: "Seen"), text(localized: "Inferred"), text(localized: "To check"), text(localized: "By hand")],
-            countryName: name, basis: basis)
+            countryName: name, source: source)
     }
 }

@@ -31,6 +31,14 @@ A photo someone sent, or a wrong clock, must not create a trip. The reducer drop
 - `near`: `remaining` is at or below the largest alert of the rule that is over 0. `reached`: `used == limit`. `exceeded`: `used > limit`. With `goal == .reach`, `reached` means that the goal is met and there is no `exceeded`.
 - `horizon` simulates an unbroken stay from today, day by day, with the window moving.
 
+## Exports
+
+- Every file comes from one `PresenceReport`, so the numbers agree. It covers a period up to today, and can leave countries out: the file then says how many days it leaves out, never where they were.
+- A day to check is marked in every file, whether it counts in a country or not.
+- Positions are never in a file, except in the PDF when the user asks for them, rounded to two decimals. The picture has no date and no town.
+- The PDF is for an official: impersonal, black on white, its own language. It uses Helvetica Neue, because the equal-width digits of the system font do not copy well from a PDF.
+- The first three columns of the daily CSV keep their codes in every language: the import reads them.
+
 ## Look
 
 The mosaic is the signature: one square per day, in the colour of its country. Colour belongs to the countries only; the interface itself is ink on ground (`Palette`). Numbers are large and tabular. Native controls and iOS 26 materials everywhere else: `NavigationStack`, `List`, `.glassEffect` only where the system would use it. Light and dark, Dynamic Type up to the accessibility sizes, VoiceOver labels that say the numbers, Reduce Motion respected. No emoji except country flags. No text under 11 pt.

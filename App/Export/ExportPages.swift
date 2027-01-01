@@ -121,7 +121,7 @@ struct ReportPage: View {
     private func start() {
         guard let pdf = source.pdf(options, colors: model.color) else { return }
         let label = source.fileLabel
-        job.start { progress in try await ExportSource.write(pdf, label: label, progress: progress) }
+        job.start(for: options) { progress in try await ExportSource.write(pdf, label: label, progress: progress) }
     }
 }
 
@@ -216,7 +216,7 @@ struct SheetPage: View {
     }
     private func start() {
         let source = source, choice = choice
-        job.start { _ in try await source.sheet(choice.content, separator: choice.separator) }
+        job.start(for: choice) { _ in try await source.sheet(choice.content, separator: choice.separator) }
     }
 }
 
@@ -266,7 +266,7 @@ struct CalendarPage: View {
     }
     private func start() {
         let source = source
-        job.start { _ in try await source.calendar() }
+        job.start(for: source.scope) { _ in try await source.calendar() }
     }
 }
 
@@ -310,6 +310,6 @@ struct PicturePage: View {
     }
     private func start() {
         let source = source, options = options, colors = model.colors
-        job.start { _ in try await source.picture(options, colors: colors) }
+        job.start(for: options) { _ in try await source.picture(options, colors: colors) }
     }
 }

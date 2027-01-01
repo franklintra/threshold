@@ -355,12 +355,10 @@ private final class Layout {
             if i % 100 == 0 { try Task.checkCancellation(); progress(0.5 * Double(i) / Double(lines.count)) }
             if i > 0, line.record.day.month != lines[i - 1].record.day.month { strongLines.insert(i) }
             let isOpen = line.basis == .toCheck
-            let maybe = isOpen && !line.alternatives.isEmpty ? words.names(line.alternatives, or: true) : nil
-            let source = maybe.map { words.text(localized: "To check: may be \($0)") } ?? words.basis(line.basis)
             let country = line.record.countries.isEmpty ? (isOpen ? words.text(localized: "Unknown") : words.text(localized: "No country")) : line.record.countries.map(words.name).joined(separator: ", ")
             let times = [line.first?.time, line.last?.time].compactMap { $0 }.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }
             rows.append([Cell(words.date(line.record.day, style), smallInk), Cell(country, line.record.countries.isEmpty ? small : smallStrong, swatch: line.record.countries.map(ink)),
-                         Cell(source, isOpen ? smallStrong : small), Cell(line.first == nil ? "–" : times.joined(separator: " – "), small), Cell(line.places.joined(separator: ", "), small)]
+                         Cell(words.source(line), isOpen ? smallStrong : small), Cell(line.first == nil ? "–" : times.joined(separator: " – "), small), Cell(line.places.joined(separator: ", "), small)]
                 + (pdf.showsPositions ? [Cell(line.positions.joined(separator: "\n"), small)] : []))
         }
         try table(columns, rows, padding: 2, strongLines: strongLines) { done in

@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct SheetFileTests {
     let words = SheetFile.Words(dayTitles: ["Date", "Codes", "Statut", "Pays", "Preuve", "Note"], stayTitles: ["Code", "Pays", "Début", "Fin", "Jours", "Vus", "Déduits", "À vérifier", "À la main"],
-                                countryName: { $0.name(in: Locale(identifier: "fr_FR")) }, basis: \.rawValue)
+                                countryName: { $0.name(in: Locale(identifier: "fr_FR")) }, source: \.basis.rawValue)
     func text(_ rows: [[String]], _ separator: SheetFile.Separator) -> String { String(decoding: SheetFile.data(rows, separator: separator), as: UTF8.self) }
 
     @Test func theImportReadsTheDayFile() throws {

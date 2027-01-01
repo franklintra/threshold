@@ -12,12 +12,12 @@ public enum SheetFile {
     }
     public struct Words {
         public var countryName: (CountryCode) -> String
-        public var basis: (DayBasis) -> String
+        public var source: (PresenceReport.DayLine) -> String
         /// The titles of the columns, in order.
         public var dayTitles: [String]
         public var stayTitles: [String]
-        public init(dayTitles: [String], stayTitles: [String], countryName: @escaping (CountryCode) -> String, basis: @escaping (DayBasis) -> String) {
-            self.dayTitles = dayTitles; self.stayTitles = stayTitles; self.countryName = countryName; self.basis = basis
+        public init(dayTitles: [String], stayTitles: [String], countryName: @escaping (CountryCode) -> String, source: @escaping (PresenceReport.DayLine) -> String) {
+            self.dayTitles = dayTitles; self.stayTitles = stayTitles; self.countryName = countryName; self.source = source
         }
     }
     public static let dayColumns = 6, stayColumns = 9
@@ -27,7 +27,7 @@ public enum SheetFile {
     public static func days(_ lines: [PresenceReport.DayLine], words: Words) -> [[String]] {
         [words.dayTitles] + lines.map { line in
             [line.record.day.description, line.record.countries.map(\.rawValue).joined(separator: "+"), line.record.status.rawValue,
-             line.record.countries.map(words.countryName).joined(separator: " + "), words.basis(line.basis), line.note]
+             line.record.countries.map(words.countryName).joined(separator: " + "), words.source(line), line.note]
         }
     }
     /// country code, country, first day, last day, days, seen, inferred, to check, set by hand.

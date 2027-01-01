@@ -12,7 +12,7 @@ struct YearPicture: View {
     private var countries: [PresenceReport.Total] { report.totals.filter { $0.count.days > 0 } }
     /// The countries with a line of their own; the others share the last one.
     private var shown: [PresenceReport.Total] {
-        let room = isStory ? 7 : 6
+        let room = 6
         return countries.count > room ? Array(countries.prefix(room - 1)) : countries
     }
 
@@ -35,7 +35,7 @@ struct YearPicture: View {
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, 28)
         // A story has buttons of its own at the top and at the bottom.
-        .padding(.top, isStory ? 68 : 26).padding(.bottom, isStory ? 60 : 20)
+        .padding(.top, isStory ? 64 : 26).padding(.bottom, isStory ? 52 : 20)
         .frame(width: 360, height: isStory ? 640 : 450)
         .background(Palette.ground)
         .dynamicTypeSize(.large)
@@ -54,10 +54,10 @@ struct YearPicture: View {
     }
 
     private var legend: some View {
-        let entries = entries, columns = isStory ? 1 : 2
-        return VStack(spacing: isStory ? 10 : 8) {
+        let entries = entries, columns = 2
+        return VStack(spacing: isStory ? 11 : 8) {
             ForEach(Array(stride(from: 0, to: entries.count, by: columns)), id: \.self) { start in
-                HStack(spacing: 28) {
+                HStack(spacing: 20) {
                     ForEach(start..<start + columns, id: \.self) { i in
                         if i < entries.count { row(entries[i]) } else { Color.clear.frame(height: 1) }
                     }
@@ -66,14 +66,14 @@ struct YearPicture: View {
         }
     }
     private func row(_ entry: Entry) -> some View {
-        let side: CGFloat = isStory ? 14 : 12
-        return HStack(spacing: 8) {
+        let side: CGFloat = 12
+        return HStack(spacing: 7) {
             RoundedRectangle(cornerRadius: side * 0.24).fill(entry.color).frame(width: side, height: side)
-            Text(entry.name).lineLimit(1).minimumScaleFactor(0.8)
+            Text(entry.name).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 4)
             Text(entry.days, format: .number).fontWeight(.bold).monospacedDigit()
         }
-        .font(.system(size: isStory ? 17 : 14))
+        .font(.system(size: 14))
         .frame(maxWidth: .infinity)
     }
 }
