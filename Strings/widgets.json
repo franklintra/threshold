@@ -45,8 +45,8 @@
       "other": "%lld days to go"
     },
     "fr": {
-      "one": "%lld jour à faire",
-      "other": "%lld jours à faire"
+      "one": "encore %lld jour",
+      "other": "encore %lld jours"
     }
   },
   "%lld of %lld": "%1$lld sur %2$lld",

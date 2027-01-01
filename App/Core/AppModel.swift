@@ -349,12 +349,16 @@ final class AppModel {
             }
         }
         let (new, isNew) = await Task.detached { () -> (Snapshot?, Bool) in
-            let new = Snapshot(ledger: ledger, rules: archive.rules, colors: archive.settings.colors, currentCountry: country, currentPlace: place)
+            var new = Snapshot(ledger: ledger, rules: archive.rules, colors: archive.settings.colors, currentCountry: country, currentPlace: place)
+            new.longestInferredGap = archive.settings.ledger.longestInferredGap
             guard Derived.needsReload(old: old ?? SnapshotStore.read(), new: new) else { return (new, false) }
             return SnapshotStore.write(new) ? (new, true) : (old, false)
         }.value
         snapshot = new
-        if isNew { WidgetCenter.shared.reloadAllTimelines() }
+        if isNew {
+            WidgetCenter.shared.reloadAllTimelines()
+            ThresholdShortcuts.updateAppShortcutParameters() // Siri learns the names of the limits and countries.
+        }
 
         let plan = archive.settings.alertsEnabled
             ? await Task.detached { AlertPlan.plan(rules: archive.rules, ledger: ledger, country: country, today: today) }.value : []

@@ -26,33 +26,49 @@ struct YearMosaic: View {
                highlighted: highlighted.map { [$0] }, selected: selected, reveal: reveal)
     }
 
+    // Cut in small pieces: as one chain, the type checker gives up.
     var body: some View {
+        touchable
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("The days of \(String(year)), one square each"))
+            .accessibilityValue(Text(reading))
+            .accessibilityHint(Text("Swipe up or down to read day by day"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAdjustableAction(read)
+            .accessibilityAction { open(cursor ?? lastDay) }
+            .accessibilityAction(named: Text("Next country")) { jump(1) }
+            .accessibilityAction(named: Text("Previous country")) { jump(-1) }
+    }
+    private var reading: String {
+        if let cursor { return spoken(cursor) }
+        return summary
+    }
+    private var touchable: some View {
+        squares
+            .contentShape(.rect)
+            .gesture(ScrubGesture(hold: 0.2) { phase, point in touch(phase, at: point) })
+            .onGeometryChange(for: CGSize.self, of: { $0.size }, action: { size = $0 })
+            .sensoryFeedback(trigger: scrubbed) { _, new in new == nil ? nil : .selection }
+            .onAppear(perform: show)
+            .onChange(of: year) { cursor = nil }
+    }
+    private var squares: some View {
         ZStack {
             mosaic(selected: scrubbed).id(highlighted).transition(.opacity)
         }
-        .contentShape(.rect)
-        .gesture(ScrubGesture(hold: 0.2) { phase, point in touch(phase, at: point) })
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .overlay(alignment: .topLeading) { months }
         .overlay(alignment: .topLeading) { loupe }
-        .sensoryFeedback(trigger: scrubbed) { _, new in new == nil ? nil : .selection }
-        .onAppear {
-            guard reveal == 0 else { return }
-            if reduceMotion { reveal = 1 } else { withAnimation(.easeOut(duration: 1.1).delay(0.15)) { reveal = 1 } }
-        }
-        .onChange(of: year) { cursor = nil }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("The days of \(String(year)), one square each"))
-        .accessibilityValue(Text(cursor.map { spoken($0) } ?? summary))
-        .accessibilityHint(Text("Swipe up or down to read day by day"))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAdjustableAction { direction in
-            let step = direction == .increment ? 1 : -1
-            cursor = cursor.map { min(max($0.advanced(by: step), range.lowerBound), lastDay) } ?? (step > 0 ? firstDay : lastDay)
-        }
-        .accessibilityAction { open(cursor ?? lastDay) }
-        .accessibilityAction(named: Text("Next country")) { jump(1) }
-        .accessibilityAction(named: Text("Previous country")) { jump(-1) }
+    }
+
+    private func show() {
+        guard reveal == 0 else { return }
+        withAnimation(reduceMotion ? nil : Animation.easeOut(duration: 1.1).delay(0.15)) { reveal = 1 }
+    }
+    private func read(_ direction: AccessibilityAdjustmentDirection) {
+        let forward = direction == .increment
+        guard let now = cursor else { cursor = forward ? firstDay : lastDay; return }
+        let next: Day = now.advanced(by: forward ? 1 : -1)
+        cursor = Swift.min(Swift.max(next, range.lowerBound), lastDay)
     }
 
     /// The initial of each month, in the margin of the line where it starts.

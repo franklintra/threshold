@@ -8,6 +8,7 @@ struct ThresholdApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
+        OpenScreenIntent.handler = { Router.shared.open($0) }
         #if DEBUG
         if let screen = ProcessInfo.processInfo.environment["THRESHOLD_DEMO"] {
             AppModel.shared.loadDemo()

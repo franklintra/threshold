@@ -42,13 +42,13 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Threshold reads the date and place of your photos to find the countries of your past days. The pictures are never opened or sent."
+      "value": "Threshold reads the date and place of your photos to find the countries of your past days. They never leave your iPhone."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Threshold lit la date et le lieu de tes photos pour retrouver les pays de tes jours passés. Les images ne sont jamais ouvertes ni envoyées."
+      "value": "Threshold lit la date et le lieu de tes photos pour retrouver les pays de tes jours passés. Elles ne quittent jamais ton iPhone."
      }
     }
    }

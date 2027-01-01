@@ -115,8 +115,8 @@
       "other": "%lld days to go"
     },
     "fr": {
-      "one": "%lld jour encore à passer",
-      "other": "%lld jours encore à passer"
+      "one": "encore %lld jour",
+      "other": "encore %lld jours"
     }
   },
   "%lld days to go %@": {
