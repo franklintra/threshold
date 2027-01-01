@@ -1,0 +1,267 @@
+{
+  "%lld days": {
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    },
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    }
+  },
+  "%lld days left": {
+    "en": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "fr": {
+      "one": "%lld jour restant",
+      "other": "%lld jours restants"
+    }
+  },
+  "%lld days over the limit": {
+    "en": {
+      "one": "%lld day over the limit",
+      "other": "%lld days over the limit"
+    },
+    "fr": {
+      "one": "%lld jour de trop",
+      "other": "%lld jours de trop"
+    }
+  },
+  "%lld days still to go": {
+    "en": {
+      "one": "%lld day still to go",
+      "other": "%lld days still to go"
+    },
+    "fr": {
+      "one": "%lld jour encore à passer",
+      "other": "%lld jours encore à passer"
+    }
+  },
+  "%lld days, goal reached": {
+    "en": {
+      "one": "%lld day, goal reached",
+      "other": "%lld days, goal reached"
+    },
+    "fr": {
+      "one": "%lld jour, objectif atteint",
+      "other": "%lld jours, objectif atteint"
+    }
+  },
+  "%lld of %lld": "%1$lld sur %2$lld",
+  "%lld to %lld of %lld": "%1$lld à %2$lld sur %3$lld",
+  "%@, 183 days": "%@, 183 jours",
+  "%@: %lld": "%1$@ : %2$lld",
+  "%lld days come back from %@.": {
+    "en": {
+      "one": "%1$lld day comes back on %2$@.",
+      "other": "%1$lld days come back from %2$@."
+    },
+    "fr": {
+      "one": "%1$lld jour revient le %2$@.",
+      "other": "%1$lld jours reviennent à partir du %2$@."
+    }
+  },
+  "The count starts again on %@.": "Le compte repart de zéro le %@.",
+  "Past days weigh less from %@.": "Les jours passés pèsent moins à partir du %@.",
+  "You can stay until %@.": "Tu peux rester jusqu’au %@.",
+  "If you arrive today, you can stay until %@.": "Si tu arrives aujourd’hui, tu peux rester jusqu’au %@.",
+  "Today is the last day you can stay.": "Aujourd’hui est le dernier jour où tu peux rester.",
+  "One more day goes over the limit.": "Un jour de plus dépasse la limite.",
+  "You can stay for the next two years.": "Tu peux rester les deux prochaines années.",
+  "You reach it on %@ if you stay.": "Tu l’atteins le %@ si tu restes.",
+  "If you arrive today and stay, you reach it on %@.": "Si tu arrives aujourd’hui et que tu restes, tu l’atteins le %@.",
+  "Calendar year": "Année civile",
+  "Year from %@": "Année à partir du %@",
+  "Last %lld days": {
+    "en": {
+      "one": "Last day",
+      "other": "Last %lld days"
+    },
+    "fr": {
+      "one": "Dernier jour",
+      "other": "%lld derniers jours"
+    }
+  },
+  "Last %lld months": {
+    "en": {
+      "one": "Last month",
+      "other": "Last %lld months"
+    },
+    "fr": {
+      "one": "Dernier mois",
+      "other": "%lld derniers mois"
+    }
+  },
+  "Since %@": "Depuis le %@",
+  "This year, a third of last year and a sixth of the year before": "Cette année, un tiers de l’année dernière et un sixième de la précédente",
+  "Any part of a day": "Toute partie de journée",
+  "Where you are at midnight": "Là où tu es à minuit",
+  "At most %lld days": {
+    "en": {
+      "one": "At most %lld day",
+      "other": "At most %lld days"
+    },
+    "fr": {
+      "one": "%lld jour au plus",
+      "other": "%lld jours au plus"
+    }
+  },
+  "At least %lld days": {
+    "en": {
+      "one": "At least %lld day",
+      "other": "At least %lld days"
+    },
+    "fr": {
+      "one": "%lld jour au moins",
+      "other": "%lld jours au moins"
+    }
+  },
+  "Shown first on Home": "Affichée en premier dans l’accueil",
+  "Add a limit": "Ajouter une limite",
+  "Delete": "Supprimer",
+  "Edit": "Modifier",
+  "Undo": "Annuler",
+  "Limit deleted": "Limite supprimée",
+  "Pin on Home": "Épingler à l’accueil",
+  "Unpin from Home": "Ne plus épingler",
+  "A limit counts your days in a country and tells you how many are left.": "Une limite compte tes jours dans un pays et te dit combien il t’en reste.",
+  "See all the limits": "Voir toutes les limites",
+  "Adds this limit": "Ajoute cette limite",
+  "This limit no longer exists": "Cette limite n’existe plus",
+  "Days used": "Jours utilisés",
+  "The dashed line shows the count if you stay there from today.": "La ligne en pointillé montre le compte si tu y restes à partir d’aujourd’hui.",
+  "Days used over the period": "Jours utilisés sur la période",
+  "Delete this limit": "Supprimer cette limite",
+  "Delete this limit?": "Supprimer cette limite ?",
+  "Your days stay as they are.": "Tes jours ne changent pas.",
+  "Most tax laws look at more than days. Threshold informs you, it does not advise you.": "La plupart des lois fiscales ne regardent pas que les jours. Threshold t’informe, il ne te conseille pas.",
+  "%lld of these days are filled in between two known days.": {
+    "en": {
+      "one": "%lld of these days is filled in between two known days.",
+      "other": "%lld of these days are filled in between two known days."
+    },
+    "fr": {
+      "one": "%lld de ces jours est déduit de ceux qui l’entourent.",
+      "other": "%lld de ces jours sont déduits de ceux qui les entourent."
+    }
+  },
+  "%lld days to check could add to it": {
+    "en": {
+      "one": "%lld day to check could add to it",
+      "other": "%lld days to check could add to it"
+    },
+    "fr": {
+      "one": "%lld jour à vérifier pourrait s’y ajouter",
+      "other": "%lld jours à vérifier pourraient s’y ajouter"
+    }
+  },
+  "Period": "Période",
+  "A day counts": "Un jour compte",
+  "No day counts in this period yet.": "Aucun jour ne compte encore sur cette période.",
+  "Opens the first day of this stay": "Ouvre le premier jour de ce séjour",
+  "Show all the stays": "Afficher tous les séjours",
+  "Stays that count": "Séjours qui comptent",
+  "Official source": "Source officielle",
+  "What the law says": "Ce que dit la loi",
+  "Source read on %@. The law may have changed since.": "Source lue le %@. La loi a pu changer depuis.",
+  "First day": "Premier jour",
+  "Last day": "Dernier jour",
+  "What if you go there?": "Et si tu y vas ?",
+  "Nothing is saved. Between today and the first day, you are counted as elsewhere.": "Rien n’est enregistré. Entre aujourd’hui et le premier jour, tes jours comptent ailleurs.",
+  "You would reach your goal on %@.": "Tu atteindrais ton objectif le %@.",
+  "%lld days would still be missing at the end.": {
+    "en": {
+      "one": "%lld day would still be missing at the end.",
+      "other": "%lld days would still be missing at the end."
+    },
+    "fr": {
+      "one": "Il manquerait encore %lld jour à la fin.",
+      "other": "Il manquerait encore %lld jours à la fin."
+    }
+  },
+  "You would be over the limit from the first day.": "Tu dépasserais la limite dès le premier jour.",
+  "You would go over the limit on %@.": "Tu dépasserais la limite le %@.",
+  "You would have %lld days left at the end.": {
+    "en": {
+      "one": "You would have %lld day left at the end.",
+      "other": "You would have %lld days left at the end."
+    },
+    "fr": {
+      "one": "Il te resterait %lld jour à la fin.",
+      "other": "Il te resterait %lld jours à la fin."
+    }
+  },
+  "Arriving on %@, you could stay until %@.": "En arrivant le %1$@, tu pourrais rester jusqu’au %2$@.",
+  "Country or limit": "Pays ou limite",
+  "Your countries": "Tes pays",
+  "Your own limit": "Ta propre limite",
+  "No limit has this name. You can make your own.": "Aucune limite ne porte ce nom. Tu peux créer la tienne.",
+  "Already in your limits": "Déjà dans tes limites",
+  "Add this limit": "Ajouter cette limite",
+  "Tax residence": "Résidence fiscale",
+  "Visits": "Visites",
+  "Days to reach": "Jours à atteindre",
+  "Country": "Pays",
+  "Countries": "Pays",
+  "With your days so far": "Avec tes jours jusqu’ici",
+  "Goal": "Objectif",
+  "Limit": "Limite",
+  "How it counts": "Comment ça compte",
+  "Choose a country and a number of days to see your count.": "Choisis un pays et un nombre de jours pour voir ton compte.",
+  "With these changes it is a limit of your own, without the official source.": "Avec ces changements, c’est ta propre limite, sans la source officielle.",
+  "Name": "Nom",
+  "Show first on Home": "Afficher en premier dans l’accueil",
+  "Only one limit can be first.": "Une seule limite peut être la première.",
+  "New limit": "Nouvelle limite",
+  "Edit the limit": "Modifier la limite",
+  "Cancel": "Annuler",
+  "Save": "Enregistrer",
+  "Done": "OK",
+  "Stay under a limit": "Rester sous une limite",
+  "Reach a number of days": "Atteindre un nombre de jours",
+  "Most days allowed": "Jours permis au plus",
+  "If a law says “from 183 days”, the most days allowed is 182.": "Si une loi dit « à partir de 183 jours », tu as 182 jours permis au plus.",
+  "A year": "Une année",
+  "The last days": "Les derniers jours",
+  "The last months": "Les derniers mois",
+  "Since a date": "Depuis une date",
+  "United States test": "Test des États-Unis",
+  "First month": "Premier mois",
+  "Number of days": "Nombre de jours",
+  "Number of months": "Nombre de mois",
+  "The count starts again each year on this date.": "Le compte repart de zéro chaque année à cette date.",
+  "The period moves with each day: the oldest day leaves it, and comes back to you.": "La période avance chaque jour : le jour le plus ancien en sort et te revient.",
+  "Every day from this date counts, with no end.": "Chaque jour à partir de cette date compte, sans fin.",
+  "All the days of this year, a third of last year’s and a sixth of those of the year before.": "Tous les jours de cette année, un tiers de ceux de l’année dernière et un sixième de ceux de la précédente.",
+  "On the day you cross a border, both countries count.": "Le jour où tu passes une frontière, les deux pays comptent.",
+  "On the day you cross a border, only the country where you sleep counts.": "Le jour où tu passes une frontière, seul le pays où tu dors compte.",
+  "Alerts": "Alertes",
+  "Alerts are off. Turn them on in the settings.": "Les alertes sont désactivées. Active-les dans les réglages.",
+  "When the goal is reached": "Quand l’objectif est atteint",
+  "On the last day allowed": "Le dernier jour permis",
+  "%lld days before the goal": {
+    "en": {
+      "one": "%lld day before the goal",
+      "other": "%lld days before the goal"
+    },
+    "fr": {
+      "one": "%lld jour avant l’objectif",
+      "other": "%lld jours avant l’objectif"
+    }
+  },
+  "%lld days before the limit": {
+    "en": {
+      "one": "%lld day before the limit",
+      "other": "%lld days before the limit"
+    },
+    "fr": {
+      "one": "%lld jour avant la limite",
+      "other": "%lld jours avant la limite"
+    }
+  },
+  "Choose the whole Schengen area": "Choisir tout l’espace Schengen",
+  "All countries": "Tous les pays",
+  "Search for a country": "Chercher un pays"
+}
