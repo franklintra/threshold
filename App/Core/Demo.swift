@@ -2,7 +2,7 @@ import Foundation
 import ThresholdKit
 
 /// What `Tools/run-simulator.sh` asks a debug build to show, with made-up days: THRESHOLD_DEMO=<screen> or <screen>/<argument>.
-/// A screen of `Router`, or one of these: `empty/<tab>` (the first day), `stays`, `rule/<number>`, `editor/<number>`, `preset/<id>`,
+/// A screen of `Router`, or one of these: `empty/<tab>` (the first day), `years/<tab>` (three years), `stays`, `rule/<number>`, `editor/<number>`, `preset/<id>`,
 /// `onboarding` (with THRESHOLD_STEP), `onboarding/found` (the photos are read), `widgets/<page>`, `controls`.
 enum Demo {
     #if DEBUG
@@ -18,12 +18,13 @@ enum Demo {
         let model = AppModel.shared, router = Router.shared
         switch screen {
         case "empty": model.loadDemo(.firstDay)
+        case "years": model.loadDemo(.threeYears)
         case "onboarding": model.loadDemo(argument == "found" ? .photosRead : .welcome)
         default: model.loadDemo()
         }
         let rule = Int(argument).flatMap { model.rules.indices.contains($0) ? model.rules[$0] : nil }
         switch screen {
-        case "empty": router.tab = Router.Tab(rawValue: argument) ?? .home
+        case "empty", "years": router.tab = Router.Tab(rawValue: argument) ?? .home
         case "stays": router.tab = .calendar
         case "preset": router.sheet = .ruleCatalog
         case "rule": if let rule { router.tab = .limits; router.sheet = .rule(rule.id) }

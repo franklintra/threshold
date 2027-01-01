@@ -6,12 +6,12 @@ cd "$(dirname "$0")/.."
 app=$1 kind=${2:-iPhone}
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 # screen[:dark][:fr][:big], with the screens of App/Core/Demo.swift. Those with the same look stand together, because a change of look takes time.
-screens="home calendar stays map limits rule/0 editor/1 day/2026-10-14 day/2026-10-03 day/2026-05-02 review catalog preset/france-183 empty/home empty/limits
+screens="home calendar stays map limits rule/0 editor/1 day/2026-10-14 day/2026-10-03 day/2026-05-02 review catalog preset/france-183 empty/home empty/limits years/home
   onboarding/welcome onboarding/location onboarding/photos onboarding/found onboarding/limits
-  onboarding/welcome:fr onboarding/location:fr onboarding/photos:fr onboarding/found:fr onboarding/limits:fr calendar:fr limits:fr rule/0:fr settings:fr
+  onboarding/welcome:fr onboarding/location:fr onboarding/photos:fr onboarding/found:fr onboarding/limits:fr calendar:fr years/calendar:fr limits:fr rule/0:fr settings:fr
   home:dark:fr calendar:dark map:dark rule/1:dark editor/0:dark settings:dark controls:dark controls/alert:dark
   home:big calendar:big limits:big day/2026-10-03:big onboarding/location:big"
-[ "$kind" = iPad ] && screens="home calendar limits widgets widgets/large widgets/states widgets:dark:fr widgets/tinted:dark map:dark"
+[ "$kind" = iPad ] && screens="home calendar limits widgets widgets/large widgets/states widgets:dark:fr widgets/tinted:dark rule/0 editor/0:dark:fr settings:dark:fr map:dark"
 mkdir -p build/shots
 id=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -33,7 +33,7 @@ for screen in $screens; do
   name=${screen%%:*} step=
   case $name in onboarding/found) step=photos ;; onboarding/*) step=${name#*/} ;; esac
   for try in 1 2 3; do SIMCTL_CHILD_THRESHOLD_DEMO=$name SIMCTL_CHILD_THRESHOLD_STEP=$step xcrun simctl launch --terminate-running-process "$id" "$bundle" -AppleLanguages "($lang)" -AppleLocale $region >/dev/null && break; sleep 3; done
-  case $screen in map*) sleep 5 ;; *) sleep 2.5 ;; esac
+  case $screen in map*) sleep 5 ;; home*|years/home*) sleep 3.5 ;; *) sleep 2.5 ;; esac
   xcrun simctl io "$id" screenshot "build/shots/$kind-$(echo "$screen" | tr ':/' '--').png" >/dev/null 2>&1
 done
 xcrun simctl shutdown "$id"

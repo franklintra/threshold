@@ -38,7 +38,7 @@ struct YearWidgetView: View {
 
     var body: some View {
         if let overview = entry.overview {
-            YearContent(overview: overview, span: entry.configuration.span).widgetURL(AppLink.screen("calendar"))
+            YearContent(overview: overview, span: entry.configuration.span).privacySensitive().widgetURL(AppLink.screen("calendar"))
         } else {
             EmptyState.noHistory.widgetURL(AppLink.screen("home"))
         }

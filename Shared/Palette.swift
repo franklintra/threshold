@@ -9,8 +9,8 @@ enum Palette {
     static let ink = Color(light: 0x17181A, dark: 0xF4F3EF)
     static let secondary = Color(light: 0x62635F, dark: 0xA2A39F)
     static let line = Color(light: 0xDDDCD6, dark: 0x2B2D30)
-    /// The filled part of a switch or a slider, and the chosen day of a date picker: the white on it must show, also in the dark.
-    static let control = Color(light: 0x17181A, dark: 0x868884)
+    /// The filled part of a switch or a slider: its white knob must show, also in the dark.
+    static let control = Color(light: 0x17181A, dark: 0x90928E)
     /// A square of the mosaic with nothing in it.
     static let empty = Color(light: 0xE6E4DD, dark: 0x26282B)
 

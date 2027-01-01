@@ -92,7 +92,9 @@ struct RuleEditorView: View {
                         } label: {
                             LabeledContent { Text(countries).lineLimit(2).foregroundStyle(Palette.secondary) } label: { Text("Countries") }
                         }
-                        TextField(text: $draft.name, prompt: Text(verbatim: placeholder)) { Text("Name") }.focused($isTyping)
+                        LabeledContent {
+                            TextField(text: $draft.name, prompt: Text(verbatim: placeholder)) { Text("Name") }.multilineTextAlignment(.trailing).focused($isTyping)
+                        } label: { Text("Name") }
                     }
                     limitSection
                     windowSection
@@ -103,6 +105,7 @@ struct RuleEditorView: View {
                 .listRowBackground(Palette.surface)
             }
             .tint(Palette.ink)
+            .contentMargins(.top, 12, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
             .navigationTitle(isNew ? Text("New limit") : Text("Edit the limit"))

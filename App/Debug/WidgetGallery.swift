@@ -45,20 +45,31 @@ struct WidgetGallery: View {
     }
 
     @ViewBuilder private var all: some View {
+        // As on a Home Screen, where a large widget is as tall as two rows. The first block is docs/screens/widgets.png.
         HStack(spacing: 22) {
-            widget(.systemSmall) { YearWidgetView(entry: .sample) }
-            widget(.systemSmall) { LimitWidgetView(entry: .sample) }
-            widget(.systemMedium) { LimitWidgetView(entry: .sample) }
+            widget(.systemLarge) { YearWidgetView(entry: .sample) }
+            VStack(spacing: 0) {
+                HStack(spacing: 22) {
+                    widget(.systemSmall) { LimitWidgetView(entry: .sample) }
+                    widget(.systemSmall) { PresenceWidgetView(entry: .sample) }
+                }
+                Spacer(minLength: 0)
+                widget(.systemMedium) { LimitWidgetView(entry: .sample) }
+            }
         }
-        HStack(spacing: 22) {
-            widget(.systemMedium) { YearWidgetView(entry: .sample) }
-            widget(.systemSmall) { PresenceWidgetView(entry: .sample) }
-            widget(.systemSmall) { LimitWidgetView(entry: Limits.over) }
-        }
+        .frame(height: sizes.large.height)
         HStack(spacing: 22) {
             widget(.systemLarge) { LimitWidgetView(entry: .sample) }
-            widget(.systemLarge) { YearWidgetView(entry: .sample) }
+            VStack(spacing: 0) {
+                HStack(spacing: 22) {
+                    widget(.systemSmall) { YearWidgetView(entry: .sample) }
+                    widget(.systemSmall) { LimitWidgetView(entry: Limits.over) }
+                }
+                Spacer(minLength: 0)
+                widget(.systemMedium) { YearWidgetView(entry: .sample) }
+            }
         }
+        .frame(height: sizes.large.height)
         lockScreen
     }
     /// What the samples do not show: one limit, a limit over, long names, nothing yet.

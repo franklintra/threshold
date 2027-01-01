@@ -83,6 +83,7 @@ private struct LimitContent: View {
             Text(verbatim: main.count).lineLimit(1).font(.footnote).monospacedDigit().foregroundStyle(style.secondary).minimumScaleFactor(0.85)
             if hasBar { WidgetLimitBar(limit: main, style: style).padding(.top, 6) }
         }
+        .multilineTextAlignment(.leading) // A link centres its text.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
@@ -110,12 +111,12 @@ private struct LimitContent: View {
                 HStack(spacing: 12) {
                     BigFigure(value: main.figure, size: 58, color: style.ink).layoutPriority(1)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: main.caption).font(.headline).foregroundStyle(style.ink)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(verbatim: main.rule.displayName).frame(maxWidth: .infinity, alignment: .leading)
-                            Text(verbatim: main.count).monospacedDigit().layoutPriority(1)
+                            Text(verbatim: main.caption).font(.headline).foregroundStyle(style.ink).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(verbatim: main.count).font(.footnote).monospacedDigit().foregroundStyle(style.secondary)
                         }
-                        .font(.footnote).foregroundStyle(style.secondary)
+                        // Alone on its line, because the name of a preset is long.
+                        Text(verbatim: main.rule.displayName).font(.footnote).foregroundStyle(style.secondary)
                     }
                     .lineLimit(1).minimumScaleFactor(0.85)
                 }

@@ -7,6 +7,7 @@ struct DayView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Days from `day` to the one on screen.
     @State private var shift = 0
     @State private var forward = true
@@ -94,19 +95,25 @@ struct DayView: View {
     }
 
     private var countries: some View {
-        Section("Where you were") {
+        let isLarge = typeSize.isAccessibilitySize
+        let words = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        return Section("Where you were") {
             Group {
                 ForEach(Array(record.countries.enumerated()), id: \.offset) { i, country in
                     HStack(spacing: 12) {
                         Button { pick(.replace(i)) } label: {
                             HStack(spacing: 12) {
                                 flag(country)
-                                Text(country.localizedName)
-                                Spacer(minLength: 8)
-                                if record.countries.count > 1 {
-                                    if i == 0 { Text("First").foregroundStyle(Palette.secondary) }
-                                    if i == record.countries.count - 1 { Text("At midnight").foregroundStyle(Palette.secondary) }
+                                words {
+                                    Text(country.localizedName)
+                                    if !isLarge { Spacer(minLength: 8) }
+                                    if record.countries.count > 1 {
+                                        if i == 0 { Text("First").foregroundStyle(Palette.secondary) }
+                                        if i == record.countries.count - 1 { Text("At midnight").foregroundStyle(Palette.secondary) }
+                                    }
                                 }
+                                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                                if isLarge { Spacer(minLength: 0) }
                                 if record.countries.count == 1 {
                                     Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary).accessibilityHidden(true)
                                 }
@@ -126,12 +133,12 @@ struct DayView: View {
                 }
                 if record.countries.isEmpty {
                     ForEach(record.candidates, id: \.self) { country in
-                        Button { set([country]) } label: { HStack(spacing: 12) { flag(country); Text("I was \(country.located)") } }
+                        Button { set([country]) } label: { HStack(spacing: 12) { flag(country); Text("I was \(country.located)").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] } } }
                     }
                     if record.candidates.count == 2 {
                         Button { set(record.candidates) } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "arrow.left.arrow.right").frame(width: 28).accessibilityHidden(true)
+                                Image(systemName: "arrow.left.arrow.right").frame(minWidth: 28).foregroundStyle(Palette.secondary).accessibilityHidden(true)
                                 Text("\(record.candidates[0].localizedName), then \(record.candidates[1].localizedName)")
                             }
                         }
@@ -150,6 +157,7 @@ struct DayView: View {
                 }
             }
             .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.leading)
         }
         .listRowBackground(Palette.surface)
     }

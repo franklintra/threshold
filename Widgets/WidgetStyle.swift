@@ -87,7 +87,7 @@ struct LimitRow: View {
             VStack(spacing: 5) {
                 HStack(alignment: isTall ? .center : .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: limit.rule.displayName).fontWeight(.semibold).foregroundStyle(style.ink)
+                        Text(verbatim: limit.rule.displayName).fontWeight(.semibold).foregroundStyle(style.ink).lineLimit(isTall ? 2 : 1).multilineTextAlignment(.leading)
                         if isTall { Text(verbatim: limit.count).monospacedDigit().foregroundStyle(style.secondary) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

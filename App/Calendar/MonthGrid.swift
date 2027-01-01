@@ -114,7 +114,8 @@ struct MonthGrid: View {
         } else {
             var inner = context
             inner.clip(to: shape)
-            let slant = cell.height * 0.18
+            // A cut near the edge of the cell stands straighter, to stay inside it.
+            let slant = min(cell.height * 0.18, cut(1, of: record.countries.count, in: cell) - 1)
             for (i, country) in record.countries.enumerated() {
                 let start = i == 0 ? cell.minX - slant : cell.minX + cut(i, of: record.countries.count, in: cell) + 0.75
                 let end = i == record.countries.count - 1 ? cell.maxX + slant : cell.minX + cut(i + 1, of: record.countries.count, in: cell) - 0.75

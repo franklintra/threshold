@@ -53,6 +53,7 @@ struct RuleDetailScreen: View {
             }
             .listRowBackground(Palette.surface)
         }
+        .contentMargins(.top, 12, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Palette.ground)
         .navigationTitle(Text(verbatim: rule.displayName))

@@ -86,7 +86,6 @@ struct LimitDayPicker: View {
     var body: some View {
         DatePicker(selection: Binding(get: { day.noonUTC }, set: { day = min(range.upperBound, max(range.lowerBound, Day($0, in: .gmt))) }),
                    in: range.lowerBound.noonUTC...range.upperBound.noonUTC, displayedComponents: .date) { Text(title) }
-            .tint(Palette.control)
             .environment(\.timeZone, .gmt)
             .environment(\.calendar, calendar)
     }

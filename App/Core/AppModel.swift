@@ -206,10 +206,20 @@ final class AppModel {
         locationPermission = .always; photoPermission = .granted; notificationPermission = .granted
         isLoaded = true
         guard demo != .year else { return }
+        if demo == .threeYears {
+            archive.sightings += [365, 730].flatMap { back in
+                SampleData.archive.sightings.map { old in
+                    var new = old
+                    new.id = UUID(); new.day = old.day.advanced(by: -back); new.instant = old.instant.addingTimeInterval(-86_400 * Double(back))
+                    return new
+                }
+            }
+            return changed()
+        }
         archive.rules = []; statuses = []
         locationPermission = .notAsked; photoPermission = .notAsked
         switch demo {
-        case .year: break
+        case .year, .threeYears: break
         case .firstDay: archive.sightings = []; ledger = Ledger(); presence = nil
         case .welcome: archive.settings.onboarded = false
         case .photosRead:
@@ -218,7 +228,7 @@ final class AppModel {
             photoScan = .finished(photos: 1_284, days: ledger.records.count { $0.counts }, countries: 5)
         }
     }
-    enum Demonstration { case year, firstDay, welcome, photosRead }
+    enum Demonstration { case year, threeYears, firstDay, welcome, photosRead }
 
     // MARK: Private state
 

@@ -6,7 +6,10 @@ extension Day {
     func formatted(_ style: Date.FormatStyle = .init().day().month(.wide)) -> String {
         var style = style
         style.timeZone = .gmt
-        return noonUTC.formatted(style)
+        let text = noonUTC.formatted(style)
+        // French writes "1er mai"; the system writes "1 mai".
+        guard dayOfMonth == 1, Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true else { return text }
+        return text.replacing(/(^|\s)1(?=\s\p{L})/) { "\($0.output.1)1er" }
     }
 }
 

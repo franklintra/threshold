@@ -25,6 +25,7 @@ struct RuleCatalogView: View {
                 }
                 .listRowBackground(Palette.surface)
             }
+            .contentMargins(.top, 12, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
             .navigationTitle(Text("Add a limit"))
@@ -167,7 +168,8 @@ private struct PresetView: View {
         .navigationBarTitleDisplayMode(.inline)
         // The name can be long: it is whole in the card.
         .toolbar { if !rule.countries.isEmpty { ToolbarItem(placement: .principal) { Text(rule.flags).accessibilityHidden(true) } } }
-        .safeAreaInset(edge: .bottom) {
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        .safeAreaBar(edge: .bottom) {
             Button { model.save(rule); close() } label: {
                 Text(isAdded ? "Already in your limits" : "Add this limit")
                     .fontWeight(.semibold)
