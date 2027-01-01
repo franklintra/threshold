@@ -34,6 +34,7 @@ struct SettingsView: View {
                     PhotosSection()
                     GapSection()
                     AlertsSection()
+                    if model.hasCloud { CloudSection() }
                     exportSection
                     importSection
                     AboutSection()
@@ -174,6 +175,7 @@ private struct EraseView: View {
                     Label("Every day found from your location and your photos", systemImage: "square.grid.3x3")
                     Label("Every correction and note", systemImage: "pencil")
                     Label("Every limit", systemImage: "gauge.with.needle")
+                    if model.isCloudOn, !model.isCloudElsewhere { Label("The copy in iCloud", systemImage: "icloud") }
                 } header: {
                     Text("What is erased").foregroundStyle(Palette.secondary)
                 } footer: {

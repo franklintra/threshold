@@ -107,6 +107,7 @@ import Testing
             .map { Rule(countries: ["CH"], window: $0, limit: 1, goal: .reach, counting: .midnight, alerts: [], isPinned: true) }
         archive.settings.photosReadUntil = Date(timeIntervalSince1970: 1_767_225_000.123)
         archive.settings.visited = ["VA", "SG"]
+        archive.settings.cloudID = UUID()
         #expect(try Export.archive(fromJSON: Export.json(archive)) == archive)
     }
 }

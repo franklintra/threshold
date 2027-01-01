@@ -18,7 +18,7 @@ The pictures show a made-up year.
 - **It shows its doubts.** A day is known, inferred, or to check. A day to check counts for the most likely country, and the count says so: "116 of 183, 3 to check".
 - **You have the last word.** Your correction always wins over a photo or a location, and you can go back to what the phone found.
 - **You can open every number.** A count leads to its days, and a day leads to the photos and the positions behind it.
-- **Nothing leaves the phone.** The borders are inside the app, so it finds the country of a position without a network call.
+- **Nobody else gets your days.** They stay on the phone, and in your own iCloud account if you ask for it. The borders are inside the app, so it finds the country of a position without a network call.
 
 ## How a day is counted
 
@@ -63,11 +63,14 @@ Threshold is not on the App Store. You build it yourself, and a free Apple accou
 
 With a free account, the app stops opening after 7 days. Press Run again to renew it: your days stay in the app. Do not delete the app to reinstall it, because this erases them. The settings of the app can export a backup.
 
+The copy in iCloud needs a paid Apple account. Turn on the iCloud capability of your app identifier, add `com.apple.developer.ubiquity-kvstore-identifier` to `Entitlements/Threshold.entitlements`, and set `THRESHOLD_CLOUD` to `YES` in `project.yml`. Without it, the app hides this setting.
+
 ## Privacy
 
-- Your days, positions and limits stay in the app's own storage on your phone. A copy exists elsewhere only if you export one, or if the backup of your phone includes the app.
+- Your days, positions and limits stay in the app's own storage on your phone. A copy exists elsewhere only if you export one, if you turn on iCloud in the settings of the app, or if the backup of your phone includes the app.
 - The app reads the date and the place of your photos. It never opens the pictures.
-- The app makes no network call. The links to official sources and to this page open in your browser.
+- iCloud is off at first. When it is on, iOS keeps a compressed copy of everything, places included, in your own iCloud account. Turning it off deletes that copy.
+- The app makes no network call of its own. The links to official sources and to this page open in your browser.
 - A backup or a CSV file that you export shows where you were. Keep it somewhere safe.
 
 ## Limits of the app

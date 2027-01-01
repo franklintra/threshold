@@ -41,13 +41,13 @@ struct LocationStep: View {
                 OnboardingHint(symbol: "2.circle.fill", text: "Then, tap “Change to Always Allow”.")
             }
             .onboardingCard()
-            OnboardingHint(symbol: "lock", text: "Your position never leaves this device: the borders are inside the app.").font(.subheadline)
+            OnboardingHint(symbol: "lock", text: "Your position is sent to nobody: the borders are inside the app.").font(.subheadline)
         }
     }
 
     private var done: some View {
         OnboardingPage(title: "Your days now count by themselves",
-                       text: "Threshold notices when you change country, even when it is closed. Your position never leaves this device.",
+                       text: "Threshold notices when you change country, even when it is closed. Your position is sent to nobody.",
                        primary: .init(title: "Continue", run: next)) {}
     }
 

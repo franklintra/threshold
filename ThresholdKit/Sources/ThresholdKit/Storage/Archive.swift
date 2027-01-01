@@ -30,6 +30,8 @@ public struct Archive: Codable, Hashable, Sendable {
         public var colors: [String: Int] = [:]
         /// Countries that the user says they have been to, without a date. They are on the map and count no day.
         public var visited: [CountryCode] = []
+        /// Set while the app keeps a copy in iCloud. Only the device whose archive holds the same one writes it.
+        public var cloudID: UUID?
         public var onboarded = false
         public var alertsEnabled = false
         /// The newest photo already read, so that a later scan is short.
@@ -41,6 +43,7 @@ public struct Archive: Codable, Hashable, Sendable {
             ledger = try c.value(.ledger, default: LedgerSettings())
             colors = try c.value(.colors, default: [:])
             visited = try c.value(.visited, default: [])
+            cloudID = try c.decodeIfPresent(UUID.self, forKey: .cloudID)
             onboarded = try c.value(.onboarded, default: false)
             alertsEnabled = try c.value(.alertsEnabled, default: false)
             photosReadUntil = try c.decodeIfPresent(Date.self, forKey: .photosReadUntil)

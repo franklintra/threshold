@@ -47,6 +47,11 @@ final class AppModel {
     /// Something the user must know: the vault cannot be read or written.
     private(set) var problem: String?
 
+    /// The copy in iCloud; nil when there is none, or while iCloud has not answered.
+    private(set) var cloudCopy: CloudStore.Copy?
+    /// The archive is larger than what iCloud takes.
+    private(set) var isCloudFull = false
+
     /// Every country of the ledger. The archive holds only those of the first ones.
     private(set) var colors: [String: Int] = [:]
     var rules: [Rule] { archive.rules }
@@ -138,6 +143,30 @@ final class AppModel {
     func setLongestInferredGap(_ days: Int) { archive.settings.ledger.longestInferredGap = days; changed() }
     func finishOnboarding() { archive.settings.onboarded = true; changed() }
 
+    // MARK: iCloud
+
+    var hasCloud: Bool { CloudStore.isAvailable || isDemo }
+    var isCloudOn: Bool { archive.settings.cloudID != nil }
+    /// Another device wrote the copy after this one: a newer phone that got its days from it.
+    var isCloudElsewhere: Bool { if let cloudCopy, let id = archive.settings.cloudID { cloudCopy.owner != id && !isClaimingCloud } else { false } }
+
+    /// Keeps a copy in iCloud from now on, in the place of any other, or deletes it.
+    func setCloud(_ on: Bool) {
+        if !on, !isCloudElsewhere { CloudStore.remove(); cloudCopy = nil }
+        archive.settings.cloudID = on ? UUID() : nil
+        isClaimingCloud = on
+        isCloudFull = false
+        changed()
+    }
+    /// Replaces everything with the copy, and writes it from here from now on. The welcome still asks for the permissions.
+    func restoreFromCloud() async throws {
+        var copy = try await CloudStore.archive()
+        copy.settings.cloudID = UUID()
+        copy.settings.onboarded = isOnboarded
+        isClaimingCloud = true
+        replaceArchive(with: copy, folder: storage == .unreadable ? .setAside : .keep)
+    }
+
     // MARK: Files
 
     func exportJSON() throws -> Data { try Export.json(archive) }
@@ -157,6 +186,7 @@ final class AppModel {
     }
     /// Erases the evidence, the corrections and the rules.
     func eraseEverything() {
+        if isCloudOn, !isCloudElsewhere { CloudStore.remove(); cloudCopy = nil }
         var empty = Archive()
         empty.settings.onboarded = isOnboarded
         if !isDemo { DeviceState.erase() }
@@ -173,6 +203,7 @@ final class AppModel {
         location = LocationService { [weak self] in self?.received($0) }
         observe(UIApplication.significantTimeChangeNotification) { $0.refreshDay() }
         observe(UIApplication.protectedDataDidBecomeAvailableNotification) { model in Task { await model.reload() } }
+        CloudStore.start { [weak self] in self?.cloudCopy = CloudStore.copy() }
         observe(UIApplication.didEnterBackgroundNotification) { _ in Task { await BackgroundRefresh.schedule() } }
     }
     private func observe(_ name: Notification.Name, _ action: @escaping @MainActor @Sendable (AppModel) -> Void) {
@@ -192,6 +223,7 @@ final class AppModel {
                 await dropUselessPhotos()
                 updatePermissions()
                 isLoaded = true
+                cloudCopy = CloudStore.copy()
                 refreshDay()
                 await BackgroundRefresh.schedule()
                 if UIApplication.shared.applicationState == .active { Task { await catchUp() } }
@@ -218,6 +250,9 @@ final class AppModel {
         statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         presence = Presence(country: CountryCode("CH"), place: "Zürich", seen: Date(), streak: 12)
         locationPermission = .always; photoPermission = .granted; notificationPermission = .granted
+        let cloudID = UUID()
+        archive.settings.cloudID = cloudID
+        cloudCopy = CloudStore.Copy(owner: cloudID, saved: Date())
         isLoaded = true
         guard demo != .year else { return }
         if demo == .threeYears {
@@ -268,6 +303,9 @@ final class AppModel {
     @ObservationIgnored private var needsSave = false
     @ObservationIgnored private var saved: Archive?
     @ObservationIgnored private var snapshot: Snapshot?
+    /// The archive of the copy in iCloud, and whether the next copy takes the place of another device's.
+    @ObservationIgnored private var uploaded: Archive?
+    private var isClaimingCloud = false
     @ObservationIgnored private var scanning: Task<Void, Never>?
     @ObservationIgnored private var isCatchingUp = false
     @ObservationIgnored private var lastQuietScan = Date.distantPast
@@ -400,6 +438,7 @@ final class AppModel {
                     ?? String(localized: "Threshold cannot save your days. Check that your iPhone has free storage.")
             }
         }
+        await upload(archive)
         let (new, isNew) = await Task.detached { () -> (Snapshot?, Bool) in
             var new = Snapshot(ledger: ledger, rules: archive.rules, colors: colors, currentCountry: country, currentPlace: place)
             new.longestInferredGap = archive.settings.ledger.longestInferredGap
@@ -415,6 +454,18 @@ final class AppModel {
         let plan = archive.settings.alertsEnabled
             ? await Task.detached { AlertPlan.plan(rules: archive.rules, ledger: ledger, country: country, today: today) }.value : []
         await alerts.schedule(plan, today: today)
+    }
+    private func upload(_ archive: Archive) async {
+        guard CloudStore.isAvailable, let id = archive.settings.cloudID, archive != uploaded, !isCloudElsewhere else { return }
+        do {
+            let copy = try await CloudStore.save(archive, owner: id)
+            uploaded = archive
+            // Turned off during the write: the copy must not come back.
+            guard self.archive.settings.cloudID == id else { if !isCloudOn { CloudStore.remove() }; return }
+            cloudCopy = copy
+            isClaimingCloud = false
+            isCloudFull = false
+        } catch { isCloudFull = error as? CloudStore.Failure == .tooLarge }
     }
     @concurrent private static func apply(_ change: FolderChange, to folder: URL) async {
         let files = FileManager.default

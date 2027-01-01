@@ -1,6 +1,6 @@
 # Threshold: design
 
-Threshold counts the days you spend in each country, from your iPhone's location and from the photos you already have. It is free and open source, it has no server, no account and no analytics, and nothing it knows leaves the phone.
+Threshold counts the days you spend in each country, from your iPhone's location and from the photos you already have. It is free and open source, it has no server, no account and no analytics. What it knows stays on the phone, and in the user's own iCloud account when they turn that on.
 
 ## Principles
 
@@ -94,3 +94,9 @@ Voice: plain, short, sentence case, the words of the user ("days left", "to chec
 | `Strings/` | English keys and French texts, one file per area. `Tools/strings.py` builds the catalogs. |
 
 The app and the widgets share a snapshot through a keychain group, so a contributor needs no App Group.
+
+## The copy in iCloud
+
+The file on the phone stays the one that the app reads and writes, because iOS can start it for a location without a network. After each write, `CloudStore` puts the whole archive, compressed, in the key-value store of iCloud: one value, 1 MB at most, no container.
+
+`cloudID` in the archive says who writes the copy. A device that gets its days back from iCloud takes a new `cloudID`, so the older one sees a copy that is not its own and stops writing. Turning the copy on over an existing one asks first, and a new installation starts with the copy off, so an empty app never replaces a full copy.

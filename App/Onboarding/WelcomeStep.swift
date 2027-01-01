@@ -3,16 +3,31 @@ import ThresholdKit
 
 struct WelcomeStep: View {
     let next: () -> Void
+    @State private var isRestoring = false
+    @State private var hasFailed = false
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         OnboardingPage(title: "Your days in each country, counted",
                        text: "Threshold counts from your location and your photos. It shows what it knows and what it does not, and you have the last word.",
-                       primary: .init(title: "Get started", run: next)) {
+                       primary: .init(title: "Get started", isBusy: isRestoring, run: next),
+                       // The days of an older phone.
+                       secondary: model.cloudCopy == nil || model.isCloudOn ? nil : .init(title: "Get my days back from iCloud", run: restore)) {
             VStack(alignment: .leading, spacing: 12) {
                 FillingMosaic(ledger: SampleData.ledger, colors: SampleData.colors, today: SampleData.today)
                 Text("A made-up year: one square per day, one colour per country.").font(.footnote).foregroundStyle(Palette.secondary)
             }
-            OnboardingHint(symbol: "lock", text: "Free and open source. No account, and nothing leaves this device.").font(.subheadline)
+            OnboardingHint(symbol: "lock", text: "Free and open source. No account and no server.").font(.subheadline)
+        }
+        .alert("The copy cannot be read", isPresented: $hasFailed) { Button("OK", role: .cancel) {} } message: { Text("Nothing was changed. Update the app if the copy comes from a newer version, then try again.") }
+    }
+
+    private func restore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task {
+            do { try await model.restoreFromCloud(); next() } catch { hasFailed = true }
+            isRestoring = false
         }
     }
 }

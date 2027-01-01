@@ -39,6 +39,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_ENTITLEMENTS: Entitlements/Threshold.entitlements
+        # YES only with the entitlement com.apple.developer.ubiquity-kvstore-identifier, which needs a paid Apple account.
+        THRESHOLD_CLOUD: "NO"
       configs:
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: "Widgets/*.swift"
@@ -52,6 +54,7 @@ targets:
         LSRequiresIPhoneOS: true
         LSApplicationCategoryType: public.app-category.travel
         ITSAppUsesNonExemptEncryption: false
+        ThresholdCloud: $(THRESHOLD_CLOUD)
         UILaunchScreen: {UIColorName: LaunchBackground}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad:
@@ -59,9 +62,9 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSLocationWhenInUseUsageDescription: Threshold uses your location to know which country you are in today. It never leaves your iPhone.
-        NSLocationAlwaysAndWhenInUseUsageDescription: With "Always", Threshold counts your days in each country even when the app is closed. It uses little battery, and your location never leaves your iPhone.
-        NSPhotoLibraryUsageDescription: Threshold reads the date and place of your photos to find the countries of your past days. They never leave your iPhone.
+        NSLocationWhenInUseUsageDescription: Threshold uses your location to know which country you are in today. It is sent to nobody.
+        NSLocationAlwaysAndWhenInUseUsageDescription: With "Always", Threshold counts your days in each country even when the app is closed. It uses little battery, and your location is sent to nobody.
+        NSPhotoLibraryUsageDescription: Threshold reads the date and place of your photos to find the countries of your past days. They are sent to nobody.
         NSPhotoLibraryAddUsageDescription: Threshold saves the picture of your year to your photos when you ask for it.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         UIBackgroundModes: [location, fetch, processing]

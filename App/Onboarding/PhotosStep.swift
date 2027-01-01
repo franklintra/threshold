@@ -72,13 +72,14 @@ struct PhotosStep: View {
 
     private func openSettings() { openURL(URL(string: UIApplication.openSettingsURLString)!) }
 
+    /// Days that came back from iCloud may have photos that this library does not hold yet, so only a first reading replaces everything.
     /// The task is not tied to the view, so the reading goes on when the user does.
     private func read() {
         isAsking = true
         Task {
             if model.photoPermission == .notAsked { await model.requestPhotos() }
             isAsking = false
-            if [.granted, .limited].contains(model.photoPermission) { await model.scanPhotos(full: true) }
+            if [.granted, .limited].contains(model.photoPermission) { await model.scanPhotos(full: model.archive.settings.photosReadUntil == nil) }
         }
     }
 }
