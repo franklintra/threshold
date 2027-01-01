@@ -1,0 +1,129 @@
+{
+  "%@, day %lld": "%1$@, jour %2$lld",
+  "%@: %@": "%1$@ : %2$@",
+  "%@: %@ in the last 12 months.": "%1$@ : %2$@ sur les 12 derniers mois.",
+  "%@: %@ in the last 180 days.": "%1$@ : %2$@ sur les 180 derniers jours.",
+  "%@: %@ this year.": "%1$@ : %2$@ cette année.",
+  "%@: you are %@ over the limit.": "%1$@ : tu dépasses la limite de %2$@.",
+  "%@: you have %@ left.": "%1$@ : il te reste %2$@.",
+  "%@: you have reached the limit.": "%@ : tu as atteint la limite.",
+  "%@: you have reached your goal.": "%@ : tu as atteint ton objectif.",
+  "%@: you need %@ more.": "%1$@ : il te manque %2$@.",
+  "%lld days": {
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    },
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    }
+  },
+  "%lld days left": {
+    "en": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "fr": {
+      "one": "%lld jour restant",
+      "other": "%lld jours restants"
+    }
+  },
+  "%lld days over": {
+    "en": {
+      "one": "%lld day over",
+      "other": "%lld days over"
+    },
+    "fr": {
+      "one": "%lld jour de trop",
+      "other": "%lld jours de trop"
+    }
+  },
+  "%lld days to go": {
+    "en": {
+      "one": "%lld day to go",
+      "other": "%lld days to go"
+    },
+    "fr": {
+      "one": "%lld jour à faire",
+      "other": "%lld jours à faire"
+    }
+  },
+  "%lld of %lld": "%1$lld sur %2$lld",
+  "%lld other countries": {
+    "en": {
+      "one": "%lld other country",
+      "other": "%lld other countries"
+    },
+    "fr": {
+      "one": "%lld autre pays",
+      "other": "%lld autres pays"
+    }
+  },
+  "%lld to %lld days": "%1$lld à %2$lld jours",
+  "%lld to %lld of %lld": "%1$lld à %2$lld sur %3$lld",
+  "Add one in Threshold.": "Ajoutes-en une dans Threshold.",
+  "Choose the days to show. The small size always shows the last five months.": "Choisis les jours à afficher. La petite taille montre toujours les cinq derniers mois.",
+  "Choose the limit to show.": "Choisis la limite à afficher.",
+  "Count the days in ${country}, ${period}": "Compter les jours, ${country}, ${period}",
+  "Counts your days in a country over a period.": "Compte tes jours dans un pays sur une période.",
+  "Country": "Pays",
+  "Country not known": "Pays inconnu",
+  "Date": "Date",
+  "Day %lld": {
+    "en": "Day %lld",
+    "fr": {
+      "one": "%lldᵉʳ jour",
+      "other": "%lldᵉ jour"
+    }
+  },
+  "Days counted: %@.": "Jours comptés : %@.",
+  "Days in a country": "Jours dans un pays",
+  "Days left": "Jours restants",
+  "Days left for ${limit}": "Jours restants pour ${limit}",
+  "Days to check": "Jours à vérifier",
+  "Days to show": "Jours à afficher",
+  "Gives the country or countries where you were on a date.": "Donne le ou les pays où tu étais à une date.",
+  "Goal reached": "Objectif atteint",
+  "Last 12 months": "12 derniers mois",
+  "Last 180 days": "180 derniers jours",
+  "Last five months": "Cinq derniers mois",
+  "Limit": "Limite",
+  "Limit reached": "Limite atteinte",
+  "Main limit": "Limite principale",
+  "More than 1,000 days": "Plus de 1 000 jours",
+  "No limit yet": "Pas encore de limite",
+  "On %@: %@.": "Le %1$@ : %2$@.",
+  "On %@: to check, perhaps %@.": "Le %1$@ : à vérifier, peut-être %2$@.",
+  "One square per day, one colour per country.": "Un carré par jour, une couleur par pays.",
+  "Open ${target}": "Ouvrir ${target}",
+  "Open Threshold": "Ouvre Threshold",
+  "Open Threshold once, then try again.": "Ouvre Threshold une fois, puis réessaie.",
+  "Open Threshold to find it.": "Ouvre Threshold pour le trouver.",
+  "Open a screen": "Ouvrir un écran",
+  "Opens Threshold on the screen you choose.": "Ouvre Threshold sur l’écran de ton choix.",
+  "Opens the present day in Threshold.": "Ouvre la journée en cours dans Threshold.",
+  "Period": "Période",
+  "Says how many days you have left before a limit. The number is negative when you are over it.": "Dit combien de jours il te reste avant une limite. Le nombre est négatif quand tu la dépasses.",
+  "Screen": "Écran",
+  "The country you are in, and for how many days.": "Le pays où tu es, et depuis combien de jours.",
+  "The days left before a limit.": "Les jours qu’il te reste avant une limite.",
+  "The pinned one, or the closest": "Celle que tu as épinglée, sinon la plus proche",
+  "This action goes back to %@. For an older day, open Threshold.": "Cette action remonte jusqu’au %@. Pour un jour plus ancien, ouvre Threshold.",
+  "This year": "Cette année",
+  "Threshold knows no country for this date: %@.": "Threshold ne connaît aucun pays pour cette date : %@.",
+  "Today": "Aujourd’hui",
+  "Where I am": "Où je suis",
+  "Where was I": "Où étais-je",
+  "Where was I on ${date}": "Où étais-je le ${date}",
+  "Year": "Année",
+  "You are here: %@.": "Tu es ici : %@.",
+  "You have no limit yet. Add one in Threshold.": "Tu n’as pas encore de limite. Ajoutes-en une dans Threshold.",
+  "Your days will show here.": "Tes jours s’afficheront ici.",
+  "day left": "jour restant",
+  "day over": "jour de trop",
+  "day to go": "jour à faire",
+  "days left": "jours restants",
+  "days over": "jours de trop",
+  "days to go": "jours à faire"
+}

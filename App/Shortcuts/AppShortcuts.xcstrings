@@ -1,0 +1,98 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "How many days do I have left in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "How many days do I have left in ${applicationName}",
+              "Days left in ${applicationName}",
+              "Days left for ${limit} in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Combien de jours me reste-t-il dans ${applicationName}",
+              "Jours restants dans ${applicationName}",
+              "Jours restants pour ${limit} dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Count my days with ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Count my days with ${applicationName}",
+              "Count my days for ${country} with ${applicationName}",
+              "How many days for ${country} in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Compte mes jours avec ${applicationName}",
+              "Compte mes jours pour ${country} avec ${applicationName}",
+              "Combien de jours pour ${country} dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Where was I with ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Where was I with ${applicationName}",
+              "Ask ${applicationName} where I was"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Où étais-je avec ${applicationName}",
+              "Demande à ${applicationName} où j’étais"
+            ]
+          }
+        }
+      }
+    },
+    "Show ${target} in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Show ${target} in ${applicationName}",
+              "Open today in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Affiche ${target} dans ${applicationName}",
+              "Ouvre la journée en cours dans ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
