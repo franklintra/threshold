@@ -66,7 +66,7 @@ struct DayView: View {
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 0, for: .scrollContent)
-        .scrollEdgeEffectStyle(.hard, for: .top)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .scrollDismissesKeyboard(.interactively)
         .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
             let across = drag.translation.width
