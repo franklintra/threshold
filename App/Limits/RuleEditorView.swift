@@ -84,13 +84,13 @@ struct RuleEditorView: View {
                             Text("Choose a country and a number of days to see your count.").foregroundStyle(Palette.secondary)
                         }
                     } footer: {
-                        if original.presetID != nil, result.presetID == nil { Text("With these changes it is a limit of your own, without the official source.") }
+                        if original.presetID != nil, result.presetID == nil { Text("With these changes it is a limit of your own, without the official source.").foregroundStyle(Palette.secondary) }
                     }
                     Section {
                         NavigationLink {
                             LimitCountryPicker(selection: $draft.countries, limit: nil)
                         } label: {
-                            LabeledContent { Text(countries).lineLimit(2) } label: { Text("Countries") }
+                            LabeledContent { Text(countries).lineLimit(2).foregroundStyle(Palette.secondary) } label: { Text("Countries") }
                         }
                         TextField(text: $draft.name, prompt: Text(verbatim: placeholder)) { Text("Name") }.focused($isTyping)
                     }
@@ -98,7 +98,7 @@ struct RuleEditorView: View {
                     windowSection
                     countingSection
                     alertsSection
-                    Section { Toggle(isOn: $draft.isPinned) { Text("Show first on Home") } } footer: { Text("Only one limit can be first.") }
+                    Section { Toggle(isOn: $draft.isPinned) { Text("Show first on Home") }.tint(Palette.control) } footer: { Text("Only one limit can be first.").foregroundStyle(Palette.secondary) }
                 }
                 .listRowBackground(Palette.surface)
             }
@@ -134,7 +134,7 @@ struct RuleEditorView: View {
             } label: { Text("Goal") }
             LimitNumberField(title: draft.goal == .reach ? "Days to reach" : "Most days allowed", value: $draft.limit, range: 1...36_500).focused($isTyping)
         } footer: {
-            if draft.goal == .stayWithin { Text("If a law says “from 183 days”, the most days allowed is 182.") }
+            if draft.goal == .stayWithin { Text("If a law says “from 183 days”, the most days allowed is 182.").foregroundStyle(Palette.secondary) }
         }
     }
 
@@ -162,10 +162,10 @@ struct RuleEditorView: View {
             }
         } footer: {
             switch window.kind {
-            case .year: Text("The count starts again each year on this date.")
-            case .days, .months: Text("The period moves with each day: the oldest day leaves it, and comes back to you.")
-            case .since: Text("Every day from this date counts, with no end.")
-            case .substantialPresence: Text("All the days of this year, a third of last year’s and a sixth of those of the year before.")
+            case .year: Text("The count starts again each year on this date.").foregroundStyle(Palette.secondary)
+            case .days, .months: Text("The period moves with each day: the oldest day leaves it, and comes back to you.").foregroundStyle(Palette.secondary)
+            case .since: Text("Every day from this date counts, with no end.").foregroundStyle(Palette.secondary)
+            case .substantialPresence: Text("All the days of this year, a third of last year’s and a sixth of those of the year before.").foregroundStyle(Palette.secondary)
             }
         }
         .onChange(of: window.kind) { _, kind in
@@ -184,8 +184,8 @@ struct RuleEditorView: View {
             } label: { Text("A day counts") }
         } footer: {
             switch draft.counting {
-            case .anyPart: Text("On the day you cross a border, both countries count.")
-            case .midnight: Text("On the day you cross a border, only the country where you sleep counts.")
+            case .anyPart: Text("On the day you cross a border, both countries count.").foregroundStyle(Palette.secondary)
+            case .midnight: Text("On the day you cross a border, only the country where you sleep counts.").foregroundStyle(Palette.secondary)
             }
         }
     }
@@ -197,9 +197,10 @@ struct RuleEditorView: View {
                     draft.alerts.removeAll { $0 == days }
                     if isOn { draft.alerts.append(days) }
                 })) { alertTitle(days) }
+                    .tint(Palette.control)
             }
         } header: { Text("Alerts") } footer: {
-            if !model.archive.settings.alertsEnabled { Text("Alerts are off. Turn them on in the settings.") }
+            if !model.archive.settings.alertsEnabled { Text("Alerts are off. Turn them on in the settings.").foregroundStyle(Palette.secondary) }
         }
     }
     private func alertTitle(_ days: Int) -> Text {

@@ -21,7 +21,7 @@ struct LimitsStep: View {
                 VStack(spacing: 14) {
                     ForEach(suggestions) { suggestion in
                         if suggestion.id != suggestions.first?.id { Divider() }
-                        Toggle(isOn: binding(suggestion.id)) { label(suggestion) }
+                        Toggle(isOn: binding(suggestion.id)) { label(suggestion) }.tint(Palette.control)
                     }
                 }
                 .onboardingCard()

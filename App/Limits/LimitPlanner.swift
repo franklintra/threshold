@@ -47,7 +47,7 @@ struct LimitPlanner: View {
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
         } header: { Text("What if you go there?") } footer: {
-            Text("Nothing is saved. Between today and the first day, you are counted as elsewhere.")
+            Text("Nothing is saved. Between today and the first day, you are counted as elsewhere.").foregroundStyle(Palette.secondary)
         }
     }
 
@@ -86,6 +86,7 @@ struct LimitDayPicker: View {
     var body: some View {
         DatePicker(selection: Binding(get: { day.noonUTC }, set: { day = min(range.upperBound, max(range.lowerBound, Day($0, in: .gmt))) }),
                    in: range.lowerBound.noonUTC...range.upperBound.noonUTC, displayedComponents: .date) { Text(title) }
+            .tint(Palette.control)
             .environment(\.timeZone, .gmt)
             .environment(\.calendar, calendar)
     }

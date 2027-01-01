@@ -5,9 +5,13 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 app=$1 kind=${2:-iPhone}
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-# screen[:dark][:fr][:big]
-screens="home home:dark:fr calendar calendar:dark map map:dark limits limits:fr day/2026-10-14 day/2026-04-29 review catalog settings:fr onboarding onboarding:dark:fr home:big limits:big"
-[ "$kind" = iPad ] && screens="home calendar map:dark limits"
+# screen[:dark][:fr][:big], with the screens of App/Core/Demo.swift. Those with the same look stand together, because a change of look takes time.
+screens="home calendar stays map limits rule/0 editor/1 day/2026-10-14 day/2026-10-03 day/2026-05-02 review catalog preset/france-183 empty/home empty/limits
+  onboarding/welcome onboarding/location onboarding/photos onboarding/found onboarding/limits
+  onboarding/welcome:fr onboarding/location:fr onboarding/photos:fr onboarding/found:fr onboarding/limits:fr calendar:fr limits:fr rule/0:fr settings:fr
+  home:dark:fr calendar:dark map:dark rule/1:dark editor/0:dark settings:dark controls:dark controls/alert:dark
+  home:big calendar:big limits:big day/2026-10-03:big onboarding/location:big"
+[ "$kind" = iPad ] && screens="home calendar limits widgets widgets/large widgets/states widgets:dark:fr widgets/tinted:dark map:dark"
 mkdir -p build/shots
 id=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -19,14 +23,17 @@ print(next((x for x in found if re.search(want, x["name"])), found[0])["udid"])'
 xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b | tail -1
 xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl install "$id" "$app" || exit 1
+was=
 for screen in $screens; do
   look=light lang=en region=en_GB size=large
   case $screen in *:dark*) look=dark ;; esac
   case $screen in *:fr*) lang=fr region=fr_CH ;; esac
   case $screen in *:big*) size=accessibility-large ;; esac
-  xcrun simctl ui "$id" appearance $look; xcrun simctl ui "$id" content_size $size
-  for try in 1 2 3; do SIMCTL_CHILD_THRESHOLD_DEMO=${screen%%:*} xcrun simctl launch --terminate-running-process "$id" "$bundle" -AppleLanguages "($lang)" -AppleLocale $region >/dev/null && break; sleep 3; done
-  case $screen in map*) sleep 7 ;; *) sleep 3 ;; esac
+  [ "$was" = "$look $size" ] || { xcrun simctl ui "$id" appearance $look; xcrun simctl ui "$id" content_size $size; sleep 1; was="$look $size"; }
+  name=${screen%%:*} step=
+  case $name in onboarding/found) step=photos ;; onboarding/*) step=${name#*/} ;; esac
+  for try in 1 2 3; do SIMCTL_CHILD_THRESHOLD_DEMO=$name SIMCTL_CHILD_THRESHOLD_STEP=$step xcrun simctl launch --terminate-running-process "$id" "$bundle" -AppleLanguages "($lang)" -AppleLocale $region >/dev/null && break; sleep 3; done
+  case $screen in map*) sleep 5 ;; *) sleep 2.5 ;; esac
   xcrun simctl io "$id" screenshot "build/shots/$kind-$(echo "$screen" | tr ':/' '--').png" >/dev/null 2>&1
 done
 xcrun simctl shutdown "$id"

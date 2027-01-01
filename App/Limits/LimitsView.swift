@@ -5,6 +5,7 @@ import ThresholdKit
 struct LimitsView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
+    @Environment(\.horizontalSizeClass) private var width
     @State private var path: [UUID] = []
     @State private var deleted: Deleted?
 
@@ -20,6 +21,9 @@ struct LimitsView: View {
             }
             .background(Palette.ground)
             .navigationTitle(Text("Limits"))
+            // On an iPad the bar at the top already says it, and the large title would stand far from the cards.
+            .toolbar(removing: width == .regular ? .title : nil)
+            .navigationBarTitleDisplayMode(width == .regular ? .inline : .large)
             .navigationDestination(for: UUID.self) { RuleDetailScreen(id: $0) }
             .toolbar {
                 if model.statuses.count > 1 { ToolbarItem(placement: .topBarLeading) { EditButton() } }

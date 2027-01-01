@@ -7,6 +7,7 @@ struct RuleCatalogView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
     @State private var own: Rule?
+    @State private var path = Demo.screen == "preset" ? [Demo.argument] : []
 
     private struct Entry: Identifiable {
         var preset: RulePreset
@@ -17,7 +18,7 @@ struct RuleCatalogView: View {
 
     var body: some View {
         let entries = RuleCatalog.presets.map { Entry(preset: $0, title: $0.title, country: countryName($0)) }
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Group {
                     if search.isEmpty { browse(entries) } else { results(entries) }
@@ -142,7 +143,7 @@ private struct PresetView: View {
                         NavigationLink {
                             LimitCountryPicker(selection: Binding(get: { [country].compactMap(\.self) }, set: { chosen = $0 }), limit: 1)
                         } label: {
-                            LabeledContent { Text(country?.localizedName ?? "") } label: { Text("Country") }
+                            LabeledContent { Text(country?.localizedName ?? "").foregroundStyle(Palette.secondary) } label: { Text("Country") }
                         }
                     }
                 }
@@ -153,9 +154,9 @@ private struct PresetView: View {
                 }
                 PresetSourceSection(preset: preset)
                 Section {
-                    LabeledContent { Text(rule.limitText) } label: { Text(rule.goal == .reach ? "Goal" : "Limit") }
-                    LabeledContent { Text(rule.windowText) } label: { Text("Period") }
-                    LabeledContent { Text(rule.countingText) } label: { Text("A day counts") }
+                    LabeledContent { Text(rule.limitText).foregroundStyle(Palette.secondary) } label: { Text(rule.goal == .reach ? "Goal" : "Limit") }
+                    LabeledContent { Text(rule.windowText).foregroundStyle(Palette.secondary) } label: { Text("Period") }
+                    LabeledContent { Text(rule.countingText).foregroundStyle(Palette.secondary) } label: { Text("A day counts") }
                 } header: { Text("How it counts") } footer: { LimitDisclaimer() }
             }
             .listRowBackground(Palette.surface)

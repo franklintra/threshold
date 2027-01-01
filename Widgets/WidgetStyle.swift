@@ -2,6 +2,12 @@ import SwiftUI
 import ThresholdKit
 import WidgetKit
 
+extension EnvironmentValues {
+    /// Set by the widget gallery of the debug app, because nobody can set WidgetKit's own value.
+    @Entry var drawnFamily: WidgetFamily?
+    var family: WidgetFamily { drawnFamily ?? widgetFamily }
+}
+
 /// The colours of a widget in each rendering mode. In the tinted, clear and lock screen modes the system keeps only the opacity of a
 /// colour, so the countries become steps of opacity: the longest stay is the strongest.
 struct WidgetStyle {
@@ -47,7 +53,7 @@ struct BigFigure: View {
 }
 
 /// How much of a limit is used. The paler part is the days still to check.
-struct LimitBar: View {
+struct WidgetLimitBar: View {
     var limit: Overview.Limit
     var style: WidgetStyle
 
@@ -92,7 +98,7 @@ struct LimitRow: View {
                     .monospacedDigit().layoutPriority(1)
                 }
                 .font(.footnote).lineLimit(1).minimumScaleFactor(0.85)
-                LimitBar(limit: limit, style: style)
+                WidgetLimitBar(limit: limit, style: style)
             }
         }
         .accessibilityLabel(Text(verbatim: limit.spoken))
@@ -104,7 +110,7 @@ struct EmptyState: View {
     var title: LocalizedStringResource
     var message: LocalizedStringResource
     var symbol = "square.grid.3x3.fill"
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.family) private var family
     @Environment(\.widgetRenderingMode) private var mode
 
     static let noHistory = EmptyState(title: "Open Threshold", message: "Your days will show here.")

@@ -196,7 +196,7 @@ final class AppModel {
     }
 
     /// Fills the model with a made-up year, for previews and simulator pictures. It never saves.
-    func loadDemo() {
+    func loadDemo(_ demo: Demonstration = .year) {
         storage = .demo
         archive = SampleData.archive
         ledger = SampleData.ledger
@@ -205,7 +205,20 @@ final class AppModel {
         presence = Presence(country: CountryCode("CH"), place: "Zürich", seen: Date(), streak: 12)
         locationPermission = .always; photoPermission = .granted; notificationPermission = .granted
         isLoaded = true
+        guard demo != .year else { return }
+        archive.rules = []; statuses = []
+        locationPermission = .notAsked; photoPermission = .notAsked
+        switch demo {
+        case .year: break
+        case .firstDay: archive.sightings = []; ledger = Ledger(); presence = nil
+        case .welcome: archive.settings.onboarded = false
+        case .photosRead:
+            archive.settings.onboarded = false
+            photoPermission = .granted
+            photoScan = .finished(photos: 1_284, days: ledger.records.count { $0.counts }, countries: 5)
+        }
     }
+    enum Demonstration { case year, firstDay, welcome, photosRead }
 
     // MARK: Private state
 

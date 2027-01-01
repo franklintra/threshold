@@ -116,7 +116,7 @@ private struct GapCard: View {
     private var length: some View { Text("\(gap.length) days").font(.subheadline).monospacedDigit().foregroundStyle(Palette.secondary) }
 
     private var why: String {
-        let from = gap.lowerBound.advanced(by: -1).formatted(), to = gap.upperBound.advanced(by: 1).formatted()
+        let from = gap.lowerBound.advanced(by: -1).formatted().unbroken, to = gap.upperBound.advanced(by: 1).formatted().unbroken
         guard let a = before.countries.last else { return String(localized: "Nothing was seen on these days.") }
         guard let b = after.countries.first else { return String(localized: "Nothing seen since \(from). You were \(a.located) then.") }
         if a == b { return String(localized: "You were \(a.located) before and after, but nothing was seen in between.") }
@@ -165,6 +165,7 @@ private struct GapCard: View {
                 Slider(value: Binding(get: { Double(count) }, set: { split = Int($0.rounded()) }), in: Double(counts.lowerBound)...Double(counts.upperBound), step: 1) {
                     Text("Last day in the first country")
                 }
+                .tint(Palette.control)
                 .accessibilityValue(Text(last.formatted()))
             }
             HStack(spacing: 8) {

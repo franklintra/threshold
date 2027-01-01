@@ -11,6 +11,8 @@ struct MapCanvas: View {
     var outlined: [CountryCode: Color]
     var selection: CountryCode?
     var dot: CGPoint?
+    /// The colour of the country under the dot, which can hide it whole.
+    var dotColor = Palette.ink
 
     /// Under this size on the screen, in points, a country with days becomes a small disc.
     static let smallest: CGFloat = 7
@@ -50,8 +52,11 @@ struct MapCanvas: View {
             }
             if let dot {
                 let center = onScreen(dot)
-                context.fill(disc(center, 8), with: .color(Palette.ground))
-                context.fill(disc(center, 5), with: .color(Palette.ink))
+                // The ring of today, as in the mosaic.
+                context.fill(disc(center, 9), with: .color(Palette.ground))
+                context.fill(disc(center, 7.5), with: .color(Palette.ink))
+                context.fill(disc(center, 5.5), with: .color(Palette.ground))
+                context.fill(disc(center, 4.5), with: .color(dotColor))
             }
         }
     }

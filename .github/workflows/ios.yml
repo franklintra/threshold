@@ -56,8 +56,10 @@ jobs:
         with: {name: 'Threshold-iOS-${{ github.sha }}', path: build/Threshold-iOS.zip, compression-level: 0, retention-days: 14}
       - name: Pictures of every screen
         run: |
-          Tools/run-simulator.sh build/dd/Build/Products/Debug-iphonesimulator/Threshold.app iPhone
-          Tools/run-simulator.sh build/dd/Build/Products/Debug-iphonesimulator/Threshold.app iPad
+          app=build/dd/Build/Products/Debug-iphonesimulator/Threshold.app
+          Tools/run-simulator.sh $app iPad & pad=$!
+          Tools/run-simulator.sh $app iPhone
+          wait $pad
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: 'shots-${{ github.sha }}', path: "build/shots/\nbuild/crash/\nbuild/*.log", retention-days: 7}

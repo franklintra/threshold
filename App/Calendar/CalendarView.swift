@@ -4,7 +4,7 @@ import ThresholdKit
 struct CalendarView: View {
     private enum Mode: Hashable { case days, stays }
     @Environment(AppModel.self) private var model
-    @State private var mode = Mode.days
+    @State private var mode = Demo.screen == "stays" ? Mode.stays : .days
     @State private var selecting = false
     /// The month to scroll to, by the number of its first day.
     @State private var target: Int?
@@ -102,8 +102,10 @@ private struct MonthsView: View {
             .defaultScrollAnchor(.bottom)
             .onChange(of: target, initial: true) {
                 guard let target else { return }
+                // The first year may start after January: then its first month is the one to show.
+                let month = max(target, months.first?.number ?? target)
                 // On the first display the list has no size yet: one turn later it does.
-                Task { proxy.scrollTo(target, anchor: .top); self.target = nil }
+                Task { proxy.scrollTo(month, anchor: .top); self.target = nil }
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) { weekdays }

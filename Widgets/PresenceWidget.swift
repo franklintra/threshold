@@ -34,7 +34,7 @@ struct PresenceWidgetView: View {
 private struct PresenceContent: View {
     var overview: Overview
     var country: CountryCode
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.family) private var family
     @Environment(\.widgetRenderingMode) private var mode
 
     private var isAtSea: Bool { country == .internationalWaters }

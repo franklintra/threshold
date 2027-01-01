@@ -52,7 +52,7 @@ private struct LimitContent: View {
     var overview: Overview
     var main: Overview.Limit
     var others: [Overview.Limit]
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.family) private var family
     @Environment(\.widgetRenderingMode) private var mode
 
     private var year: ClosedRange<Day> { Day.startOfYear(overview.today.year)...Day.endOfYear(overview.today.year) }
@@ -81,7 +81,7 @@ private struct LimitContent: View {
             Spacer(minLength: 2)
             Text(verbatim: main.rule.displayName).lineLimit(2).font(.footnote).foregroundStyle(style.secondary).minimumScaleFactor(0.85)
             Text(verbatim: main.count).lineLimit(1).font(.footnote).monospacedDigit().foregroundStyle(style.secondary).minimumScaleFactor(0.85)
-            if hasBar { LimitBar(limit: main, style: style).padding(.top, 6) }
+            if hasBar { WidgetLimitBar(limit: main, style: style).padding(.top, 6) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -150,7 +150,7 @@ private struct LimitContent: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: main.summary).font(.headline).monospacedDigit().widgetAccentable()
             Text(verbatim: main.rule.displayName).font(.subheadline).foregroundStyle(style.secondary)
-            LimitBar(limit: main, style: style).padding(.top, 5)
+            WidgetLimitBar(limit: main, style: style).padding(.top, 5)
         }
         .lineLimit(1).minimumScaleFactor(0.75)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

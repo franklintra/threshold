@@ -51,7 +51,8 @@ struct LimitBar: View {
             inside.fill(Path(rect(0, used - inferred)), with: .color(color))
             inside.fill(Path(rect(used - inferred, used)), with: .color(color.opacity(0.5)))
             if possible > 0 {
-                let outline = Path(roundedRect: rect(used, used + possible).insetBy(dx: 1, dy: 1), cornerRadius: size.height * 0.28)
+                // A few days make a narrow box: with round corners it would read as a zero.
+                let box = rect(used, used + possible).insetBy(dx: 1, dy: 1), outline = Path(roundedRect: box, cornerRadius: min(size.height * 0.28, box.width * 0.2))
                 inside.stroke(outline, with: .color(Palette.secondary), lineWidth: 1.5)
             }
             if used + possible > limit {

@@ -2,18 +2,18 @@
   "%@, day %lld of %lld": "%@, jour %lld sur %lld",
   "%@, day %lld this year": "%@, jour %lld cette année",
   "You crossed a border. Tap to see your days.": "Tu as passé une frontière. Touche pour voir tes jours.",
-  "You reach the limit today if you are still there. One more day goes over it.": "Tu atteins la limite aujourd'hui si tu y es encore. Un jour de plus la dépasse.",
+  "You reach the limit today if you are still there. One more day goes over it.": "Tu atteins la limite aujourd’hui si tu y es encore. Un jour de plus la dépasse.",
   "%lld days left before the limit if you are still there.": {
     "en": {"one": "%lld day left before the limit if you are still there.", "other": "%lld days left before the limit if you are still there."},
     "fr": {"one": "Plus que %lld jour avant la limite si tu y es encore.", "other": "Plus que %lld jours avant la limite si tu y es encore."}
   },
-  "You reach your goal today if you are still there.": "Tu atteins ton objectif aujourd'hui si tu y es encore.",
+  "You reach your goal today if you are still there.": "Tu atteins ton objectif aujourd’hui si tu y es encore.",
   "%lld days to go to your goal if you are still there.": {
     "en": {"one": "%lld day to go to your goal if you are still there.", "other": "%lld days to go to your goal if you are still there."},
     "fr": {"one": "Encore %lld jour avant ton objectif si tu y es encore.", "other": "Encore %lld jours avant ton objectif si tu y es encore."}
   },
-  "Threshold cannot read its data. It keeps the file as it is and saves nothing for now. Restart your iPhone, or restore a backup.": "Threshold n'arrive pas à lire ses données. Le fichier reste tel quel et rien n'est enregistré pour l'instant. Redémarre ton iPhone, ou restaure une sauvegarde.",
-  "Threshold cannot save your days. Check that your iPhone has free storage.": "Threshold n'arrive pas à enregistrer tes jours. Vérifie qu'il reste de la place sur ton iPhone.",
-  "Threshold has no access to your photos. You can allow it in the Settings app.": "Threshold n'a pas accès à tes photos. Tu peux l'autoriser dans l'app Réglages.",
+  "Threshold cannot read its data. It keeps the file as it is and saves nothing for now. Restart your iPhone, or restore a backup.": "Threshold n’arrive pas à lire ses données. Le fichier reste tel quel et rien n’est enregistré pour l’instant. Redémarre ton iPhone, ou restaure une sauvegarde.",
+  "Threshold cannot save your days. Check that your iPhone has free storage.": "Threshold n’arrive pas à enregistrer tes jours. Vérifie qu’il reste de la place sur ton iPhone.",
+  "Threshold has no access to your photos. You can allow it in the Settings app.": "Threshold n’a pas accès à tes photos. Tu peux l’autoriser dans l’app Réglages.",
   "The photos could not be read. Try again.": "Impossible de lire les photos. Réessaie."
 }

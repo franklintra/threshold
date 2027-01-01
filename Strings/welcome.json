@@ -136,8 +136,8 @@
   "Location": "Position",
   "Always": "Toujours",
   "While using the app": "App ouverte",
-  "Not allowed": "Non autorisé",
-  "Allowed": "Autorisé",
+  "Not allowed": "Sans autorisation",
+  "Allowed": "Autorisées",
   "Days on which you do not open the app can be missing. In Settings, tap “Location”, then “Always”.": "Les jours où tu n’ouvres pas l’app peuvent manquer. Dans Réglages, touche « Position », puis « Toujours ».",
   "New days are missing unless a photo fills them. In Settings, tap “Location”, then “Always”.": "Les nouveaux jours manquent, sauf si une photo les remplit. Dans Réglages, touche « Position », puis « Toujours ».",
   "New days are missing unless a photo fills them.": "Les nouveaux jours manquent, sauf si une photo les remplit.",
@@ -153,7 +153,7 @@
   "Useful after you add old photos or correct their place. Your corrections stay.": "Utile après l’ajout d’anciennes photos ou la correction de leur lieu. Tes corrections restent.",
   "Fill gaps of up to %lld days": "Combler les trous jusqu’à %lld jours",
   "Filled in now": "Comblés en ce moment",
-  "Left for you to check": "À vérifier par toi",
+  "Left for you to check": "À vérifier",
   "Days without a trace": "Jours sans trace",
   "%lld days": {
     "en": {

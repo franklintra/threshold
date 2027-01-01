@@ -96,7 +96,7 @@
   },
   "Since %@": "Depuis le %@",
   "This year, a third of last year and a sixth of the year before": "Cette année, un tiers de l’année dernière et un sixième de la précédente",
-  "Any part of a day": "Toute partie de journée",
+  "Any part of a day": "Même en partie",
   "Where you are at midnight": "Là où tu es à minuit",
   "At most %lld days": {
     "en": {
@@ -221,8 +221,8 @@
   "Done": "OK",
   "Stay under a limit": "Rester sous une limite",
   "Reach a number of days": "Atteindre un nombre de jours",
-  "Most days allowed": "Jours permis au plus",
-  "If a law says “from 183 days”, the most days allowed is 182.": "Si une loi dit « à partir de 183 jours », tu as 182 jours permis au plus.",
+  "Most days allowed": "Nombre maximal de jours",
+  "If a law says “from 183 days”, the most days allowed is 182.": "Si une loi dit « à partir de 183 jours », le nombre maximal de jours est 182.",
   "A year": "Une année",
   "The last days": "Les derniers jours",
   "The last months": "Les derniers mois",

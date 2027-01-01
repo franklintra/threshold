@@ -48,7 +48,7 @@ struct YearWidgetView: View {
 private struct YearContent: View {
     var overview: Overview
     var span: YearSpan
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.family) private var family
     @Environment(\.widgetRenderingMode) private var mode
 
     private var title: String { span == .calendarYear ? String(overview.today.year) : String(localized: "Last 12 months") }

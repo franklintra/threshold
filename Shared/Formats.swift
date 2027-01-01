@@ -10,6 +10,11 @@ extension Day {
     }
 }
 
+extension String {
+    /// Keeps a short date on one line: "4 May" must not end a line with its number.
+    var unbroken: String { replacing(" ", with: "\u{A0}") }
+}
+
 extension CountryCode {
     var localizedName: String { self == .internationalWaters ? String(localized: "International waters") : name() }
 }

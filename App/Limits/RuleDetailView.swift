@@ -39,7 +39,7 @@ struct RuleDetailScreen: View {
                 Section {
                     LimitChart(rule: rule, evaluation: evaluation)
                 } header: { Text("Days used") } footer: {
-                    if evaluation.horizon != nil, !outlook.isReached { Text("The dashed line shows the count if you stay there from today.") }
+                    if evaluation.horizon != nil, !outlook.isReached { Text("The dashed line shows the count if you stay there from today.").foregroundStyle(Palette.secondary) }
                 }
                 LimitPlanner(rule: rule)
                 LimitStaysSection(rule: rule, window: evaluation.window)
@@ -67,7 +67,7 @@ struct RuleDetailScreen: View {
 }
 
 struct LimitDisclaimer: View {
-    var body: some View { Text("Most tax laws look at more than days. Threshold informs you, it does not advise you.") }
+    var body: some View { Text("Most tax laws look at more than days. Threshold informs you, it does not advise you.").foregroundStyle(Palette.secondary) }
 }
 
 private struct LimitSummarySection: View {
@@ -98,8 +98,8 @@ private struct LimitSummarySection: View {
                     }
                 }
             }
-            LabeledContent { Text(period(e.window)) } label: { Text("Period") }
-            LabeledContent { Text(rule.countingText) } label: { Text("A day counts") }
+            LabeledContent { Text(period(e.window)).foregroundStyle(Palette.secondary) } label: { Text("Period") }
+            LabeledContent { Text(rule.countingText).foregroundStyle(Palette.secondary) } label: { Text("A day counts") }
         }
     }
 
@@ -185,7 +185,7 @@ struct PresetSourceSection: View {
                 }
             }
         } header: { Text("What the law says") } footer: {
-            Text("Source read on \(preset.checked.formatted(.init().day().month(.wide).year())). The law may have changed since.")
+            Text("Source read on \(preset.checked.formatted(.init().day().month(.wide).year())). The law may have changed since.").foregroundStyle(Palette.secondary)
         }
     }
 }
