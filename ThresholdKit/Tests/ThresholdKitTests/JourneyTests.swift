@@ -124,6 +124,15 @@ import Testing
         let ledger = build([Make.seen(day(0), "CH"), photo(1, "IT"), Make.seen(day(2), "CH")])
         #expect(ledger.gaps().isEmpty && ledger[day(1)].countries.contains("IT"))
     }
+    @Test func onePhotoIsEnoughInAPlaceTheUserGoesTo() {
+        let trip = around(2) + [photo(1)]
+        func known(_ days: [Int]) -> Bool { build(trip + days.flatMap { [Make.seen(day($0), "US"), Make.seen(day($0), "US", at: 18)] } + [Make.seen(day(60), "FR")])[day(1)].countries.contains("US") }
+        #expect(known([30, 31]))
+        #expect(!known([30]), "one other day may come from the same friend")
+        // Two lone photos do not vouch for each other.
+        let twice = build(around(2) + [photo(1), photo(4), photo(7), Make.seen(day(3), "FR"), Make.seen(day(5), "FR"), Make.seen(day(6), "FR"), Make.seen(day(8), "FR")])
+        #expect([1, 4, 7].allSatisfy { !twice[day($0)].countries.contains("US") })
+    }
     @Test func theSameCountryWithinThreeDaysOnBothSides() {
         expect([Make.seen(day(0), "FR"), photo(3), Make.seen(day(6), "FR")], gives: "FR ~FR ~FR FR?FR+US ~FR ~FR FR")
         #expect(build([Make.seen(day(0), "FR"), photo(4), Make.seen(day(5), "FR")])[day(4)].countries.contains("US"))

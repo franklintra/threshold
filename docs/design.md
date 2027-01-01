@@ -46,6 +46,7 @@ A photo with an accuracy worse than 25 km was taken in a plane, or far from any 
 - At most two photos, within one hour, place these days in X. No live fix, no visit and no override does.
 - The same other country Y is seen both in the three days before and in the three days after.
 - The photo is more than 300 km from every sighting in Y around it, so a day trip over a border is never concerned.
+- The user has no other days there: two other days with proofs within 50 km, not lone themselves, make it a place where one photo is enough.
 
 The day is then to check. It takes the country that the days around it give, and X is only a candidate. When the day also has a proof of its own, it stays observed in that country, and X is a candidate there too. The reducer keeps only the two ends of a series, so a few photos taken within an hour can be lone too.
 

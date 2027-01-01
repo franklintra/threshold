@@ -99,6 +99,8 @@ public enum LedgerBuilder {
     private static let loneDays = 3
     /// Nearer, in metres, it may be a day trip over a border.
     private static let loneDistance = 300_000.0
+    /// Within this distance, in metres, two other days make a place one where the user goes: a single photo is enough there.
+    private static let knownDistance = 50_000.0
 
     /// Takes out of the proofs each country that one photo alone gives, far from where the user was just before and just after: someone may
     /// have sent it. Returns these countries for each day, by its index. The evidence itself stays, so that the user can judge it.
@@ -129,6 +131,18 @@ public enum LedgerBuilder {
             // A proof that the user corrected says nothing.
             if around[i] != nil, proofs.indices.contains(i), proofs[i].isIn(s.country) { around[i]!.append(n) }
         }
+        // Lone photos do not vouch for each other: a friend may send several.
+        let alone = Set(photos.flatMap(\.days))
+        func isKnownPlace(_ photo: Photo) -> Bool {
+            let place = sightings[photo.first].coordinate
+            var days: Set<Day> = []
+            for s in sightings where s.country == photo.country && !days.contains(s.day) && !alone.contains(first.distance(to: s.day))
+                && abs(s.coordinate.latitude - place.latitude) < 0.5 && s.coordinate.distance(to: place) <= knownDistance {
+                days.insert(s.day)
+                if days.count == 2 { return true }
+            }
+            return false
+        }
         let lone = photos.filter { photo in
             let others = (photo.days.lowerBound - loneDays...photo.days.upperBound + loneDays).flatMap { around[$0] ?? [] }.map { sightings[$0] }
                 .filter { $0.country != photo.country && $0.country != .internationalWaters }
@@ -136,7 +150,7 @@ public enum LedgerBuilder {
             let both = before.intersection(others.filter { $0.instant > sightings[photo.last].instant && first.distance(to: $0.day) >= photo.days.upperBound }.map(\.country))
             return !both.isEmpty && !others.contains { other in
                 both.contains(other.country) && [photo.first, photo.last].contains { sightings[$0].coordinate.distance(to: other.coordinate) <= loneDistance }
-            }
+            } && !isKnownPlace(photo)
         }
         var doubts: [Int: [CountryCode]] = [:]
         for photo in lone {
