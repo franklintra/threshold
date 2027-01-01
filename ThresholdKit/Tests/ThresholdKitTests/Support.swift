@@ -31,6 +31,12 @@ enum Make {
         return Sighting(instant: day.noonUTC.addingTimeInterval((hour - 12) * 3_600), day: day, timeZoneID: "GMT", country: CountryCode(country),
                         coordinate: Coordinate(latitude: p.0, longitude: p.1), source: source, accuracy: accuracy)
     }
+    /// A photo that someone sent, or that came with the library of another phone.
+    static func received(_ day: Day, _ country: String, at hour: Double = 12) -> Sighting {
+        var photo = seen(day, country, at: hour, .photo)
+        photo.isReceived = true
+        return photo
+    }
 
     /// "CH CH FR+CH . ?FR+IT ~CH -": observed, observed, two countries, empty override, unresolved, inferred, unresolved without a guess.
     static func ledger(from first: Day, _ text: String) -> Ledger {

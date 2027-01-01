@@ -5,8 +5,8 @@ import ThresholdKit
 /// Reads the date and the place of the photos. It never asks PhotoKit for an image.
 ///
 /// Who took a photo: PhotoKit does not say it. Shared albums are left out by their source type. A photo that reached the library long
-/// after it was taken counts as received, and `PhotoRules.trusted` weighs it against the phone's own evidence. What is left: photos of
-/// others in an iCloud Shared Photo Library look like the user's, and a received photo stays when nothing contradicts it.
+/// after it was taken counts as received (`PhotoRules.sightings`), and the reducer weighs it against the phone's own evidence. What is
+/// left: photos of others in an iCloud Shared Photo Library look like the user's, and a received photo stays when nothing contradicts it.
 enum PhotoScanner {
     enum Reach: Sendable {
         case everything
@@ -102,7 +102,7 @@ enum PhotoScanner {
                 guard PhotoRules.isUsable(taken: taken, coordinate: place, speed: location.speed, altitude: location.altitude, now: now) else { return }
                 let sighting = Sighting(instant: taken, coordinate: place, source: .photo,
                                         accuracy: location.horizontalAccuracy > 0 ? location.horizontalAccuracy : nil, assetID: asset.localIdentifier)
-                found.photos.append(.init(sighting: sighting, isLate: PhotoRules.isLate(taken: taken.addingTimeInterval(asset.duration), added: asset.addedDate)))
+                found.photos.append(.init(sighting: sighting, arrival: PhotoRules.arrival(taken: taken.addingTimeInterval(asset.duration), added: asset.addedDate)))
             }
             switch batch {
             case .range(let all, let range):

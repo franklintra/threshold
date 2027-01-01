@@ -31,11 +31,14 @@ public struct Sighting: Identifiable, Hashable, Codable, Sendable {
     public var place: String?
     /// PhotoKit's local identifier of the photo.
     public var assetID: String?
+    /// True for a photo that someone may have sent, because it reached the library long after it was taken. nil: the phone's own.
+    public var isReceived: Bool?
 
     public init(id: UUID = UUID(), instant: Date, day: Day, timeZoneID: String, country: CountryCode, coordinate: Coordinate,
-                source: Source, accuracy: Double? = nil, place: String? = nil, assetID: String? = nil) {
+                source: Source, accuracy: Double? = nil, place: String? = nil, assetID: String? = nil, isReceived: Bool? = nil) {
         self.id = id; self.instant = instant; self.day = day; self.timeZoneID = timeZoneID; self.country = country
         self.coordinate = coordinate; self.source = source; self.accuracy = accuracy; self.place = place; self.assetID = assetID
+        self.isReceived = isReceived
     }
 
     public init(from decoder: Decoder) throws {
@@ -44,7 +47,7 @@ public struct Sighting: Identifiable, Hashable, Codable, Sendable {
                   timeZoneID: try c.value(.timeZoneID, default: "GMT"), country: try c.decode(CountryCode.self, forKey: .country),
                   coordinate: try c.decode(Coordinate.self, forKey: .coordinate), source: try c.decode(Source.self, forKey: .source),
                   accuracy: try c.decodeIfPresent(Double.self, forKey: .accuracy), place: try c.decodeIfPresent(String.self, forKey: .place),
-                  assetID: try c.decodeIfPresent(String.self, forKey: .assetID))
+                  assetID: try c.decodeIfPresent(String.self, forKey: .assetID), isReceived: try c.decodeIfPresent(Bool.self, forKey: .isReceived))
     }
 }
 

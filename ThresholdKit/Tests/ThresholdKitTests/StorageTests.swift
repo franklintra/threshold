@@ -86,6 +86,7 @@ import Testing
              "rules": [{"countries": ["CH"], "window": {"rolling": {"days": 180}}, "limit": 90}], "settings": {"onboarded": true, "ledger": {}}, "later": 1}
             """.utf8))
         #expect(archive.sightings.first?.timeZoneID == "GMT")
+        #expect(archive.sightings.first?.isReceived == nil)
         #expect(archive.sightings.first?.country == "CH")
         #expect(archive.overrides == [DayOverride(day: date("2001-01-02"), countries: [])])
         #expect(archive.rules.first?.alerts == [30, 7, 0])
@@ -100,6 +101,7 @@ import Testing
     }
     @Test func everyWindowSurvivesJSON() throws {
         var archive = Archive()
+        archive.sightings = [Make.received(date("2026-05-01"), "CH")]
         archive.rules = [.year(startMonth: 4, startDay: 6), .rolling(days: 180), .rollingMonths(count: 12), .since(date("2024-02-29")), .substantialPresence]
             .map { Rule(countries: ["CH"], window: $0, limit: 1, goal: .reach, counting: .midnight, alerts: [], isPinned: true) }
         archive.settings.photosReadUntil = Date(timeIntervalSince1970: 1_767_225_000.123)

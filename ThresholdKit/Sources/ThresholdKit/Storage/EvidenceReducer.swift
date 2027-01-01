@@ -5,7 +5,8 @@ import Synchronization
 ///
 /// Reducing old evidence with new evidence gives the same days as reducing everything at once, in any split, as long as no sighting
 /// is impossible. For impossible photos it holds when the new evidence is later than the old. A false photo that arrives after its
-/// day was reduced has fewer sightings to contradict it, so it can stay; a real one is never lost that way.
+/// day was reduced meets one sighting for every three hours of it, so it can stay when its place is less than some 3,000 km away;
+/// a real one is never lost that way.
 public enum EvidenceReducer {
     /// Faster than any airliner, wind included.
     static let topSpeed = 1_100_000.0 / 3_600
@@ -13,34 +14,47 @@ public enum EvidenceReducer {
     static let slack = 10_000.0
     /// A fix worse than this, in metres, does not add a country to a day.
     static let worstAccuracy = 5_000.0
+    /// The first sighting of each such part of the day stays, in seconds: a false photo that comes later must still meet a witness.
+    static let witnessInterval = 10_800.0
 
     /// For each day and country, keeps the first and the last sighting of each source, plus every change of country, so that the order
-    /// of the day is not lost. Drops impossible ones (see docs/design.md). The result does not depend on the order of the input.
+    /// of the day is not lost. Drops impossible and contradicted ones (see docs/design.md). The result does not depend on the order of
+    /// the input.
     public static func reduce(_ sightings: [Sighting]) -> [Sighting] { reduce(sightings, borderDistance: BorderDistances.shared.distance) }
 
     static func reduce(_ sightings: [Sighting], borderDistance: (Coordinate) -> Double) -> [Sighting] {
         var sorted = sightings.sorted(by: precedes)
         dropRepeats(&sorted)
-        sorted = dropImpossible(sorted)
+        // The phone's own evidence first: a photo that someone sent says nothing against it.
+        var kept = dropImpossible(sorted.filter { !isReceived($0) }) { $0.source == .photo }
+        kept = eachDay(kept) { withoutVague($0, $0.map { isVague($0, borderDistance) }) }
+        let received = notContradicted(sorted.filter(isReceived), by: kept)
+        if !received.isEmpty { kept = dropImpossible((kept + received).sorted(by: precedes), judging: isReceived) }
+        return eachDay(kept) { thin($0, vague: $0.map { isVague($0, borderDistance) }) }
+    }
+    /// Whether a fix may come from the other side of a border, so that a better one is worth asking for.
+    public static func isVague(_ fix: Sighting) -> Bool { isVague(fix, BorderDistances.shared.distance) }
 
+    private static func isReceived(_ s: Sighting) -> Bool { s.isReceived == true }
+    /// Keeps of each day the indices that `choose` gives, in the same order.
+    private static func eachDay(_ sorted: [Sighting], _ choose: ([Sighting]) -> [Int]) -> [Sighting] {
         var days: [Day: [Int]] = [:]
         for (i, s) in sorted.enumerated() { days[s.day, default: []].append(i) }
         var kept = [Bool](repeating: false, count: sorted.count)
-        for day in days.values {
-            let vague = day.map { isVague(sorted[$0], borderDistance) }
-            for i in thin(day.map { sorted[$0] }, vague: vague) { kept[day[i]] = true }
-        }
+        for day in days.values { for i in choose(day.map { sorted[$0] }) { kept[day[i]] = true } }
         return zip(sorted, kept).filter(\.1).map(\.0)
     }
 
     // MARK: Order and repeats
 
-    /// A total order, so that the input order never matters. A sighting with a town comes before its twin without one.
+    /// A total order, so that the input order never matters. The phone's own photo comes before a copy that someone sent back, and a
+    /// sighting with a town before its twin without one.
     private static func precedes(_ a: Sighting, _ b: Sighting) -> Bool {
         if a.instant != b.instant { return a.instant < b.instant }
         if a.country != b.country { return a.country < b.country }
         if a.source != b.source { return a.source.rawValue < b.source.rawValue }
         if a.day != b.day { return a.day < b.day }
+        if isReceived(a) != isReceived(b) { return isReceived(b) }
         if (a.place == nil) != (b.place == nil) { return a.place != nil }
         return a.id.uuidString < b.id.uuidString
     }
@@ -61,12 +75,12 @@ public enum EvidenceReducer {
     /// It looks at every sighting within reach and not at the two neighbours only: several false photos in a row would protect each
     /// other, and one pass would not be enough. Dropped photos still speak against others; a second run, with fewer witnesses, then
     /// drops nothing more.
-    private static func dropImpossible(_ sorted: [Sighting]) -> [Sighting] {
+    private static func dropImpossible(_ sorted: [Sighting], judging isJudged: (Sighting) -> Bool) -> [Sighting] {
         let points = sorted.map(Point.init)
         /// After this time the farthest place on Earth is within reach.
         let longest = Double.pi * Point.earth / topSpeed
         return sorted.indices.filter { i in
-            guard sorted[i].source == .photo else { return true }
+            guard isJudged(sorted[i]) else { return true }
             var before: [Int] = [], after: [Int] = []
             var j = i - 1
             while j >= 0, points[i].time - points[j].time < longest {
@@ -81,6 +95,17 @@ public enum EvidenceReducer {
             }
             return !before.contains { b in after.contains { points[b].reaches(points[$0]) } }
         }.map { sorted[$0] }
+    }
+
+    /// Drops the received photos that the phone itself contradicts: it has evidence of its own that day, and none in that country from
+    /// the day before to the day after. They are judged at each reduction, because the evidence of a day can come after the photo.
+    private static func notContradicted(_ received: [Sighting], by own: [Sighting]) -> [Sighting] {
+        guard !received.isEmpty else { return [] }
+        var countries: [Day: Set<CountryCode>] = [:]
+        for s in own { countries[s.day, default: []].insert(s.country) }
+        return received.filter { s in
+            countries[s.day] == nil || (-1...1).contains { countries[s.day.advanced(by: $0)]?.contains(s.country) == true }
+        }
     }
 
     /// A place on the unit sphere: a straight line between two costs far less than a great circle, and mostly decides.
@@ -112,24 +137,28 @@ public enum EvidenceReducer {
         return accuracy < 0 || accuracy > worstAccuracy || borderDistance(s.coordinate) <= accuracy
     }
 
+    /// A vague fix cannot tell on which side of a border it is. In a day of several countries it says nothing, not even the order.
+    /// With vague fixes alone, the first one names the country.
+    private static func withoutVague(_ day: [Sighting], _ vague: [Bool]) -> [Int] {
+        guard Set(day.map(\.country)).count > 1 else { return Array(day.indices) }
+        return vague.contains(false) ? day.indices.filter { !vague[$0] } : day.indices.filter { day[$0].country == day[0].country }
+    }
+
     /// The indices to keep of one day, which is in order of time.
     private static func thin(_ day: [Sighting], vague: [Bool]) -> [Int] {
-        var indices = Array(day.indices)
-        // A vague fix cannot tell on which side of a border it is. In a day of several countries it says nothing, not even the order.
-        // With vague fixes alone, the first one names the country.
-        if Set(day.map(\.country)).count > 1 {
-            indices = vague.contains(false) ? indices.filter { !vague[$0] } : indices.filter { day[$0].country == day[0].country }
-        }
-        struct Group: Hashable { var country: CountryCode; var source: Sighting.Source; var vague: Bool }
-        var first: [Group: Int] = [:], last: [Group: Int] = [:], kept = Set<Int>()
-        for (n, i) in indices.enumerated() {
-            // Apart, because the clear fixes of a day must survive until another country makes the vague ones useless.
-            let group = Group(country: day[i].country, source: day[i].source, vague: vague[i])
+        struct Group: Hashable { var country: CountryCode; var source: Sighting.Source; var vague: Bool; var received: Bool }
+        var first: [Group: Int] = [:], last: [Group: Int] = [:], witnesses: [Int: Int] = [:], kept = Set<Int>()
+        for (i, s) in day.enumerated() {
+            // Apart, because the clear fixes of a day must survive until another country makes the vague ones useless, and the phone's own
+            // photos until they contradict one that it received.
+            let group = Group(country: s.country, source: s.source, vague: vague[i], received: isReceived(s))
             if first[group] == nil { first[group] = i }
             last[group] = i
-            if n > 0, day[indices[n - 1]].country != day[i].country { kept.formUnion([indices[n - 1], i]) }
+            let part = Int((s.instant.timeIntervalSinceReferenceDate / witnessInterval).rounded(.down))
+            if !group.received, witnesses[part] == nil { witnesses[part] = i }
+            if i > 0, day[i - 1].country != s.country { kept.formUnion([i - 1, i]) }
         }
-        return Array(kept.union(first.values).union(last.values))
+        return Array(kept.union(first.values).union(last.values).union(witnesses.values))
     }
 }
 

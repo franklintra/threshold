@@ -519,9 +519,12 @@ final class AppModel {
             }
             // An empty library where there were photos is a library that does not answer.
             if !found.read.isEmpty {
+                // A few chosen photos never replace what the whole library gave before.
+                let isWhole = full && !isLimited
                 let isMerged = await reduce { base in
-                    let kept = base.filter { $0.source != .photo || !(full || $0.assetID.map(found.read.contains) == true) }
-                    return kept + PhotoRules.trusted(found.photos, known: kept)
+                    let own = Set(base.lazy.filter { $0.source == .photo && $0.isReceived != true }.compactMap(\.assetID))
+                    let kept = base.filter { $0.source != .photo || !(isWhole || $0.assetID.map(found.read.contains) == true) }
+                    return kept + PhotoRules.sightings(of: found.photos, own: isWhole ? [] : own)
                 }
                 guard isMerged else { throw CancellationError() }
             }

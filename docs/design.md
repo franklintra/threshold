@@ -24,6 +24,10 @@ Threshold counts the days you spend in each country, from your iPhone's location
 
 A photo someone sent, or a wrong clock, must not create a trip. The reducer drops a photo sighting that would need more than 1,100 km/h from both the sighting before and the one after it, when these two agree with each other. Live fixes with an accuracy worse than 5 km, and fixes within their own accuracy of a border, are not used to add a country to a day that already has one.
 
+PhotoKit does not say who took a photo. One that reached the library more than ten minutes after it was taken counts as **received**. It is dropped when the phone has evidence of its own for that day, and none in that country from the day before to the day after. The reducer judges it again each time evidence arrives, because a visit that ends on Monday is what tells where Saturday was. Photos of 100 days or more that reach the library on one date are not received: they are the library of an older phone, so they are the user's own.
+
+To judge a photo that arrives after its day was reduced, the reducer keeps one sighting for every three hours.
+
 ## Rules
 
 - `anyPart`: every country of the day counts. `midnight`: only the last country of the day.
