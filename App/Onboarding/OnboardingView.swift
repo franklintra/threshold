@@ -111,6 +111,7 @@ struct OnboardingPage<Content: View>: View {
         }
         .defaultScrollAnchor(width == .regular ? .center : .top, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: 4) {
                 Button(action: primary.run) {

@@ -9,7 +9,7 @@ struct CountryMapView: View {
 
     var body: some View {
         NavigationStack {
-            MapScreen(rows: rows, colors: model.colors, period: year, dot: dot)
+            MapScreen(rows: rows, colors: model.colors, period: year, dot: dot, dotColor: model.presence.map { model.color($0.country) } ?? Palette.ink)
                 .navigationTitle("Map")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -61,6 +61,7 @@ private struct MapScreen: View {
     var colors: [String: Int]
     var period: Int?
     var dot: CGPoint?
+    var dotColor: Color
 
     @State private var atlas: MapAtlas?
     @State private var camera = MapCamera()
@@ -100,7 +101,7 @@ private struct MapScreen: View {
     @ViewBuilder private func map(covered: UIEdgeInsets) -> some View {
         if let atlas {
             ZStack {
-                MapCanvas(atlas: atlas, camera: camera, filled: paint { $0.days > 0 }, outlined: paint { $0.days == 0 }, selection: selection, dot: dot)
+                MapCanvas(atlas: atlas, camera: camera, filled: paint { $0.days > 0 }, outlined: paint { $0.days == 0 }, selection: selection, dot: dot, dotColor: dotColor)
                 MapGestures(camera: camera, mapHeight: rows.contains { $0.country.rawValue == "AQ" } ? MapAtlas.heightWithAntarctica : MapAtlas.height, covered: covered) { point, zoom in
                     tap(point, zoom: zoom, atlas: atlas)
                 }
@@ -173,7 +174,9 @@ private struct MapScreen: View {
             panel
         }
         .frame(height: height)
-        .background { shape.fill(Palette.surface).overlay { shape.stroke(Palette.line, lineWidth: 1) }.ignoresSafeArea(edges: .bottom) }
+        .background { shape.fill(Palette.surface).ignoresSafeArea(edges: .bottom) }
+        // Above the list, whose header would cover it.
+        .overlay { shape.stroke(Palette.line, lineWidth: 1).ignoresSafeArea(edges: .bottom).allowsHitTesting(false) }
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: panelSize)
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: pull == 0)
     }

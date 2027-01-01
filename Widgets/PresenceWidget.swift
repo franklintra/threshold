@@ -34,7 +34,7 @@ struct PresenceWidgetView: View {
 private struct PresenceContent: View {
     var overview: Overview
     var country: CountryCode
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.family) private var family
     @Environment(\.widgetRenderingMode) private var mode
 
     private var isAtSea: Bool { country == .internationalWaters }
@@ -66,7 +66,9 @@ private struct PresenceContent: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             default:
                 VStack(alignment: .leading, spacing: 2) {
-                    if style.isFullColor { Text(verbatim: country.flag).font(.system(size: 38)).padding(.top, -4) } else { mark(size: 32).foregroundStyle(style.ink).widgetAccentable() }
+                    if style.isFullColor { Text(verbatim: country.flag).font(.system(size: 38)).padding(.top, -4)
+                        // The two square flags stand in the middle of a wide glyph: back to the edge of the words.
+                        .offset(x: ["CH", "VA"].contains(country.rawValue) ? -9.5 : -1) } else { mark(size: 32).foregroundStyle(style.ink).widgetAccentable() }
                     Spacer(minLength: 2)
                     Text(verbatim: name).font(.title3.bold()).foregroundStyle(style.ink).lineLimit(2).minimumScaleFactor(0.7)
                     if let streak {

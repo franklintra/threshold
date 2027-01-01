@@ -25,8 +25,8 @@ struct LimitCountryPicker: View {
                         Section { Button { selection = RuleCatalog.schengen } label: { Text("Choose the whole Schengen area").foregroundStyle(Palette.ink) } }
                     }
                     let familiar = top
-                    if !familiar.isEmpty { Section { rows(familiar) } header: { Text("Your countries") } }
-                    Section { rows(all) } header: { Text("All countries") }
+                    if !familiar.isEmpty { Section { rows(familiar) } header: { Text("Your countries").foregroundStyle(Palette.secondary) } }
+                    Section { rows(all) } header: { Text("All countries").foregroundStyle(Palette.secondary) }
                 } else {
                     rows(all.filter { $0.name.localizedStandardContains(search) })
                 }

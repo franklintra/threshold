@@ -17,7 +17,9 @@ if [ "$(cat "$mods/kit.sum" 2>/dev/null)" != "$sum" ]; then
 fi
 for target in "${@:-App}"; do
   extra=(); [ "$target" = Widgets ] && extra=(-application-extension)
+  # The debug app also holds the widgets, for its gallery.
+  more=""; [ "$target" = App ] && more=$(find Widgets -name '*.swift' ! -name ThresholdWidgets.swift ! -name TodayControl.swift)
   echo "== $target"
-  xcrun swiftc -emit-sil -wmo -Onone -DDEBUG -o /dev/null -module-name "Threshold$target" "${flags[@]}" -I "$mods" ${extra[@]+"${extra[@]}"} $(find "$target" Shared -name '*.swift')
+  xcrun swiftc -emit-sil -wmo -Onone -DDEBUG -o /dev/null -module-name "Threshold$target" "${flags[@]}" -I "$mods" ${extra[@]+"${extra[@]}"} $(find "$target" Shared -name '*.swift') $more
 done
 echo "TYPECHECK OK"

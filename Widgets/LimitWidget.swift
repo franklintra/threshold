@@ -52,7 +52,7 @@ private struct LimitContent: View {
     var overview: Overview
     var main: Overview.Limit
     var others: [Overview.Limit]
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.family) private var family
     @Environment(\.widgetRenderingMode) private var mode
 
     private var year: ClosedRange<Day> { Day.startOfYear(overview.today.year)...Day.endOfYear(overview.today.year) }
@@ -81,8 +81,9 @@ private struct LimitContent: View {
             Spacer(minLength: 2)
             Text(verbatim: main.rule.displayName).lineLimit(2).font(.footnote).foregroundStyle(style.secondary).minimumScaleFactor(0.85)
             Text(verbatim: main.count).lineLimit(1).font(.footnote).monospacedDigit().foregroundStyle(style.secondary).minimumScaleFactor(0.85)
-            if hasBar { LimitBar(limit: main, style: style).padding(.top, 6) }
+            if hasBar { WidgetLimitBar(limit: main, style: style).padding(.top, 6) }
         }
+        .multilineTextAlignment(.leading) // A link centres its text.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
@@ -110,12 +111,12 @@ private struct LimitContent: View {
                 HStack(spacing: 12) {
                     BigFigure(value: main.figure, size: 58, color: style.ink).layoutPriority(1)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: main.caption).font(.headline).foregroundStyle(style.ink)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(verbatim: main.rule.displayName).frame(maxWidth: .infinity, alignment: .leading)
-                            Text(verbatim: main.count).monospacedDigit().layoutPriority(1)
+                            Text(verbatim: main.caption).font(.headline).foregroundStyle(style.ink).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(verbatim: main.count).font(.footnote).monospacedDigit().foregroundStyle(style.secondary)
                         }
-                        .font(.footnote).foregroundStyle(style.secondary)
+                        // Alone on its line, because the name of a preset is long.
+                        Text(verbatim: main.rule.displayName).font(.footnote).foregroundStyle(style.secondary)
                     }
                     .lineLimit(1).minimumScaleFactor(0.85)
                 }
@@ -150,7 +151,7 @@ private struct LimitContent: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: main.summary).font(.headline).monospacedDigit().widgetAccentable()
             Text(verbatim: main.rule.displayName).font(.subheadline).foregroundStyle(style.secondary)
-            LimitBar(limit: main, style: style).padding(.top, 5)
+            WidgetLimitBar(limit: main, style: style).padding(.top, 5)
         }
         .lineLimit(1).minimumScaleFactor(0.75)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

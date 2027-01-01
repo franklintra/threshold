@@ -131,7 +131,7 @@ struct RuleOutlook {
         }
     }
 
-    func date(_ day: Day) -> String { day.dated(from: today) }
+    func date(_ day: Day) -> String { day.dated(from: today).unbroken }
 }
 
 extension Day {

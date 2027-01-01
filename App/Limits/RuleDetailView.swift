@@ -38,8 +38,8 @@ struct RuleDetailScreen: View {
                 LimitSummarySection(outlook: outlook)
                 Section {
                     LimitChart(rule: rule, evaluation: evaluation)
-                } header: { Text("Days used") } footer: {
-                    if evaluation.horizon != nil, !outlook.isReached { Text("The dashed line shows the count if you stay there from today.") }
+                } header: { Text("Days used").foregroundStyle(Palette.secondary) } footer: {
+                    if evaluation.horizon != nil, !outlook.isReached { Text("The dashed line shows the count if you stay there from today.").foregroundStyle(Palette.secondary) }
                 }
                 LimitPlanner(rule: rule)
                 LimitStaysSection(rule: rule, window: evaluation.window)
@@ -53,6 +53,7 @@ struct RuleDetailScreen: View {
             }
             .listRowBackground(Palette.surface)
         }
+        .contentMargins(.top, 12, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Palette.ground)
         .navigationTitle(Text(verbatim: rule.displayName))
@@ -67,7 +68,7 @@ struct RuleDetailScreen: View {
 }
 
 struct LimitDisclaimer: View {
-    var body: some View { Text("Most tax laws look at more than days. Threshold informs you, it does not advise you.") }
+    var body: some View { Text("Most tax laws look at more than days. Threshold informs you, it does not advise you.").foregroundStyle(Palette.secondary) }
 }
 
 private struct LimitSummarySection: View {
@@ -98,8 +99,8 @@ private struct LimitSummarySection: View {
                     }
                 }
             }
-            LabeledContent { Text(period(e.window)) } label: { Text("Period") }
-            LabeledContent { Text(rule.countingText) } label: { Text("A day counts") }
+            LabeledContent { Text(period(e.window)).foregroundStyle(Palette.secondary) } label: { Text("Period") }
+            LabeledContent { Text(rule.countingText).foregroundStyle(Palette.secondary) } label: { Text("A day counts") }
         }
     }
 
@@ -145,7 +146,7 @@ private struct LimitStaysSection: View {
                     .accessibilityHint(Text("Opens the first day of this stay"))
             }
             if rows.count > 6, !showsAll { Button { withAnimation { showsAll = true } } label: { Text("Show all the stays") } }
-        } header: { Text("Stays that count") }
+        } header: { Text("Stays that count").foregroundStyle(Palette.secondary) }
     }
 
     private func label(_ row: Row) -> some View {
@@ -184,8 +185,8 @@ struct PresetSourceSection: View {
                     Image(systemName: "arrow.up.forward").foregroundStyle(Palette.secondary).accessibilityHidden(true)
                 }
             }
-        } header: { Text("What the law says") } footer: {
-            Text("Source read on \(preset.checked.formatted(.init().day().month(.wide).year())). The law may have changed since.")
+        } header: { Text("What the law says").foregroundStyle(Palette.secondary) } footer: {
+            Text("Source read on \(preset.checked.formatted(.init().day().month(.wide).year())). The law may have changed since.").foregroundStyle(Palette.secondary)
         }
     }
 }

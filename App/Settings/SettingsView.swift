@@ -25,17 +25,22 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let problem = model.problem {
-                    Section { Label { Text(verbatim: problem) } icon: { Image(systemName: "exclamationmark.triangle") } }
+                Group {
+                    if let problem = model.problem {
+                        Section { Label { Text(verbatim: problem) } icon: { Image(systemName: "exclamationmark.triangle") } }
+                    }
+                    AccessSection()
+                    PhotosSection()
+                    GapSection()
+                    AlertsSection()
+                    exportSection
+                    importSection
+                    AboutSection()
                 }
-                AccessSection()
-                PhotosSection()
-                GapSection()
-                AlertsSection()
-                exportSection
-                importSection
-                AboutSection()
+                .listRowBackground(Palette.surface)
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.ground)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,9 +88,9 @@ struct SettingsView: View {
                 Label("Export the days as a CSV file", systemImage: "tablecells")
             }
         } header: {
-            Text("Your data")
+            Text("Your data").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("The backup holds everything, places included: keep it somewhere safe. The CSV file has one line per day, for a spreadsheet or an adviser.")
+            Text("The backup holds everything, places included: keep it somewhere safe. The CSV file has one line per day, for a spreadsheet or an adviser.").foregroundStyle(Palette.secondary)
         }
     }
 
@@ -95,7 +100,7 @@ struct SettingsView: View {
             Button { reading = .backup; isImporting = true } label: { Label("Restore a backup", systemImage: "clock.arrow.circlepath") }
             NavigationLink { EraseView() } label: { Label("Erase everything", systemImage: "trash") }
         } footer: {
-            Text("Each line of the CSV file needs a date and its countries, such as 2026-03-14,CH+FR. An imported day counts as your own correction.")
+            Text("Each line of the CSV file needs a date and its countries, such as 2026-03-14,CH+FR. An imported day counts as your own correction.").foregroundStyle(Palette.secondary)
         }
     }
 
@@ -172,19 +177,24 @@ private struct EraseView: View {
 
     var body: some View {
         Form {
-            Section {
-                Label("Every day found from your location and your photos", systemImage: "square.grid.3x3")
-                Label("Every correction and note", systemImage: "pencil")
-                Label("Every limit", systemImage: "gauge.with.needle")
-            } header: {
-                Text("What is erased")
-            } footer: {
-                Text("Your photos stay where they are, and so do the backups you exported. If you may want these days back, export a backup first.")
+            Group {
+                Section {
+                    Label("Every day found from your location and your photos", systemImage: "square.grid.3x3")
+                    Label("Every correction and note", systemImage: "pencil")
+                    Label("Every limit", systemImage: "gauge.with.needle")
+                } header: {
+                    Text("What is erased").foregroundStyle(Palette.secondary)
+                } footer: {
+                    Text("Your photos stay where they are, and so do the backups you exported. If you may want these days back, export a backup first.").foregroundStyle(Palette.secondary)
+                }
+                Section {
+                    Button("Erase everything", role: .destructive) { isAsking = true }
+                }
             }
-            Section {
-                Button("Erase everything", role: .destructive) { isAsking = true }
-            }
+            .listRowBackground(Palette.surface)
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.ground)
         .navigationTitle("Erase everything")
         .alert("Erase all your days and limits?", isPresented: $isAsking) {
             Button("Erase everything", role: .destructive) {

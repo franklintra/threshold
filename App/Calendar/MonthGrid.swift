@@ -80,7 +80,7 @@ struct MonthGrid: View {
                                 Rectangle()
                                     .accessibilityLabel(Text(day.formatted(.init().weekday(.wide).day().month(.wide))))
                                     .accessibilityValue(Text(ledger[day].whereabouts(today: today)))
-                                    .accessibilityAddTraits(selected?.contains(day) == true ? [.isButton, .isSelected] : .isButton)
+                                    .accessibilityAddTraits(day > today ? [] : selected?.contains(day) == true ? [.isButton, .isSelected] : .isButton)
                                     .accessibilityAction { open(day) }
                             } else {
                                 Color.clear.accessibilityHidden(true)
@@ -114,10 +114,11 @@ struct MonthGrid: View {
         } else {
             var inner = context
             inner.clip(to: shape)
-            let width = cell.width / CGFloat(record.countries.count), slant = cell.height * 0.18
+            // A cut near the edge of the cell stands straighter, to stay inside it.
+            let slant = min(cell.height * 0.18, cut(1, of: record.countries.count, in: cell) - 1)
             for (i, country) in record.countries.enumerated() {
-                let start = i == 0 ? cell.minX - slant : cell.minX + CGFloat(i) * width + 0.75
-                let end = i == record.countries.count - 1 ? cell.maxX + slant : cell.minX + CGFloat(i + 1) * width - 0.75
+                let start = i == 0 ? cell.minX - slant : cell.minX + cut(i, of: record.countries.count, in: cell) + 0.75
+                let end = i == record.countries.count - 1 ? cell.maxX + slant : cell.minX + cut(i + 1, of: record.countries.count, in: cell) - 0.75
                 inner.fill(Path { p in
                     p.move(to: CGPoint(x: start + slant, y: cell.minY)); p.addLine(to: CGPoint(x: end + slant, y: cell.minY))
                     p.addLine(to: CGPoint(x: end - slant, y: cell.maxY)); p.addLine(to: CGPoint(x: start - slant, y: cell.maxY)); p.closeSubpath()
@@ -125,8 +126,18 @@ struct MonthGrid: View {
             }
         }
         for (i, country) in record.countries.enumerated() where !before.contains(country) {
-            let x = cell.minX + CGFloat(i) * cell.width / CGFloat(record.countries.count)
+            let x = cell.minX + (i == 0 ? 0 : cut(i, of: record.countries.count, in: cell))
             flags.append((country.flag, CGPoint(x: x + (i == 0 ? 11 : 15), y: cell.minY - 1)))
+        }
+    }
+
+    /// Where the country `i` of a day starts, from the left of its cell. The cuts pass beside the digits, never through them.
+    private func cut(_ i: Int, of count: Int, in cell: CGRect) -> CGFloat {
+        let side = max(5, cell.width / 2 - digits * 0.87)
+        switch count {
+        case 2: return side
+        case 3: return i == 1 ? side : cell.width - side
+        default: return cell.width * CGFloat(i) / CGFloat(count)
         }
     }
 
@@ -146,13 +157,10 @@ struct MonthGrid: View {
 
     private func textColor(_ day: Day, in environment: EnvironmentValues) -> Color {
         let record = ledger[day]
-        guard let last = record.countries.last else { return day > today ? Palette.secondary.opacity(0.55) : Palette.secondary }
+        guard !record.countries.isEmpty else { return Palette.secondary }
         if record.status == .inferred { return Palette.ink }
-        // White on the dark colours, near black on the light ones, by their luminance. A border day takes the mean of its colours.
-        let all = Set(record.countries + [last]).map { country in
-            let c = Palette.country(country, in: colors).resolve(in: environment)
-            return 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue
-        }
-        return all.reduce(0, +) / Float(all.count) < 0.27 ? .white : Color(red: 0.07, green: 0.07, blue: 0.08)
+        // White on the dark colours, black on the light ones, by their luminance. On a border day the digits lie on the second country.
+        let c = Palette.country(record.countries[record.countries.count / 2], in: colors).resolve(in: environment)
+        return 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue < 0.19 ? .white : .black
     }
 }

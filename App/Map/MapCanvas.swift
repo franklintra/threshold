@@ -11,6 +11,8 @@ struct MapCanvas: View {
     var outlined: [CountryCode: Color]
     var selection: CountryCode?
     var dot: CGPoint?
+    /// The colour of the country under the dot, which can hide it whole.
+    var dotColor = Palette.ink
 
     /// Under this size on the screen, in points, a country with days becomes a small disc.
     static let smallest: CGFloat = 7
@@ -34,9 +36,10 @@ struct MapCanvas: View {
                 if let color = outlined[piece.country] { map.stroke(piece.path, with: .color(color), style: StrokeStyle(lineWidth: 1.2 / zoom, lineJoin: .round)) }
             }
             if let selection {
-                for piece in pieces where piece.country == selection {
-                    map.stroke(piece.path, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1.6 / zoom, lineJoin: .round))
-                }
+                // The colour goes over the inner half of the line, or a coast of small islands would be all ink.
+                let chosen = pieces.filter { $0.country == selection }
+                for piece in chosen { map.stroke(piece.path, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 3 / zoom, lineJoin: .round)) }
+                for piece in chosen { map.fill(piece.path, with: .color(filled[piece.country] ?? Palette.empty)) }
             }
 
             func onScreen(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x * zoom - offset.x, y: point.y * zoom - offset.y) }
@@ -50,8 +53,11 @@ struct MapCanvas: View {
             }
             if let dot {
                 let center = onScreen(dot)
-                context.fill(disc(center, 8), with: .color(Palette.ground))
-                context.fill(disc(center, 5), with: .color(Palette.ink))
+                // The ring of today, as in the mosaic.
+                context.fill(disc(center, 9), with: .color(Palette.ground))
+                context.fill(disc(center, 7.5), with: .color(Palette.ink))
+                context.fill(disc(center, 5.5), with: .color(Palette.ground))
+                context.fill(disc(center, 4.5), with: .color(dotColor))
             }
         }
     }

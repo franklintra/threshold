@@ -39,7 +39,10 @@ struct HomeView: View {
                 ForEach(model.years, id: \.self) { Text(verbatim: String($0)).tag($0) }
             }
         } label: {
-            Text(verbatim: String(year)).fontWeight(.semibold).monospacedDigit()
+            HStack(spacing: 4) {
+                Text(verbatim: String(year)).monospacedDigit()
+                Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
+            }
         }
         .accessibilityLabel(Text("Year"))
         .accessibilityValue(Text(verbatim: String(year)))

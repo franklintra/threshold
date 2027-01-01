@@ -7,11 +7,11 @@ struct AccessSection: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Section("Access") {
+        Section {
             location
             photos
             notifications
-        }
+        } header: { Text("Access").foregroundStyle(Palette.secondary) }
     }
 
     @ViewBuilder private var location: some View {
@@ -76,7 +76,7 @@ private struct AccessRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            LabeledContent { Text(status) } label: { Label(title, systemImage: symbol) }
+            LabeledContent { Text(status).foregroundStyle(Palette.secondary) } label: { Label(title, systemImage: symbol) }
             if let problem { Text(problem).font(.subheadline).foregroundStyle(Palette.secondary).fixedSize(horizontal: false, vertical: true) }
             // Borderless, or a tap anywhere in the row would press it.
             if let fix { Button(fix, action: run).buttonStyle(.borderless).frame(minHeight: 36) }
@@ -104,7 +104,7 @@ struct PhotosSection: View {
                 }
             }
         } footer: {
-            Text("Useful after you add old photos or correct their place. Your corrections stay.")
+            Text("Useful after you add old photos or correct their place. Your corrections stay.").foregroundStyle(Palette.secondary)
         }
     }
 }
@@ -120,12 +120,12 @@ struct GapSection: View {
             Stepper(value: Binding { value } set: { length = $0 }, in: 3...30) {
                 Text("Fill gaps of up to \(value) days").monospacedDigit()
             }
-            LabeledContent("Filled in now") { Text("\(count(.inferred)) days").monospacedDigit() }
-            LabeledContent("Left for you to check") { Text("\(count(.unresolved)) days").monospacedDigit() }
+            LabeledContent("Filled in now") { Text("\(count(.inferred)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
+            LabeledContent("Left for you to check") { Text("\(count(.unresolved)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
         } header: {
-            Text("Days without a trace")
+            Text("Days without a trace").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("When you were in the same country before and after a gap, the days in between count there. A longer gap waits for you to check it.")
+            Text("When you were in the same country before and after a gap, the days in between count there. A longer gap waits for you to check it.").foregroundStyle(Palette.secondary)
         }
         // A held stepper goes through many values, and each one counts every day again.
         .task(id: length) {
@@ -148,11 +148,12 @@ struct AlertsSection: View {
     var body: some View {
         Section {
             Toggle(isOn: Binding { model.archive.settings.alertsEnabled } set: { set($0) }) { Label("Alerts before a limit", systemImage: "bell.badge") }
+                .tint(Palette.control)
         } footer: {
             if model.archive.settings.alertsEnabled, model.notificationPermission == .denied {
-                Text("No alert can come while notifications are not allowed. Repair this under “Access”.")
+                Text("No alert can come while notifications are not allowed. Repair this under “Access”.").foregroundStyle(Palette.secondary)
             } else {
-                Text("Each limit has its own alerts: change them in the limit itself.")
+                Text("Each limit has its own alerts: change them in the limit itself.").foregroundStyle(Palette.secondary)
             }
         }
     }
@@ -178,9 +179,9 @@ struct AboutSection: View {
             link("Where the borders come from", "map", "/blob/main/docs/data.md")
             LabeledContent("Version", value: version)
         } header: {
-            Text("About")
+            Text("About").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.")
+            Text("Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.").foregroundStyle(Palette.secondary)
         }
     }
 

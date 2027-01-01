@@ -109,16 +109,7 @@
       "other": "%lld jours à vérifier"
     }
   },
-  "%lld days to go": {
-    "en": {
-      "one": "%lld day to go",
-      "other": "%lld days to go"
-    },
-    "fr": {
-      "one": "encore %lld jour",
-      "other": "encore %lld jours"
-    }
-  },
+  "%lld days to go": {"en": {"one": "%lld day to go", "other": "%lld days to go"}, "fr": {"one": "%lld jour encore à passer", "other": "%lld jours encore à passer"}},
   "%lld days to go %@": {
     "en": {
       "one": "%1$lld day to go %2$@",
@@ -260,7 +251,7 @@
   "Seen by location": "Vu par la position",
   "Seen by location and in your photos": "Vu par la position et dans tes photos",
   "Seen in your photos": "Vu dans tes photos",
-  "Select": "Sélectionner",
+  "Select": "Choisir",
   "Settings": "Réglages",
   "Show": "Afficher",
   "Show an earlier year": "Afficher une année de plus",

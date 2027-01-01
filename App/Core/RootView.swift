@@ -10,8 +10,10 @@ struct RootView: View {
         Group {
             if !model.isLoaded {
                 Palette.ground.ignoresSafeArea()
-            } else if !model.isOnboarded || ProcessInfo.processInfo.environment["THRESHOLD_DEMO"] == "onboarding" {
+            } else if !model.isOnboarded {
                 OnboardingView()
+            } else if let gallery {
+                gallery
             } else {
                 TabView(selection: $router.tab) {
                     Tab("Home", systemImage: "square.grid.3x3.fill", value: Router.Tab.home) { HomeView() }
@@ -31,5 +33,17 @@ struct RootView: View {
                 }
             }
         }
+    }
+
+    /// The pages of the debug build that hold no screen of the app.
+    private var gallery: AnyView? {
+        #if DEBUG
+        switch Demo.screen {
+        case "widgets": return AnyView(WidgetGallery(page: Demo.argument))
+        case "controls": return AnyView(ControlGallery(showsAlert: Demo.argument == "alert"))
+        default: break
+        }
+        #endif
+        return nil
     }
 }

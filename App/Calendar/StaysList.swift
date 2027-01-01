@@ -23,7 +23,7 @@ struct StaysList: View {
                 Section {
                     ForEach(stays) { stay in Button { show(stay.first) } label: { row(stay) } }
                 } header: {
-                    Text(verbatim: String(year)).monospacedDigit()
+                    Text(verbatim: String(year)).monospacedDigit().foregroundStyle(Palette.secondary)
                 }
                 .listRowBackground(Palette.surface)
             }
@@ -51,6 +51,7 @@ struct StaysList: View {
                     Text(stay.country.localizedName).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                     Text((stay.first...stay.last).formatted(year: false)).font(.subheadline).foregroundStyle(Palette.secondary)
                 }
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             Text("\(stay.length) days").font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.ink)

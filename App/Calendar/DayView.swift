@@ -7,6 +7,7 @@ struct DayView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Days from `day` to the one on screen.
     @State private var shift = 0
     @State private var forward = true
@@ -65,6 +66,7 @@ struct DayView: View {
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 0, for: .scrollContent)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .scrollDismissesKeyboard(.interactively)
         .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
             let across = drag.translation.width
@@ -94,61 +96,70 @@ struct DayView: View {
     }
 
     private var countries: some View {
-        Section("Where you were") {
-            ForEach(Array(record.countries.enumerated()), id: \.offset) { i, country in
-                HStack(spacing: 12) {
-                    Button { pick(.replace(i)) } label: {
-                        HStack(spacing: 12) {
-                            flag(country)
-                            Text(country.localizedName)
-                            Spacer(minLength: 8)
-                            if record.countries.count > 1 {
-                                if i == 0 { Text("First").foregroundStyle(Palette.secondary) }
-                                if i == record.countries.count - 1 { Text("At midnight").foregroundStyle(Palette.secondary) }
+        let isLarge = typeSize.isAccessibilitySize
+        let words = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        return Section {
+            Group {
+                ForEach(Array(record.countries.enumerated()), id: \.offset) { i, country in
+                    HStack(spacing: 12) {
+                        Button { pick(.replace(i)) } label: {
+                            HStack(spacing: 12) {
+                                flag(country)
+                                words {
+                                    Text(country.localizedName)
+                                    if !isLarge { Spacer(minLength: 8) }
+                                    if record.countries.count > 1 {
+                                        if i == 0 { Text("First").foregroundStyle(Palette.secondary) }
+                                        if i == record.countries.count - 1 { Text("At midnight").foregroundStyle(Palette.secondary) }
+                                    }
+                                }
+                                .multilineTextAlignment(.leading) // A borderless button centres its text.
+                                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                                if isLarge { Spacer(minLength: 0) }
+                                if record.countries.count == 1 {
+                                    Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary).accessibilityHidden(true)
+                                }
                             }
-                            if record.countries.count == 1 {
-                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary).accessibilityHidden(true)
+                            .contentShape(.rect)
+                        }
+                        .accessibilityHint(Text("Changes the country"))
+                        // A swipe on the row would also go to the next day, so the button is in sight.
+                        if record.countries.count > 1 {
+                            Button { var left = record.countries; left.remove(at: i); set(left) } label: {
+                                Image(systemName: "minus.circle").foregroundStyle(Palette.secondary).frame(width: 36, height: 36).contentShape(.rect)
+                            }
+                            .accessibilityLabel(Text("Remove \(country.localizedName)"))
+                        }
+                    }
+                    .buttonStyle(.borderless)
+                }
+                if record.countries.isEmpty {
+                    ForEach(record.candidates, id: \.self) { country in
+                        Button { set([country]) } label: { HStack(spacing: 12) { flag(country); Text("I was \(country.located)").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] } } }
+                    }
+                    if record.candidates.count == 2 {
+                        Button { set(record.candidates) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "arrow.left.arrow.right").frame(minWidth: 28).foregroundStyle(Palette.secondary).accessibilityHidden(true)
+                                Text("\(record.candidates[0].localizedName), then \(record.candidates[1].localizedName)")
                             }
                         }
-                        .contentShape(.rect)
                     }
-                    .accessibilityHint(Text("Changes the country"))
-                    // A swipe on the row would also go to the next day, so the button is in sight.
-                    if record.countries.count > 1 {
-                        Button { var left = record.countries; left.remove(at: i); set(left) } label: {
-                            Image(systemName: "minus.circle").foregroundStyle(Palette.secondary).frame(width: 36, height: 36).contentShape(.rect)
-                        }
-                        .accessibilityLabel(Text("Remove \(country.localizedName)"))
-                    }
+                    action(record.candidates.isEmpty ? "Choose the country" : "Another country", symbol: "magnifyingglass") { pick(.replace(0)) }
+                } else {
+                    if record.countries.count == 1 { action("Add a second country", symbol: "plus") { pick(.add) } }
+                    if record.countries.count == 2 { action("Swap the order", symbol: "arrow.up.arrow.down") { set(record.countries.reversed()) } }
                 }
-                .buttonStyle(.borderless)
-            }
-            if record.countries.isEmpty {
-                ForEach(record.candidates, id: \.self) { country in
-                    Button { set([country]) } label: { HStack(spacing: 12) { flag(country); Text("I was \(country.located)") } }
-                }
-                if record.candidates.count == 2 {
-                    Button { set(record.candidates) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "arrow.left.arrow.right").frame(width: 28).accessibilityHidden(true)
-                            Text("\(record.candidates[0].localizedName), then \(record.candidates[1].localizedName)")
-                        }
+                if !(record.status == .manual && record.countries.isEmpty) { action("Count nowhere", symbol: "nosign") { set([]) } }
+                if model.override(on: current) != nil {
+                    action("Go back to what the phone saw", symbol: "arrow.uturn.backward") {
+                        withAnimation(.snappy) { model.clearOverrides(current...current) }
+                        note = ""
                     }
                 }
-                action(record.candidates.isEmpty ? "Choose the country" : "Another country", symbol: "magnifyingglass") { pick(.replace(0)) }
-            } else {
-                if record.countries.count == 1 { action("Add a second country", symbol: "plus") { pick(.add) } }
-                if record.countries.count == 2 { action("Swap the order", symbol: "arrow.up.arrow.down") { set(record.countries.reversed()) } }
             }
-            if !(record.status == .manual && record.countries.isEmpty) { action("Count nowhere", symbol: "nosign") { set([]) } }
-            if model.override(on: current) != nil {
-                action("Go back to what the phone saw", symbol: "arrow.uturn.backward") {
-                    withAnimation(.snappy) { model.clearOverrides(current...current) }
-                    note = ""
-                }
-            }
-        }
-        .foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.ink)
+        } header: { Text("Where you were").foregroundStyle(Palette.secondary) }
         .listRowBackground(Palette.surface)
     }
     private func flag(_ country: CountryCode) -> some View { Text(country.flag).font(.title3).frame(minWidth: 28).accessibilityHidden(true) }
@@ -163,13 +174,13 @@ struct DayView: View {
 
     private var proofs: some View {
         let sightings = model.sightings(on: current)
-        return Section("What the phone saw") {
+        return Section {
             if sightings.isEmpty {
                 Text("Nothing on this day").foregroundStyle(Palette.secondary)
             } else {
                 ForEach(sightings) { ProofRow(sighting: $0) }
             }
-        }
+        } header: { Text("What the phone saw").foregroundStyle(Palette.secondary) }
         .listRowBackground(Palette.surface)
     }
 
@@ -179,9 +190,9 @@ struct DayView: View {
             Section {
                 TextField("A flight, a border, a reason", text: $note, axis: .vertical).focused($isWriting).lineLimit(1...6)
             } header: {
-                Text("Note")
+                Text("Note").foregroundStyle(Palette.secondary)
             } footer: {
-                if record.status != .manual { Text("With a note, the countries of this day stay as they are now.") }
+                if record.status != .manual { Text("With a note, the countries of this day stay as they are now.").foregroundStyle(Palette.secondary) }
             }
             .listRowBackground(Palette.surface)
         }

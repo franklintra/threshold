@@ -39,16 +39,7 @@
       "other": "%lld jours de trop"
     }
   },
-  "%lld days to go": {
-    "en": {
-      "one": "%lld day to go",
-      "other": "%lld days to go"
-    },
-    "fr": {
-      "one": "encore %lld jour",
-      "other": "encore %lld jours"
-    }
-  },
+  "%lld days to go": {"en": {"one": "%lld day to go", "other": "%lld days to go"}, "fr": {"one": "%lld jour encore à passer", "other": "%lld jours encore à passer"}},
   "%lld of %lld": "%1$lld sur %2$lld",
   "%lld other countries": {
     "en": {
@@ -122,8 +113,8 @@
   "Your days will show here.": "Tes jours s’afficheront ici.",
   "day left": "jour restant",
   "day over": "jour de trop",
-  "day to go": "jour à faire",
+  "day to go": "jour à passer",
   "days left": "jours restants",
   "days over": "jours de trop",
-  "days to go": "jours à faire"
+  "days to go": "jours à passer"
 }

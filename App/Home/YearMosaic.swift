@@ -101,7 +101,7 @@ struct YearMosaic: View {
                 .lineLimit(1)
             }
             .padding(.horizontal, 14).padding(.vertical, 9)
-            .glassEffect(.regular, in: .rect(cornerRadius: 18))
+            .glassEffect(.regular.tint(Palette.surface.opacity(0.85)), in: .rect(cornerRadius: 18)) // The squares behind must not show through the words.
             .fixedSize()
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .onGeometryChange(for: CGSize.self) { $0.size } action: { label = $0 }

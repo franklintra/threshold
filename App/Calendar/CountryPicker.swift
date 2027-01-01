@@ -29,13 +29,18 @@ struct CountryPicker: View {
 
     var body: some View {
         List {
-            if search.isEmpty {
-                if !recent.isEmpty { Section("Recent countries") { ForEach(recent) { row($0) } } }
-                Section("All countries") { ForEach(all) { row($0) } }
-            } else {
-                ForEach(matches) { row($0) }
+            Group {
+                if search.isEmpty {
+                    if !recent.isEmpty { Section { ForEach(recent) { row($0) } } header: { Text("Recent countries").foregroundStyle(Palette.secondary) } }
+                    Section { ForEach(all) { row($0) } } header: { Text("All countries").foregroundStyle(Palette.secondary) }
+                } else {
+                    ForEach(matches) { row($0) }
+                }
             }
+            .listRowBackground(Palette.surface)
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.ground)
         .overlay { if !search.isEmpty, matches.isEmpty { ContentUnavailableView.search(text: search) } }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search for a country"))
         .autocorrectionDisabled()

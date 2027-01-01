@@ -31,6 +31,7 @@ struct CountryPanel: View {
                             .listRowSeparator(.hidden)
                     }
                 }
+                .listSectionSeparator(.hidden, edges: .top)
                 // Its licence asks for the name of the source.
                 Link("Borders: geoBoundaries, CC BY 4.0, simplified", destination: URL(string: "https://www.geoboundaries.org")!)
                     .font(.footnote)
