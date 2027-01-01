@@ -31,10 +31,10 @@ struct SettingsView: View {
                         Section { Label { Text(verbatim: problem) } icon: { Image(systemName: "exclamationmark.triangle") } }
                     }
                     AccessSection()
+                    if model.hasCloud { CloudSection() }
                     PhotosSection()
                     GapSection()
                     AlertsSection()
-                    if model.hasCloud { CloudSection() }
                     exportSection
                     importSection
                     AboutSection()
