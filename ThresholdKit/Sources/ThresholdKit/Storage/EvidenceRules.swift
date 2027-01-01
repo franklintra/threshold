@@ -31,10 +31,12 @@ public enum FixRules {
     /// A position from a plane belongs to no country: the traveller did not enter it.
     static func isInFlight(speed: Double?, altitude: Double?) -> Bool { (speed ?? 0) > 100 || (altitude ?? 0) > 6_000 }
 
-    /// `newest`: the instant of the last fix kept. The system often repeats an old one first.
+    /// `newest`: the instant of the last fix kept. The system often repeats an old one first. One from the future was made while the
+    /// clock was wrong: it must not keep every fix out until its date comes.
     public static func isUsable(_ fix: RawFix, after newest: Date?, now: Date) -> Bool {
-        fix.accuracy >= 0 && !isInFlight(speed: fix.speed, altitude: fix.altitude)
-            && fix.instant > (newest ?? .distantPast) && fix.instant < now.addingTimeInterval(300)
+        let latest = now.addingTimeInterval(300)
+        return fix.accuracy >= 0 && !isInFlight(speed: fix.speed, altitude: fix.altitude)
+            && fix.instant < latest && (newest.map { fix.instant > $0 || $0 >= latest } ?? true)
     }
 }
 

@@ -17,6 +17,12 @@ import Testing
             #expect(!FixRules.isUsable(RawFix(instant: now, coordinate: place, accuracy: accuracy, altitude: altitude, speed: speed), after: nil, now: now))
         }
     }
+    @Test func aFixFromTheFutureDoesNotStopTheNextOnes() {
+        // The clock was a month ahead for a moment, then it was set right.
+        let now = at(day, 12), fix = RawFix(instant: now, coordinate: place, accuracy: 100)
+        #expect(FixRules.isUsable(fix, after: at(day.advanced(by: 30), 12), now: now))
+        #expect(!FixRules.isUsable(RawFix(instant: at(day, 13), coordinate: place, accuracy: 100), after: nil, now: now))
+    }
 
     // MARK: Visits
 

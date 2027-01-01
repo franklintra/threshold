@@ -392,6 +392,7 @@ final class AppModel {
         let time = BackgroundTime("location")
         Task {
             await start()
+            await reload() // The app may have started before the first unlock, and nothing else wakes it in the background.
             let before = presence?.country
             switch event {
             case .fixes(let fixes): for fix in fixes { await take(fix, mayImprove: fix == fixes.last) }
@@ -405,7 +406,7 @@ final class AppModel {
     }
     /// One fix now, unless there is a fresh one.
     private func locate() async {
-        if let newest = newestFix, Date().timeIntervalSince(newest) < 300 { return }
+        if let newest = newestFix, abs(Date().timeIntervalSince(newest)) < 300 { return }
         let before = presence?.country
         guard let fix = await location?.fix(accuracy: kCLLocationAccuracyKilometer, within: 15) else { return }
         await take(fix, mayImprove: true)
@@ -426,8 +427,8 @@ final class AppModel {
     }
     /// The borders take a moment to load, so the lookup stays off the main actor.
     @concurrent private static func sighting(of fix: RawFix) async -> (Sighting, Bool) {
-        (Sighting(instant: fix.instant, coordinate: fix.coordinate, source: .live, accuracy: fix.accuracy),
-         CountryIndex.shared.match(fix.coordinate).isCertain(accuracy: fix.accuracy))
+        let sighting = Sighting(instant: fix.instant, coordinate: fix.coordinate, source: .live, accuracy: fix.accuracy)
+        return (sighting, !EvidenceReducer.isVague(sighting))
     }
     @concurrent private static func sightings(of visit: RawVisit) async -> [Sighting] {
         let country = CountryIndex.shared.match(visit.coordinate).country, zone = CountryIndex.shared.timeZone(at: visit.coordinate, in: country)
