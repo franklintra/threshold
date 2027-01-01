@@ -202,7 +202,7 @@ struct RuleEditorView: View {
                 })) { alertTitle(days) }
                     .tint(Palette.control)
             }
-        } header: { Text("Alerts") } footer: {
+        } header: { Text("Alerts").foregroundStyle(Palette.secondary) } footer: {
             if !model.archive.settings.alertsEnabled { Text("Alerts are off. Turn them on in the settings.").foregroundStyle(Palette.secondary) }
         }
     }

@@ -66,6 +66,7 @@ struct DayView: View {
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 0, for: .scrollContent)
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .scrollDismissesKeyboard(.interactively)
         .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
             let across = drag.translation.width
@@ -97,7 +98,7 @@ struct DayView: View {
     private var countries: some View {
         let isLarge = typeSize.isAccessibilitySize
         let words = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
-        return Section("Where you were") {
+        return Section {
             Group {
                 ForEach(Array(record.countries.enumerated()), id: \.offset) { i, country in
                     HStack(spacing: 12) {
@@ -158,7 +159,7 @@ struct DayView: View {
                 }
             }
             .foregroundStyle(Palette.ink)
-        }
+        } header: { Text("Where you were").foregroundStyle(Palette.secondary) }
         .listRowBackground(Palette.surface)
     }
     private func flag(_ country: CountryCode) -> some View { Text(country.flag).font(.title3).frame(minWidth: 28).accessibilityHidden(true) }
@@ -173,13 +174,13 @@ struct DayView: View {
 
     private var proofs: some View {
         let sightings = model.sightings(on: current)
-        return Section("What the phone saw") {
+        return Section {
             if sightings.isEmpty {
                 Text("Nothing on this day").foregroundStyle(Palette.secondary)
             } else {
                 ForEach(sightings) { ProofRow(sighting: $0) }
             }
-        }
+        } header: { Text("What the phone saw").foregroundStyle(Palette.secondary) }
         .listRowBackground(Palette.surface)
     }
 
@@ -189,7 +190,7 @@ struct DayView: View {
             Section {
                 TextField("A flight, a border, a reason", text: $note, axis: .vertical).focused($isWriting).lineLimit(1...6)
             } header: {
-                Text("Note")
+                Text("Note").foregroundStyle(Palette.secondary)
             } footer: {
                 if record.status != .manual { Text("With a note, the countries of this day stay as they are now.").foregroundStyle(Palette.secondary) }
             }

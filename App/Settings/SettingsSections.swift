@@ -7,11 +7,11 @@ struct AccessSection: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Section("Access") {
+        Section {
             location
             photos
             notifications
-        }
+        } header: { Text("Access").foregroundStyle(Palette.secondary) }
     }
 
     @ViewBuilder private var location: some View {
@@ -123,7 +123,7 @@ struct GapSection: View {
             LabeledContent("Filled in now") { Text("\(count(.inferred)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
             LabeledContent("Left for you to check") { Text("\(count(.unresolved)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
         } header: {
-            Text("Days without a trace")
+            Text("Days without a trace").foregroundStyle(Palette.secondary)
         } footer: {
             Text("When you were in the same country before and after a gap, the days in between count there. A longer gap waits for you to check it.").foregroundStyle(Palette.secondary)
         }
@@ -179,7 +179,7 @@ struct AboutSection: View {
             link("Where the borders come from", "map", "/blob/main/docs/data.md")
             LabeledContent("Version", value: version)
         } header: {
-            Text("About")
+            Text("About").foregroundStyle(Palette.secondary)
         } footer: {
             Text("Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.").foregroundStyle(Palette.secondary)
         }

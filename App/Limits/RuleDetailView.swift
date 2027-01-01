@@ -38,7 +38,7 @@ struct RuleDetailScreen: View {
                 LimitSummarySection(outlook: outlook)
                 Section {
                     LimitChart(rule: rule, evaluation: evaluation)
-                } header: { Text("Days used") } footer: {
+                } header: { Text("Days used").foregroundStyle(Palette.secondary) } footer: {
                     if evaluation.horizon != nil, !outlook.isReached { Text("The dashed line shows the count if you stay there from today.").foregroundStyle(Palette.secondary) }
                 }
                 LimitPlanner(rule: rule)
@@ -146,7 +146,7 @@ private struct LimitStaysSection: View {
                     .accessibilityHint(Text("Opens the first day of this stay"))
             }
             if rows.count > 6, !showsAll { Button { withAnimation { showsAll = true } } label: { Text("Show all the stays") } }
-        } header: { Text("Stays that count") }
+        } header: { Text("Stays that count").foregroundStyle(Palette.secondary) }
     }
 
     private func label(_ row: Row) -> some View {
@@ -185,7 +185,7 @@ struct PresetSourceSection: View {
                     Image(systemName: "arrow.up.forward").foregroundStyle(Palette.secondary).accessibilityHidden(true)
                 }
             }
-        } header: { Text("What the law says") } footer: {
+        } header: { Text("What the law says").foregroundStyle(Palette.secondary) } footer: {
             Text("Source read on \(preset.checked.formatted(.init().day().month(.wide).year())). The law may have changed since.").foregroundStyle(Palette.secondary)
         }
     }

@@ -31,8 +31,8 @@ struct CountryPicker: View {
         List {
             Group {
                 if search.isEmpty {
-                    if !recent.isEmpty { Section("Recent countries") { ForEach(recent) { row($0) } } }
-                    Section("All countries") { ForEach(all) { row($0) } }
+                    if !recent.isEmpty { Section { ForEach(recent) { row($0) } } header: { Text("Recent countries").foregroundStyle(Palette.secondary) } }
+                    Section { ForEach(all) { row($0) } } header: { Text("All countries").foregroundStyle(Palette.secondary) }
                 } else {
                     ForEach(matches) { row($0) }
                 }

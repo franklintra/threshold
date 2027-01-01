@@ -23,7 +23,7 @@ struct StaysList: View {
                 Section {
                     ForEach(stays) { stay in Button { show(stay.first) } label: { row(stay) } }
                 } header: {
-                    Text(verbatim: String(year)).monospacedDigit()
+                    Text(verbatim: String(year)).monospacedDigit().foregroundStyle(Palette.secondary)
                 }
                 .listRowBackground(Palette.surface)
             }

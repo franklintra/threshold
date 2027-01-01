@@ -12,7 +12,7 @@ Use only the made-up year of `SampleData`, never a real history. `Tools/run-simu
 To make the four files from `build/shots/`, with ImageMagick:
 
 ```sh
-for s in home calendar limits; do magick build/shots/iPhone-$s.png -shave 6x6 -resize 600x -colors 128 docs/screens/$s.png; done
-magick build/shots/iPad-widgets.png -crop 1476x788+286+426 +repage -resize 1200x -colors 200 docs/screens/widgets.png
+for s in home calendar limits; do magick build/shots/iPhone-$s.png -shave 6x6 -resize 600x +dither -colors 256 docs/screens/$s.png; done
+magick build/shots/iPad-widgets.png -crop 1476x788+286+426 +repage -resize 1200x +dither -colors 256 docs/screens/widgets.png
 ```
- The three phone pictures must have the same size, because the README shows them side by side.
+The three phone pictures must have the same size, because the README shows them side by side.

@@ -80,7 +80,7 @@ struct MonthGrid: View {
                                 Rectangle()
                                     .accessibilityLabel(Text(day.formatted(.init().weekday(.wide).day().month(.wide))))
                                     .accessibilityValue(Text(ledger[day].whereabouts(today: today)))
-                                    .accessibilityAddTraits(selected?.contains(day) == true ? [.isButton, .isSelected] : .isButton)
+                                    .accessibilityAddTraits(day > today ? [] : selected?.contains(day) == true ? [.isButton, .isSelected] : .isButton)
                                     .accessibilityAction { open(day) }
                             } else {
                                 Color.clear.accessibilityHidden(true)

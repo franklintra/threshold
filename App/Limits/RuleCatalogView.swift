@@ -44,11 +44,11 @@ struct RuleCatalogView: View {
         let near = familiar.flatMap { country in entries.filter { isNear($0.preset, country) } }
             .reduce(into: [Entry]()) { list, entry in if !list.contains(where: { $0.id == entry.id }) { list.append(entry) } }
         Section { ownButton }
-        if !near.isEmpty { Section { rows(near) } header: { Text("Your countries") } }
+        if !near.isEmpty { Section { rows(near) } header: { Text("Your countries").foregroundStyle(Palette.secondary) } }
         let rest = entries.filter { entry in !near.contains { $0.id == entry.id } }
         ForEach(RulePreset.Kind.allCases, id: \.self) { kind in
             let list = sorted(rest.filter { $0.preset.kind == kind })
-            if !list.isEmpty { Section { rows(list) } header: { title(kind) } }
+            if !list.isEmpty { Section { rows(list) } header: { title(kind).foregroundStyle(Palette.secondary) } }
         }
     }
 
@@ -59,7 +59,7 @@ struct RuleCatalogView: View {
         }
         ForEach(RulePreset.Kind.allCases, id: \.self) { kind in
             let list = sorted(found.filter { $0.preset.kind == kind })
-            if !list.isEmpty { Section { rows(list) } header: { title(kind) } }
+            if !list.isEmpty { Section { rows(list) } header: { title(kind).foregroundStyle(Palette.secondary) } }
         }
         Section { ownButton } header: {
             if found.isEmpty { Text("No limit has this name. You can make your own.") }
@@ -151,14 +151,14 @@ private struct PresetView: View {
                 if !rule.countries.isEmpty {
                     Section {
                         LimitCard(rule: rule, evaluation: RuleEngine.evaluate(rule, in: model.ledger, on: model.today)).padding(.vertical, 6)
-                    } header: { Text("With your days so far") }
+                    } header: { Text("With your days so far").foregroundStyle(Palette.secondary) }
                 }
                 PresetSourceSection(preset: preset)
                 Section {
                     LabeledContent { Text(rule.limitText).foregroundStyle(Palette.secondary) } label: { Text(rule.goal == .reach ? "Goal" : "Limit") }
                     LabeledContent { Text(rule.windowText).foregroundStyle(Palette.secondary) } label: { Text("Period") }
                     LabeledContent { Text(rule.countingText).foregroundStyle(Palette.secondary) } label: { Text("A day counts") }
-                } header: { Text("How it counts") } footer: { LimitDisclaimer() }
+                } header: { Text("How it counts").foregroundStyle(Palette.secondary) } footer: { LimitDisclaimer() }
             }
             .listRowBackground(Palette.surface)
         }

@@ -36,9 +36,10 @@ struct MapCanvas: View {
                 if let color = outlined[piece.country] { map.stroke(piece.path, with: .color(color), style: StrokeStyle(lineWidth: 1.2 / zoom, lineJoin: .round)) }
             }
             if let selection {
-                for piece in pieces where piece.country == selection {
-                    map.stroke(piece.path, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1.6 / zoom, lineJoin: .round))
-                }
+                // The colour goes over the inner half of the line, or a coast of small islands would be all ink.
+                let chosen = pieces.filter { $0.country == selection }
+                for piece in chosen { map.stroke(piece.path, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 3 / zoom, lineJoin: .round)) }
+                for piece in chosen { map.fill(piece.path, with: .color(filled[piece.country] ?? Palette.empty)) }
             }
 
             func onScreen(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x * zoom - offset.x, y: point.y * zoom - offset.y) }

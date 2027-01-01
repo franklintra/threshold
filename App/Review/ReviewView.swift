@@ -47,7 +47,7 @@ struct ReviewView: View {
         ContentUnavailableView {
             Label("Every day has its place", systemImage: "checkmark.square.fill").foregroundStyle(Palette.ink)
         } description: {
-            Text("Nothing to check. A new gap will show up here.")
+            Text("Nothing to check. A new gap will show up here.").foregroundStyle(Palette.secondary)
         } actions: {
             Button(role: .confirm) { dismiss() }.buttonStyle(.glass)
         }

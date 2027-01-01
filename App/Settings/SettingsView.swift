@@ -88,7 +88,7 @@ struct SettingsView: View {
                 Label("Export the days as a CSV file", systemImage: "tablecells")
             }
         } header: {
-            Text("Your data")
+            Text("Your data").foregroundStyle(Palette.secondary)
         } footer: {
             Text("The backup holds everything, places included: keep it somewhere safe. The CSV file has one line per day, for a spreadsheet or an adviser.").foregroundStyle(Palette.secondary)
         }
@@ -183,7 +183,7 @@ private struct EraseView: View {
                     Label("Every correction and note", systemImage: "pencil")
                     Label("Every limit", systemImage: "gauge.with.needle")
                 } header: {
-                    Text("What is erased")
+                    Text("What is erased").foregroundStyle(Palette.secondary)
                 } footer: {
                     Text("Your photos stay where they are, and so do the backups you exported. If you may want these days back, export a backup first.").foregroundStyle(Palette.secondary)
                 }

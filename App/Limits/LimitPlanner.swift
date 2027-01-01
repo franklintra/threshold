@@ -46,7 +46,7 @@ struct LimitPlanner: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
-        } header: { Text("What if you go there?") } footer: {
+        } header: { Text("What if you go there?").foregroundStyle(Palette.secondary) } footer: {
             Text("Nothing is saved. Between today and the first day, you are counted as elsewhere.").foregroundStyle(Palette.secondary)
         }
     }
