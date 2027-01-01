@@ -1,0 +1,296 @@
+{
+  "%lld days": {
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    },
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    }
+  },
+  "%lld days %@": {
+    "en": {
+      "one": "%1$lld day %2$@",
+      "other": "%1$lld days %2$@"
+    },
+    "fr": {
+      "one": "%1$lld jour %2$@",
+      "other": "%1$lld jours %2$@"
+    }
+  },
+  "%lld days %@, goal reached": {
+    "en": {
+      "one": "%1$lld day %2$@, goal reached",
+      "other": "%1$lld days %2$@, goal reached"
+    },
+    "fr": {
+      "one": "%1$lld jour %2$@, objectif atteint",
+      "other": "%1$lld jours %2$@, objectif atteint"
+    }
+  },
+  "%lld days in a row %@": {
+    "en": {
+      "one": "%1$lld day %2$@",
+      "other": "%1$lld days in a row %2$@"
+    },
+    "fr": {
+      "one": "%1$lld jour %2$@",
+      "other": "%1$lld jours de suite %2$@"
+    }
+  },
+  "%lld days in a row %@.": {
+    "en": {
+      "one": "%1$lld day %2$@.",
+      "other": "%1$lld days in a row %2$@."
+    },
+    "fr": {
+      "one": "%1$lld jour %2$@.",
+      "other": "%1$lld jours de suite %2$@."
+    }
+  },
+  "%lld days left": {
+    "en": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    },
+    "fr": {
+      "one": "%lld jour restant",
+      "other": "%lld jours restants"
+    }
+  },
+  "%lld days left %@": {
+    "en": {
+      "one": "%1$lld day left %2$@",
+      "other": "%1$lld days left %2$@"
+    },
+    "fr": {
+      "one": "%1$lld jour restant %2$@",
+      "other": "%1$lld jours restants %2$@"
+    }
+  },
+  "%lld days over the limit": {
+    "en": {
+      "one": "%lld day over the limit",
+      "other": "%lld days over the limit"
+    },
+    "fr": {
+      "one": "%lld jour de trop",
+      "other": "%lld jours de trop"
+    }
+  },
+  "%lld days over the limit %@": {
+    "en": {
+      "one": "%1$lld day over the limit %2$@",
+      "other": "%1$lld days over the limit %2$@"
+    },
+    "fr": {
+      "one": "%1$lld jour de trop %2$@",
+      "other": "%1$lld jours de trop %2$@"
+    }
+  },
+  "%lld days since 1 January.": {
+    "en": {
+      "one": "%lld day since 1 January.",
+      "other": "%lld days since 1 January."
+    },
+    "fr": {
+      "one": "%lld jour depuis le 1er janvier.",
+      "other": "%lld jours depuis le 1er janvier."
+    }
+  },
+  "%lld days to check": {
+    "en": {
+      "one": "%lld day to check",
+      "other": "%lld days to check"
+    },
+    "fr": {
+      "one": "%lld jour à vérifier",
+      "other": "%lld jours à vérifier"
+    }
+  },
+  "%lld days to go": {
+    "en": {
+      "one": "%lld day to go",
+      "other": "%lld days to go"
+    },
+    "fr": {
+      "one": "%lld jour encore à passer",
+      "other": "%lld jours encore à passer"
+    }
+  },
+  "%lld days to go %@": {
+    "en": {
+      "one": "%1$lld day to go %2$@",
+      "other": "%1$lld days to go %2$@"
+    },
+    "fr": {
+      "one": "%1$lld jour encore à passer %2$@",
+      "other": "%1$lld jours encore à passer %2$@"
+    }
+  },
+  "%lld days, goal reached": {
+    "en": {
+      "one": "%lld day, goal reached",
+      "other": "%lld days, goal reached"
+    },
+    "fr": {
+      "one": "%lld jour, objectif atteint",
+      "other": "%lld jours, objectif atteint"
+    }
+  },
+  "%lld left": {
+    "en": {
+      "one": "%lld left",
+      "other": "%lld left"
+    },
+    "fr": {
+      "one": "%lld restant",
+      "other": "%lld restants"
+    }
+  },
+  "%lld to go": {
+    "en": {
+      "one": "%lld to go",
+      "other": "%lld to go"
+    },
+    "fr": {
+      "one": "encore %lld",
+      "other": "encore %lld"
+    }
+  },
+  "%lld over": {
+    "en": {
+      "one": "%lld over",
+      "other": "%lld over"
+    },
+    "fr": {
+      "one": "%lld de trop",
+      "other": "%lld de trop"
+    }
+  },
+  "%lld of %lld.": "%1$lld sur %2$lld.",
+  "%lld to %lld of %lld.": "%1$lld à %2$lld sur %3$lld.",
+  "%@ until %@, then %@": "%1$@ jusqu’au %2$@, puis %3$@",
+  "%@, %lld days": {
+    "en": {
+      "one": "%1$@, %2$lld day",
+      "other": "%1$@, %2$lld days"
+    },
+    "fr": {
+      "one": "%1$@, %2$lld jour",
+      "other": "%1$@, %2$lld jours"
+    }
+  },
+  "%@: %lld days": {
+    "en": {
+      "one": "%1$@: %2$lld day",
+      "other": "%1$@: %2$lld days"
+    },
+    "fr": {
+      "one": "%1$@ : %2$lld jour",
+      "other": "%1$@ : %2$lld jours"
+    }
+  },
+  "%@, then %@": "%1$@, puis %2$@",
+  "In %@ for %lld days.": {
+    "en": {
+      "one": "In %1$@ since today.",
+      "other": "In %1$@ for %2$lld days."
+    },
+    "fr": {
+      "one": "À %1$@ depuis aujourd’hui.",
+      "other": "À %1$@ depuis %2$lld jours."
+    }
+  },
+  "A flight, a border, a reason": "Un vol, une frontière, une raison",
+  "A place where you stopped": "Un lieu où tu as fait halte",
+  "Add a limit": "Ajouter une limite",
+  "Add a second country": "Ajouter un deuxième pays",
+  "All countries": "Tous les pays",
+  "Allow always": "Toujours autoriser",
+  "Another country": "Un autre pays",
+  "At midnight": "À minuit",
+  "Back": "Retour",
+  "Before the first day Threshold knows": "Avant le premier jour que Threshold connaît",
+  "Between two days %@": "Entre deux jours %@",
+  "Changes the country": "Change le pays",
+  "Choose a country": "Choisir un pays",
+  "Choose the country": "Choisir le pays",
+  "Count new days by location": "Compter les nouveaux jours avec la position",
+  "Count nowhere": "Ne compter nulle part",
+  "Counts nowhere": "Ne compte nulle part",
+  "Counts nowhere, %@": "Ne compte nulle part, %@",
+  "Day after": "Jour suivant",
+  "Day before": "Jour précédent",
+  "Days": "Jours",
+  "Days count only while the app is open": "Les jours ne comptent que si l’app est ouverte",
+  "Days to check": "Jours à vérifier",
+  "Each day becomes a square in the colour of its country. Today’s comes with your location, and the past ones can come from the photos you already have.": "Chaque jour devient un carré à la couleur de son pays. Celui d’aujourd’hui vient de ta position, et les jours passés peuvent venir des photos que tu as déjà.",
+  "Every day has its place": "Chaque jour a son pays",
+  "Fill in the days yourself": "Remplir les jours toi-même",
+  "Find past days in your photos": "Retrouver les jours passés dans tes photos",
+  "First": "D’abord",
+  "Go back to what the phone saw": "Revenir à ce que le téléphone a vu",
+  "Go to a year": "Aller à une année",
+  "Goal reached": "Objectif atteint",
+  "I was %@": "J’étais %@",
+  "Keep this split": "Garder ce partage",
+  "Last day in the first country": "Dernier jour dans le premier pays",
+  "Local time": "Heure locale",
+  "Location": "Position",
+  "Location is off, so new days are not seen": "La position est désactivée, les nouveaux jours ne sont pas vus",
+  "Next country": "Pays suivant",
+  "No stays yet": "Pas encore de séjour",
+  "Not yet": "Pas encore",
+  "Note": "Note",
+  "Nothing known": "Rien de connu",
+  "Nothing on this day": "Rien ce jour-là",
+  "Nothing seen since %@, so the country stays the same": "Rien vu depuis le %@, donc le pays reste le même",
+  "Nothing seen since %@. You were %@ then.": "Rien vu depuis le %1$@. Tu étais alors %2$@.",
+  "Nothing to check. A new gap will show up here.": "Rien à vérifier. Un nouveau trou s’affichera ici.",
+  "Nothing was seen on these days.": "Rien n’a été vu ces jours-là.",
+  "Opens the limit": "Ouvre la limite",
+  "Photo": "Photo",
+  "Previous country": "Pays précédent",
+  "Reading your photos": "Lecture de tes photos",
+  "Recent countries": "Pays récents",
+  "Remove %@": "Retirer %@",
+  "Search for a country": "Chercher un pays",
+  "Seen by location": "Vu par la position",
+  "Seen by location and in your photos": "Vu par la position et dans tes photos",
+  "Seen in your photos": "Vu dans tes photos",
+  "Select": "Sélectionner",
+  "Settings": "Réglages",
+  "Show": "Afficher",
+  "Show an earlier year": "Afficher une année de plus",
+  "Shows it in the calendar": "L’affiche dans le calendrier",
+  "Shows only this country in the mosaic": "N’affiche que ce pays dans la mosaïque",
+  "Split at a date": "Partager à une date",
+  "Start": "Commencer",
+  "Stays": "Séjours",
+  "Swap the order": "Inverser l’ordre",
+  "Swipe up or down to read day by day": "Balaie vers le haut ou le bas pour lire jour par jour",
+  "The country where you spent the most days in %@.": "Le pays où tu as passé le plus de jours en %@.",
+  "The days of %@, one square each": "Les jours de %@, un carré par jour",
+  "These days do not count yet. Say where you were, and your limits are exact again.": "Ces jours ne comptent pas encore. Dis où tu étais, et tes limites redeviennent exactes.",
+  "They appear here as soon as Threshold knows where you were.": "Ils s’affichent ici dès que Threshold sait où tu étais.",
+  "This day is still to come": "Ce jour est encore à venir",
+  "To check": "À vérifier",
+  "Touch the first day, then the last one. You can also slide over the days.": "Touche le premier jour, puis le dernier. Tu peux aussi glisser le doigt sur les jours.",
+  "Try again": "Réessayer",
+  "Turn on": "Activer",
+  "Undo": "Annuler",
+  "Unknown": "Inconnu",
+  "Unknown: %@": "Inconnu : %@",
+  "What the phone saw": "Ce que le téléphone a vu",
+  "Where were you?": "Où étais-tu ?",
+  "Where you were": "Où tu étais",
+  "With a note, the countries of this day stay as they are now.": "Avec une note, les pays de ce jour restent comme ils sont maintenant.",
+  "Year": "Année",
+  "You said that this day counts nowhere": "Tu as dit que ce jour ne compte nulle part",
+  "You set this": "C’est toi qui l’as indiqué",
+  "You were %@ before and after, but nothing was seen in between.": "Tu étais %@ avant et après, mais rien n’a été vu entre les deux.",
+  "You were %@ on %@ and %@ on %@. Nothing says when you moved.": "Tu étais %1$@ le %2$@ et %3$@ le %4$@. Rien ne dit quand tu as changé de pays.",
+  "Your first square": "Ton premier carré"
+}
