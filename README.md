@@ -11,7 +11,6 @@ It is free and open source. It has no server, no account and no analytics.
   <img src="docs/screens/calendar.png" width="32%" alt="Calendar: each day in the colour of its country">
   <img src="docs/screens/map.png" width="32%" alt="Map: the countries visited, in their colours">
 </p>
-<p><img src="docs/screens/widgets.png" width="98%" alt="Widgets for the Home Screen and the Lock Screen"></p>
 
 The pictures show a made-up year.
 
