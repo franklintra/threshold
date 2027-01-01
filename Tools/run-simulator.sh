@@ -10,8 +10,9 @@ screens="home calendar stays map limits rule/0 editor/1 day/2026-10-14 day/2026-
   onboarding/welcome onboarding/location onboarding/photos onboarding/found onboarding/limits
   onboarding/welcome:fr onboarding/location:fr onboarding/photos:fr onboarding/found:fr onboarding/limits:fr calendar:fr years/calendar:fr limits:fr rule/0:fr settings:fr
   home:dark:fr calendar:dark map:dark rule/1:dark editor/0:dark settings:dark controls:dark controls/alert:dark
-  home:big calendar:big limits:big day/2026-10-03:big onboarding/location:big"
-[ "$kind" = iPad ] && screens="home calendar limits widgets widgets/large widgets/states widgets:dark:fr widgets/tinted:dark rule/0 editor/0:dark:fr settings:dark:fr map:dark"
+  home:big calendar:big limits:big day/2026-10-03:big onboarding/location:big
+  export export/report export/calendar export/picture export/sheet export:dark:fr export/report:dark:fr export/picture:dark export/report:big"
+[ "$kind" = iPad ] && screens="home calendar limits widgets widgets/large widgets/states widgets:dark:fr widgets/tinted:dark rule/0 editor/0:dark:fr settings:dark:fr map:dark export/report"
 mkdir -p build/shots
 id=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -36,6 +37,13 @@ for screen in $screens; do
   case $screen in map*) sleep 5 ;; home*|years/home*) sleep 3.5 ;; *) sleep 2.5 ;; esac
   xcrun simctl io "$id" screenshot "build/shots/$kind-$(echo "$screen" | tr ':/' '--').png" >/dev/null 2>&1
 done
+if [ "$kind" = iPhone ]; then
+  # A sample of every file that the app exports.
+  SIMCTL_CHILD_THRESHOLD_DEMO=export/files xcrun simctl launch --terminate-running-process "$id" "$bundle" -AppleLanguages '(en)' -AppleLocale en_GB >/dev/null
+  files=$(xcrun simctl get_app_container "$id" "$bundle" data)/Documents/export
+  for try in $(seq 30); do [ -e "$files/done" ] && break; sleep 1; done
+  cp -R "$files" build/shots/
+fi
 xcrun simctl shutdown "$id"
 reports=$(find ~/Library/Logs/DiagnosticReports -name 'Threshold*' -mmin -20 2>/dev/null)
 if [ -n "$reports" ]; then mkdir -p build/crash; echo "$reports" | while read -r f; do cp "$f" build/crash/; head -c 5000 "$f"; done; exit 1; fi

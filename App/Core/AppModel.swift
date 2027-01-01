@@ -131,9 +131,6 @@ final class AppModel {
     // MARK: Files
 
     func exportJSON() throws -> Data { try Export.json(archive) }
-    func exportCSV(year: Int? = nil) -> String {
-        Export.daysCSV(ledger: ledger, archive: archive, range: year.map { Day.startOfYear($0)...Day.endOfYear($0) })
-    }
     /// Replaces everything with a backup.
     func restore(_ data: Data) throws {
         let backup = try Export.archive(fromJSON: data)

@@ -15,6 +15,7 @@ struct SettingsView: View {
 
     @State private var export: ExportFile?
     @State private var isExporting = false
+    @State private var isChoosingExport = false
     @State private var reading = Reading.days
     @State private var isImporting = false
     @State private var backup: Backup?
@@ -79,18 +80,13 @@ struct SettingsView: View {
             Button { save { ExportFile(data: try model.exportJSON(), type: .json, name: "Threshold-\(model.today)") } } label: {
                 Label("Export a backup", systemImage: "square.and.arrow.up")
             }
-            Menu {
-                Button("Every year") { save { csv(nil) } }
-                ForEach(model.years, id: \.self) { year in
-                    Button { save { csv(year) } } label: { Text(verbatim: String(year)) }
-                }
-            } label: {
-                Label("Export the days as a CSV file", systemImage: "tablecells")
-            }
+            Button { isChoosingExport = true } label: { Label("Report, spreadsheet, calendar, picture", systemImage: "doc.text") }
+                .disabled(model.ledger.first == nil)
+                .sheet(isPresented: $isChoosingExport) { ExportView() }
         } header: {
             Text("Your data").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("The backup holds everything, places included: keep it somewhere safe. The CSV file has one line per day, for a spreadsheet or an adviser.").foregroundStyle(Palette.secondary)
+            Text("The backup holds everything, places included: keep it somewhere safe. The other files are made to be given to someone.").foregroundStyle(Palette.secondary)
         }
     }
 
@@ -102,10 +98,6 @@ struct SettingsView: View {
         } footer: {
             Text("Each line of the CSV file needs a date and its countries, such as 2026-03-14,CH+FR. An imported day counts as your own correction.").foregroundStyle(Palette.secondary)
         }
-    }
-
-    private func csv(_ year: Int?) -> ExportFile {
-        ExportFile(data: Data(model.exportCSV(year: year).utf8), type: .commaSeparatedText, name: year.map { "Threshold-\($0)" } ?? "Threshold-days")
     }
 
     private func save(_ make: () throws -> ExportFile) {
