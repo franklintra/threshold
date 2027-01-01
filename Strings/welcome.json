@@ -1,0 +1,180 @@
+{
+  "Step %lld of %lld": "Étape %1$lld sur %2$lld",
+  "Back": "Retour",
+  "Continue": "Continuer",
+  "Not now": "Pas maintenant",
+  "Open Settings": "Ouvrir Réglages",
+  "Continue without it": "Continuer sans",
+  "Your days in each country, counted": "Tes jours dans chaque pays, bien comptés",
+  "Threshold counts from your location and your photos. It shows what it knows and what it does not, and you have the last word.": "Threshold compte à partir de ta position et de tes photos. Il montre ce qu’il sait et ce qu’il ignore, et c’est toi qui as le dernier mot.",
+  "Get started": "Commencer",
+  "A made-up year: one square per day, one colour per country.": "Une année inventée : un carré par jour, une couleur par pays.",
+  "Free and open source. No account, and nothing leaves this device.": "Gratuit et open source. Aucun compte, et rien ne quitte cet appareil.",
+  "Count your days without opening the app": "Compte tes jours sans ouvrir l’app",
+  "Your location says which country you are in. Threshold needs it all the time, because nobody opens an app at every border.": "Ta position dit dans quel pays tu es. Threshold en a besoin en permanence, car personne n’ouvre une app à chaque frontière.",
+  "Turn on location": "Activer la localisation",
+  "iOS asks you two questions": "iOS te pose deux questions",
+  "First, tap “Allow While Using App”.": "D’abord, touche « Autoriser lorsque l’app est active ».",
+  "Then, tap “Change to Always Allow”.": "Ensuite, touche « Passer à Toujours autoriser ».",
+  "Your position never leaves this device: the borders are inside the app.": "Ta position ne quitte jamais cet appareil : les frontières sont dans l’app.",
+  "Your days now count by themselves": "Tes jours se comptent maintenant tout seuls",
+  "Threshold notices when you change country, even when it is closed. Your position never leaves this device.": "Threshold remarque quand tu changes de pays, même quand il est fermé. Ta position ne quitte jamais cet appareil.",
+  "Threshold only sees you when you open it": "Threshold ne te voit que quand tu l’ouvres",
+  "A day on which you do not open the app will be missing, unless a photo fills it. With “Always”, Threshold notices a new country by itself.": "Un jour où tu n’ouvres pas l’app manquera, sauf si une photo le remplit. Avec « Toujours », Threshold remarque tout seul un nouveau pays.",
+  "Threshold cannot see where you are": "Threshold ne voit pas où tu es",
+  "It can still count from your photos and from the days you enter yourself. New days without a photo will be missing.": "Il peut quand même compter à partir de tes photos et des jours que tu saisis. Les nouveaux jours sans photo manqueront.",
+  "In Settings, tap “Location”, then “Always”.": "Dans Réglages, touche « Position », puis « Toujours ».",
+  "Threshold cannot see your photos": "Threshold ne voit pas tes photos",
+  "The count starts today. You can enter your past days yourself in the calendar.": "Le compte commence aujourd’hui. Tu peux saisir tes jours passés dans le calendrier.",
+  "In Settings, tap “Photos”, then “Full Access”. iOS then restarts Threshold, and you come back here.": "Dans Réglages, touche « Photos », puis « Accès complet ». iOS relance alors Threshold, et tu reviens ici.",
+  "Reading your photos": "Lecture de tes photos",
+  "You can go on, the reading continues.": "Tu peux avancer, la lecture continue.",
+  "No place found in your photos": "Aucun lieu trouvé dans tes photos",
+  "The camera may not be allowed to save where a photo was taken. You can enter your past days yourself in the calendar.": "L’appareil photo n’a peut-être pas le droit d’enregistrer le lieu des photos. Tu peux saisir tes jours passés dans le calendrier.",
+  "Here are your past days": "Voici tes jours passés",
+  "A pale square is a day filled in between two known ones. An outlined square is a day for you to check later.": "Un carré pâle est un jour déduit de ceux qui l’entourent. Un carré vide avec un contour est un jour que tu pourras vérifier plus tard.",
+  "Your photos could not be read": "Tes photos n’ont pas pu être lues",
+  "Try again now, or later in the settings of Threshold.": "Réessaie maintenant, ou plus tard dans les réglages de Threshold.",
+  "Try again": "Réessayer",
+  "Find your past days in your photos": "Retrouve tes jours passés dans tes photos",
+  "Most photos know when and where they were taken. Threshold reads this date and this place. It never opens the picture, and it sends nothing.": "La plupart des photos savent quand et où elles ont été prises. Threshold lit cette date et ce lieu. Il n’ouvre jamais l’image, et il n’envoie rien.",
+  "Read my photos": "Lire mes photos",
+  "Tap “Allow Full Access”. With a few selected photos, most of your trips would be missing.": "Touche « Autoriser l’accès complet ». Avec quelques photos choisies, la plupart de tes voyages manqueraient.",
+  "You chose some photos only. The trips outside this choice are missing.": "Tu n’as choisi que certaines photos. Les voyages hors de ce choix manquent.",
+  "%lld of %lld photos": "%1$lld photos sur %2$lld",
+  "%lld photos": {
+    "en": {
+      "one": "%lld photo",
+      "other": "%lld photos"
+    },
+    "fr": {
+      "one": "%lld photo",
+      "other": "%lld photos"
+    }
+  },
+  "%lld years": {
+    "en": {
+      "one": "%lld year",
+      "other": "%lld years"
+    },
+    "fr": {
+      "one": "%lld an",
+      "other": "%lld ans"
+    }
+  },
+  "%lld countries": {
+    "en": {
+      "one": "%lld country",
+      "other": "%lld countries"
+    },
+    "fr": {
+      "one": "%lld pays",
+      "other": "%lld pays"
+    }
+  },
+  "Choose the limits to watch": "Choisis les limites à surveiller",
+  "Threshold can warn you before you reach one, if you allow notifications. You can change these limits and add others later.": "Threshold peut te prévenir avant que tu en atteignes une, si tu autorises les notifications. Tu pourras modifier ces limites et en ajouter d’autres plus tard.",
+  "Start counting": "Commencer à compter",
+  "Turn on alerts and start": "Activer les alertes et commencer",
+  "Start without alerts": "Commencer sans alertes",
+  "%lld days per calendar year": {
+    "en": {
+      "one": "%lld day per calendar year",
+      "other": "%lld days per calendar year"
+    },
+    "fr": {
+      "one": "%lld jour par année civile",
+      "other": "%lld jours par année civile"
+    }
+  },
+  "Most tax laws look at more than days. Threshold informs you, it does not advise you.": "La plupart des lois fiscales ne regardent pas que les jours. Threshold t’informe, il ne te conseille pas.",
+  "Settings": "Réglages",
+  "OK": "OK",
+  "Cancel": "Annuler",
+  "Replace everything with this backup?": "Tout remplacer par cette sauvegarde ?",
+  "Replace everything": "Tout remplacer",
+  "Its last day is %@. It replaces your limits, your corrections and every day found on this device. You cannot undo this.": "Son dernier jour est le %@. Elle remplace tes limites, tes corrections et tous les jours trouvés sur cet appareil. Tu ne pourras pas revenir en arrière.",
+  "This backup holds no day. It replaces your limits, your corrections and every day found on this device. You cannot undo this.": "Cette sauvegarde ne contient aucun jour. Elle remplace tes limites, tes corrections et tous les jours trouvés sur cet appareil. Tu ne pourras pas revenir en arrière.",
+  "Export a backup": "Exporter une sauvegarde",
+  "Every year": "Toutes les années",
+  "Export the days as a CSV file": "Exporter les jours en fichier CSV",
+  "Your data": "Tes données",
+  "The backup holds everything, places included: keep it somewhere safe. The CSV file has one line per day, for a spreadsheet or an adviser.": "La sauvegarde contient tout, y compris les lieux : garde-la en lieu sûr. Le fichier CSV a une ligne par jour, pour un tableur ou un conseiller.",
+  "Import days from a CSV file": "Importer des jours depuis un fichier CSV",
+  "Restore a backup": "Restaurer une sauvegarde",
+  "Erase everything": "Tout effacer",
+  "Each line of the CSV file needs a date and its countries, such as 2026-03-14,CH+FR. An imported day counts as your own correction.": "Chaque ligne du fichier CSV doit avoir une date et ses pays, par exemple 2026-03-14,CH+FR. Un jour importé compte comme une correction de ta part.",
+  "No day was imported": "Aucun jour importé",
+  "Each line needs a date and its countries, such as 2026-03-14,CH+FR. Correct the file, then import it again.": "Chaque ligne doit avoir une date et ses pays, par exemple 2026-03-14,CH+FR. Corrige le fichier, puis importe-le de nouveau.",
+  "Days imported": "Jours importés",
+  "%lld days now count as your own corrections.": {
+    "en": {
+      "one": "%lld day now counts as your own correction.",
+      "other": "%lld days now count as your own corrections."
+    },
+    "fr": {
+      "one": "%lld jour compte maintenant comme une correction de ta part.",
+      "other": "%lld jours comptent maintenant comme des corrections de ta part."
+    }
+  },
+  "Backup restored": "Sauvegarde restaurée",
+  "Your days and your limits are those of the backup.": "Tes jours et tes limites sont ceux de la sauvegarde.",
+  "The file was not saved": "Le fichier n’a pas été enregistré",
+  "Check the free space of this device, or choose another folder, then try again.": "Vérifie l’espace libre de cet appareil, ou choisis un autre dossier, puis réessaie.",
+  "The file cannot be opened": "Impossible d’ouvrir le fichier",
+  "Copy it to this device with the Files app, then try again.": "Copie-le sur cet appareil avec l’app Fichiers, puis réessaie.",
+  "This is not a backup Threshold can read": "Threshold ne peut pas lire cette sauvegarde",
+  "Choose a JSON file exported by Threshold. If it comes from a newer version, update the app first. Nothing was changed.": "Choisis un fichier JSON exporté par Threshold. S’il vient d’une version plus récente, mets d’abord l’app à jour. Rien n’a été modifié.",
+  "Every day found from your location and your photos": "Tous les jours trouvés avec ta position et tes photos",
+  "Every correction and note": "Toutes les corrections et les notes",
+  "Every limit": "Toutes les limites",
+  "What is erased": "Ce qui est effacé",
+  "Your photos stay where they are, and so do the backups you exported. If you may want these days back, export a backup first.": "Tes photos restent où elles sont, et les sauvegardes que tu as exportées aussi. Si tu risques de vouloir retrouver ces jours, exporte d’abord une sauvegarde.",
+  "Erase all your days and limits?": "Effacer tous tes jours et toutes tes limites ?",
+  "You cannot undo this.": "Tu ne pourras pas revenir en arrière.",
+  "Access": "Accès",
+  "Location": "Position",
+  "Always": "Toujours",
+  "While using the app": "App ouverte",
+  "Not allowed": "Non autorisé",
+  "Allowed": "Autorisé",
+  "Days on which you do not open the app can be missing. In Settings, tap “Location”, then “Always”.": "Les jours où tu n’ouvres pas l’app peuvent manquer. Dans Réglages, touche « Position », puis « Toujours ».",
+  "New days are missing unless a photo fills them. In Settings, tap “Location”, then “Always”.": "Les nouveaux jours manquent, sauf si une photo les remplit. Dans Réglages, touche « Position », puis « Toujours ».",
+  "New days are missing unless a photo fills them.": "Les nouveaux jours manquent, sauf si une photo les remplit.",
+  "Photos": "Photos",
+  "All photos": "Toutes",
+  "Some photos": "Certaines",
+  "The trips outside the photos you chose are missing.": "Les voyages hors des photos que tu as choisies manquent.",
+  "Threshold cannot find your past days.": "Threshold ne peut pas retrouver tes jours passés.",
+  "Notifications": "Notifications",
+  "Threshold cannot warn you before a limit.": "Threshold ne peut pas te prévenir avant une limite.",
+  "Allow notifications": "Autoriser les notifications",
+  "Read all the photos again": "Relire toutes les photos",
+  "Useful after you add old photos or correct their place. Your corrections stay.": "Utile après l’ajout d’anciennes photos ou la correction de leur lieu. Tes corrections restent.",
+  "Fill gaps of up to %lld days": "Combler les trous jusqu’à %lld jours",
+  "Filled in now": "Comblés en ce moment",
+  "Left for you to check": "À vérifier par toi",
+  "Days without a trace": "Jours sans trace",
+  "%lld days": {
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    },
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    }
+  },
+  "When you were in the same country before and after a gap, the days in between count there. A longer gap waits for you to check it.": "Si tu étais dans le même pays avant et après un trou, les jours entre les deux y comptent. Un trou plus long attend que tu le vérifies.",
+  "Alerts before a limit": "Alertes avant une limite",
+  "No alert can come while notifications are not allowed. Repair this under “Access”.": "Aucune alerte ne peut arriver sans l’accès aux notifications. Règle cela dans « Accès ».",
+  "Each limit has its own alerts: change them in the limit itself.": "Chaque limite a ses propres alertes : modifie-les dans la limite elle-même.",
+  "Your data stays on this iPad": "Tes données restent sur cet iPad",
+  "Your data stays on this iPhone": "Tes données restent sur cet iPhone",
+  "Source code": "Code source",
+  "MIT licence": "Licence MIT",
+  "Where the borders come from": "D’où viennent les frontières",
+  "Version": "Version",
+  "About": "À propos",
+  "Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.": "Threshold compte des jours. Il ne donne aucun conseil fiscal ou juridique : la plupart des lois ne regardent pas que les jours, et elles changent. Vérifie la source officielle de chaque limite, ou demande à un conseiller."
+}
