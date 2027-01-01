@@ -128,7 +128,7 @@ extension ExportSource {
         pdf.person = options.person.trimmingCharacters(in: .whitespacesAndNewlines)
         pdf.showsDays = options.showsDays
         pdf.showsPositions = options.showsDays && options.showsPositions
-        if options.showsLimits {
+        if Features.limits, options.showsLimits {
             pdf.limits = archive.rules.filter { $0.countries.contains(where: scope.includes) }.map { rule in
                 .init(rule: rule, evaluation: RuleEngine.evaluate(rule, in: ledger, on: report.range.upperBound), preset: RuleCatalog.preset(rule.presetID).flatMap { rule.follows($0) ? $0 : nil })
             }

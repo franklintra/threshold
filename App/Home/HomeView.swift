@@ -4,25 +4,23 @@ import ThresholdKit
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
-    /// nil: the present year, also after New Year's Eve.
-    @State private var chosenYear: Int?
-    @State private var highlighted: CountryCode?
+    /// The page on the screen. nil: the present year, also after New Year's Eve.
+    @State private var shown: Int? = Demo.screen == "past" ? Int(Demo.argument) : nil
 
-    private var year: Int { chosenYear ?? model.today.year }
-    private var range: ClosedRange<Day> { Day.startOfYear(year)...Day.endOfYear(year) }
+    /// The oldest first, so that the past is on the left.
+    private var years: [Int] { model.years.reversed() }
+    private var year: Int { shown ?? model.today.year }
 
     var body: some View {
         NavigationStack {
             Group {
-                if model.ledger.first == nil { EmptyHome() } else { page }
+                if model.ledger.first == nil { EmptyHome() } else { pages }
             }
             .background(Palette.ground.ignoresSafeArea())
             .navigationTitle("Home")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title)
             .toolbar {
-                if model.years.count > 1 { ToolbarItem(placement: .topBarTrailing) { yearMenu } }
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Export", systemImage: "square.and.arrow.up") { router.sheet = .export }.disabled(model.ledger.first == nil)
                 }
@@ -34,31 +32,49 @@ struct HomeView: View {
         .tint(Palette.ink)
     }
 
-    private var yearMenu: some View {
-        Menu {
-            Picker("Year", selection: Binding(get: { year }, set: { new in
-                withAnimation(.snappy) { chosenYear = new == model.today.year ? nil : new; highlighted = nil }
-            })) {
-                ForEach(model.years, id: \.self) { Text(verbatim: String($0)).tag($0) }
+    /// One page per year: a swipe to the right goes back in time.
+    private var pages: some View {
+        GeometryReader { screen in
+            let bars = screen.safeAreaInsets
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(years, id: \.self) { year in
+                        YearPage(year: year).safeAreaPadding(.top, bars.top).safeAreaPadding(.bottom, bars.bottom).containerRelativeFrame(.horizontal)
+                    }
+                }
+                .scrollTargetLayout()
             }
-        } label: {
-            HStack(spacing: 4) {
-                Text(verbatim: String(year)).monospacedDigit()
-                Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
-            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $shown)
+            .scrollIndicators(.hidden)
+            .defaultScrollAnchor(.trailing)
+            // Each page scrolls under the bars by itself.
+            .ignoresSafeArea(.container, edges: .vertical)
         }
-        .accessibilityLabel(Text("Year"))
-        .accessibilityValue(Text(verbatim: String(year)))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if years.count > 1 { YearStrip(years: years, year: year) { new in withAnimation(.snappy) { shown = new } } }
+        }
+        .sensoryFeedback(.selection, trigger: year)
     }
+}
 
-    private var page: some View {
+private struct YearPage: View {
+    var year: Int
+    @State private var highlighted: CountryCode?
+    @Environment(AppModel.self) private var model
+    @Environment(Router.self) private var router
+
+    private var range: ClosedRange<Day> { Day.startOfYear(year)...Day.endOfYear(year) }
+    private var isPresent: Bool { year == model.today.year }
+
+    var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 headline.padding(.bottom, 28)
-                YearMosaic(year: year, highlighted: highlighted).zIndex(1)
+                YearMosaic(year: year, highlighted: highlighted, unfolds: isPresent).zIndex(1)
                 YearLegend(range: range, highlighted: $highlighted).padding(.top, 14)
                 MarkLegend(model.ledger.records(in: range)).padding(.top, 8)
-                HomeRows(range: range, isPresent: year == model.today.year).padding(.top, 18)
+                HomeRows(range: range, isPresent: isPresent).padding(.top, 18)
             }
             .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 32)
             .frame(maxWidth: 640)
@@ -76,7 +92,7 @@ struct HomeView: View {
                 HeadlineView(headline: headline)
             }
         }
-        if model.statuses.isEmpty, year == model.today.year {
+        if Features.limits, model.statuses.isEmpty, isPresent {
             Button { router.sheet = .ruleCatalog } label: { Label("Add a limit", systemImage: "plus").fontWeight(.semibold) }
                 .buttonStyle(.glass)
                 .controlSize(.large)

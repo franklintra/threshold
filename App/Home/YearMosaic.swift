@@ -1,10 +1,13 @@
 import SwiftUI
 import ThresholdKit
 
-/// The mosaic of a year, to read with a finger: a tap opens a day, a slide shows a label above the square and opens the last one.
+/// The mosaic of a year, to read with a finger: a tap opens a day; a finger that rests, then slides, shows a label above
+/// the square and opens the last one. A quick swipe belongs to the pages of the years.
 struct YearMosaic: View {
     var year: Int
     var highlighted: CountryCode?
+    /// The squares come one after the other the first time.
+    var unfolds = true
 
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
@@ -46,7 +49,7 @@ struct YearMosaic: View {
     private var touchable: some View {
         squares
             .contentShape(.rect)
-            .gesture(ScrubGesture(hold: 0.2) { phase, point in touch(phase, at: point) })
+            .gesture(ScrubGesture(hold: 0.2, sideways: false) { phase, point in touch(phase, at: point) })
             .onGeometryChange(for: CGSize.self, of: { $0.size }, action: { size = $0 })
             .sensoryFeedback(trigger: scrubbed) { _, new in new == nil ? nil : .selection }
             .onAppear(perform: show)
@@ -62,7 +65,7 @@ struct YearMosaic: View {
 
     private func show() {
         guard reveal == 0 else { return }
-        withAnimation(reduceMotion ? nil : Animation.easeOut(duration: 1.1).delay(0.15)) { reveal = 1 }
+        withAnimation(reduceMotion || !unfolds ? nil : Animation.easeOut(duration: 1.1).delay(0.15)) { reveal = 1 }
     }
     private func read(_ direction: AccessibilityAdjustmentDirection) {
         let forward = direction == .increment

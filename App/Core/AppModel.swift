@@ -54,7 +54,8 @@ final class AppModel {
 
     /// Every country of the ledger. The archive holds only those of the first ones.
     private(set) var colors: [String: Int] = [:]
-    var rules: [Rule] { archive.rules }
+    /// None while the limits are hidden; the archive keeps those of the user.
+    var rules: [Rule] { Features.limits ? archive.rules : [] }
     var isOnboarded: Bool { archive.settings.onboarded }
     /// The rule in large type on Home: the first pinned one, else the one with the fewest days left.
     var headline: RuleStatus? {
@@ -226,6 +227,7 @@ final class AppModel {
                 updatePermissions()
                 isLoaded = true
                 cloudCopy = CloudStore.copy()
+                Task { await CloudStore.report() }
                 refreshDay()
                 await BackgroundRefresh.schedule()
                 if UIApplication.shared.applicationState == .active { Task { await catchUp() } }
@@ -249,7 +251,7 @@ final class AppModel {
         ledger = SampleData.ledger
         colors = CountryColors.all(SampleData.colors, for: ledger, visited: archive.settings.visited)
         today = SampleData.today
-        statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
+        statuses = rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         presence = Presence(country: CountryCode("CH"), place: "Zürich", seen: Date(), streak: 12)
         locationPermission = .always; photoPermission = .granted; notificationPermission = .granted
         let cloudID = UUID()
@@ -328,7 +330,7 @@ final class AppModel {
         let main = CountryColors.main(archive.settings.colors, for: ledger)
         if main != archive.settings.colors { archive.settings.colors = main }
         colors = CountryColors.all(main, for: ledger, visited: archive.settings.visited)
-        statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
+        statuses = rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         guard !isDemo else { return }
         presence = Derived.presence(ledger: ledger, sightings: archive.sightings, today: today)
         save()
@@ -423,7 +425,7 @@ final class AppModel {
         }
     }
     private func write() async {
-        let archive = archive, ledger = ledger, colors = colors, today = today, country = presence?.country, place = presence?.place, old = snapshot
+        let archive = archive, rules = rules, ledger = ledger, colors = colors, today = today, country = presence?.country, place = presence?.place, old = snapshot
         let change = folderChange
         if archive != saved || change != .keep {
             folderChange = .keep
@@ -442,7 +444,7 @@ final class AppModel {
         }
         await upload(archive)
         let (new, isNew) = await Task.detached { () -> (Snapshot?, Bool) in
-            var new = Snapshot(ledger: ledger, rules: archive.rules, colors: colors, currentCountry: country, currentPlace: place)
+            var new = Snapshot(ledger: ledger, rules: rules, colors: colors, currentCountry: country, currentPlace: place)
             new.longestInferredGap = archive.settings.ledger.longestInferredGap
             guard Derived.needsReload(old: old ?? SnapshotStore.read(), new: new) else { return (new, false) }
             return SnapshotStore.write(new) ? (new, true) : (old, false)
@@ -454,7 +456,7 @@ final class AppModel {
         }
 
         let plan = archive.settings.alertsEnabled
-            ? await Task.detached { AlertPlan.plan(rules: archive.rules, ledger: ledger, country: country, today: today) }.value : []
+            ? await Task.detached { AlertPlan.plan(rules: rules, ledger: ledger, country: country, today: today) }.value : []
         await alerts.schedule(plan, today: today)
     }
     private func upload(_ archive: Archive) async {

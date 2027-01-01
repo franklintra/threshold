@@ -2,30 +2,6 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
-    "How many days do I have left in ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "How many days do I have left in ${applicationName}",
-              "Days left in ${applicationName}",
-              "Days left for ${limit} in ${applicationName}"
-            ]
-          }
-        },
-        "fr": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Combien de jours me reste-t-il dans ${applicationName}",
-              "Jours restants dans ${applicationName}",
-              "Jours restants pour ${limit} dans ${applicationName}"
-            ]
-          }
-        }
-      }
-    },
     "Count my days with ${applicationName}": {
       "localizations": {
         "en": {

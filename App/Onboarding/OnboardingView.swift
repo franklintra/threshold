@@ -4,6 +4,7 @@ import ThresholdKit
 /// The first minutes with the app: what it does, location, photos, limits. Every permission can be skipped, and every step can be left backwards.
 struct OnboardingView: View {
     enum Step: String, CaseIterable { case welcome, location, photos, limits }
+    private static let steps = Step.allCases.filter { $0 != .limits || Features.limits }
 
     /// Kept on disk because iOS ends the app when its photo access changes in Settings; the user then comes back to the same step.
     @AppStorage("onboardingStep") private var saved = Step.welcome
@@ -26,10 +27,7 @@ struct OnboardingView: View {
                 case .welcome: WelcomeStep { advance(from: .welcome) }
                 case .location: LocationStep { advance(from: .location) }
                 case .photos: PhotosStep { advance(from: .photos) }
-                case .limits: LimitsStep {
-                    saved = .welcome
-                    model.finishOnboarding()
-                }
+                case .limits: LimitsStep(finish: finish)
                 }
             }
             .id(step)
@@ -41,18 +39,18 @@ struct OnboardingView: View {
     }
 
     private var header: some View {
-        let index = Step.allCases.firstIndex(of: step) ?? 0
+        let steps = Self.steps, index = steps.firstIndex(of: step) ?? 0
         return ZStack {
             HStack(spacing: 5) {
-                ForEach(0..<Step.allCases.count, id: \.self) { i in
+                ForEach(0..<steps.count, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 3).fill(i <= index ? Palette.ink : Palette.line).frame(width: 11, height: 11)
                 }
             }
             .accessibilityElement()
-            .accessibilityLabel(Text("Step \(index + 1) of \(Step.allCases.count)"))
+            .accessibilityLabel(Text("Step \(index + 1) of \(steps.count)"))
             HStack {
                 if index > 0 {
-                    Button { move(to: Step.allCases[index - 1]) } label: {
+                    Button { move(to: steps[index - 1]) } label: {
                         Image(systemName: "chevron.backward").font(.body.weight(.semibold)).frame(width: 28, height: 30)
                     }
                     .buttonStyle(.glass)
@@ -70,8 +68,12 @@ struct OnboardingView: View {
 
     /// A permission dialog can answer after the user left its step, so a step only moves on from itself.
     private func advance(from origin: Step) {
-        guard step == origin, let i = Step.allCases.firstIndex(of: origin), i + 1 < Step.allCases.count else { return }
-        move(to: Step.allCases[i + 1])
+        guard step == origin, let i = Self.steps.firstIndex(of: origin) else { return }
+        if i + 1 < Self.steps.count { move(to: Self.steps[i + 1]) } else { finish() }
+    }
+    private func finish() {
+        saved = .welcome
+        model.finishOnboarding()
     }
     private func move(to next: Step) { withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { saved = next } }
 }

@@ -34,7 +34,7 @@ struct SettingsView: View {
                     if model.hasCloud { CloudSection() }
                     PhotosSection()
                     GapSection()
-                    AlertsSection()
+                    if Features.limits { AlertsSection() }
                     exportSection
                     importSection
                     AboutSection()
@@ -67,9 +67,9 @@ struct SettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: { backup in
             if let day = backup.lastDay {
-                Text("Its last day is \(day.formatted(.dateTime.day().month(.wide).year())). It replaces your limits, your corrections and every day found on this device. You cannot undo this.")
+                Text("Its last day is \(day.formatted(.dateTime.day().month(.wide).year())). It replaces your corrections and every day found on this device. You cannot undo this.")
             } else {
-                Text("This backup holds no day. It replaces your limits, your corrections and every day found on this device. You cannot undo this.")
+                Text("This backup holds no day. It replaces your corrections and every day found on this device. You cannot undo this.")
             }
         }
     }
@@ -130,7 +130,7 @@ struct SettingsView: View {
     private func restore(_ backup: Backup) {
         do {
             try model.restore(backup.data)
-            notice = Notice(title: LocalizedStringResource("Backup restored"), message: LocalizedStringResource("Your days and your limits are those of the backup."))
+            notice = Notice(title: LocalizedStringResource("Backup restored"), message: LocalizedStringResource("Your days are those of the backup."))
         } catch { notice = Self.notABackup }
     }
 
@@ -174,7 +174,7 @@ private struct EraseView: View {
                 Section {
                     Label("Every day found from your location and your photos", systemImage: "square.grid.3x3")
                     Label("Every correction and note", systemImage: "pencil")
-                    Label("Every limit", systemImage: "gauge.with.needle")
+                    if Features.limits { Label("Every limit", systemImage: "gauge.with.needle") }
                     if model.isCloudOn, !model.isCloudElsewhere { Label("The copy in iCloud", systemImage: "icloud") }
                 } header: {
                     Text("What is erased").foregroundStyle(Palette.secondary)
@@ -190,7 +190,7 @@ private struct EraseView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.ground)
         .navigationTitle("Erase everything")
-        .alert("Erase all your days and limits?", isPresented: $isAsking) {
+        .alert("Erase all your days?", isPresented: $isAsking) {
             Button("Erase everything", role: .destructive) {
                 model.eraseEverything()
                 dismiss()

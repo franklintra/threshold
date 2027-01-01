@@ -19,7 +19,7 @@ struct RootView: View {
                     Tab("Home", systemImage: "square.grid.3x3.fill", value: Router.Tab.home) { HomeView() }
                     Tab("Calendar", systemImage: "calendar", value: Router.Tab.calendar) { CalendarView() }
                     Tab("Map", systemImage: "globe.europe.africa.fill", value: Router.Tab.map) { CountryMapView() }
-                    Tab("Limits", systemImage: "gauge.with.needle", value: Router.Tab.limits) { LimitsView() }
+                    if Features.limits { Tab("Limits", systemImage: "gauge.with.needle", value: Router.Tab.limits) { LimitsView() } }
                 }
                 .sheet(item: $router.sheet) { sheet in
                     switch sheet {

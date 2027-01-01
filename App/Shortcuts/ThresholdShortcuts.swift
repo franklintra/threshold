@@ -3,11 +3,6 @@ import AppIntents
 /// The phrases Siri knows without any setup. Their French is in App/Shortcuts/AppShortcuts.xcstrings.
 struct ThresholdShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: DaysLeftIntent(), phrases: [
-            "How many days do I have left in \(.applicationName)",
-            "Days left in \(.applicationName)",
-            "Days left for \(\.$limit) in \(.applicationName)",
-        ], shortTitle: "Days left", systemImageName: "gauge.with.needle")
         AppShortcut(intent: DaysInCountryIntent(), phrases: [
             "Count my days with \(.applicationName)",
             "Count my days for \(\.$country) with \(.applicationName)",

@@ -2,7 +2,7 @@ import Foundation
 import ThresholdKit
 
 /// What `Tools/run-simulator.sh` asks a debug build to show, with made-up days: THRESHOLD_DEMO=<screen> or <screen>/<argument>.
-/// A screen of `Router`, or one of these: `empty/<tab>` (the first day), `years/<tab>` (three years), `doubts/<tab>`, `doubts/review`,
+/// A screen of `Router`, or one of these: `empty/<tab>` (the first day), `years/<tab>` (three years), `past/<year>` (Home at that year), `doubts/<tab>`, `doubts/review`,
 /// `doubts/day` or `doubts/journey` (a lone photo, a journey overnight), `months/<first day>` (the calendar at that month), `stays`, `rule/<number>`, `editor/<number>`, `preset/<id>`,
 /// `onboarding` (with THRESHOLD_STEP), `onboarding/found` (the photos are read), `widgets/<page>`, `controls`.
 enum Demo {
@@ -19,7 +19,7 @@ enum Demo {
         let model = AppModel.shared, router = Router.shared
         switch screen {
         case "empty": model.loadDemo(.firstDay)
-        case "years": model.loadDemo(.threeYears)
+        case "years", "past": model.loadDemo(.threeYears)
         case "doubts": model.loadDemo(.doubts)
         case "onboarding": model.loadDemo(argument == "found" ? .photosRead : .welcome)
         default: model.loadDemo()

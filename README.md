@@ -2,14 +2,14 @@
 
 # Threshold
 
-Threshold is an iPhone and iPad app that counts the days you spend in each country. It uses the location of your phone and the photos you already have, and it warns you before you reach a limit, such as 183 days in a year or 90 days in the Schengen area.
+Threshold is an iPhone and iPad app that counts the days you spend in each country. It uses the location of your phone and the photos you already have.
 
 It is free and open source. It has no server, no account and no analytics.
 
 <p>
-  <img src="docs/screens/home.png" width="32%" alt="Home: the days left in large type, above a mosaic with one coloured square per day of the year">
+  <img src="docs/screens/home.png" width="32%" alt="Home: a large number, above a mosaic with one coloured square per day of the year">
   <img src="docs/screens/calendar.png" width="32%" alt="Calendar: each day in the colour of its country">
-  <img src="docs/screens/limits.png" width="32%" alt="Limits: the days used and left for each rule">
+  <img src="docs/screens/map.png" width="32%" alt="Map: the countries visited, in their colours">
 </p>
 <p><img src="docs/screens/widgets.png" width="98%" alt="Widgets for the Home Screen and the Lock Screen"></p>
 
@@ -17,7 +17,7 @@ The pictures show a made-up year.
 
 ## What is different
 
-- **It shows its doubts.** A day is known, inferred, or to check. A day to check counts for the most likely country, and the count says so: "116 of 183, 3 to check".
+- **It shows its doubts.** A day is known, inferred, or to check. A day to check counts for the most likely country, and the count says so: "3 to check".
 - **You have the last word.** Your correction always wins over a photo or a location, and you can go back to what the phone found.
 - **You can open every number.** A count leads to its days, and a day leads to the photos and the positions behind it.
 - **Nobody else gets your days.** They stay on the phone, and in your own iCloud account if you ask for it. The borders are inside the app, so it finds the country of a position without a network call.
@@ -25,7 +25,7 @@ The pictures show a made-up year.
 ## How a day is counted
 
 - A day is the date at the place where you were. A photo taken in New York at 23:50 counts for that date in New York.
-- By default, any part of a day counts. On a day with a border, both countries get the day. A rule can instead count only the country where you were at midnight.
+- By default, any part of a day counts. On a day with a border, both countries get the day.
 - When a gap is short and you were in the same country before and after it, the days in between count for that country, and the app marks them as inferred. The longest gap is 14 days, and you can change it.
 - In any other gap, each day counts for the most likely country, and the app asks you to confirm or correct it. Between two countries, the change falls in the middle of the gap.
 - When you travel overnight, one day has a part in both countries even if no photo shows it. The app adds the missing country to the more likely of the two days, and marks it.
@@ -69,7 +69,7 @@ The copy in iCloud needs a paid Apple account. Turn on the iCloud capability of 
 
 ## Privacy
 
-- Your days, positions and limits stay in the app's own storage on your phone. A copy exists elsewhere only if you export one, if you turn on iCloud in the settings of the app, or if the backup of your phone includes the app.
+- Your days and positions stay in the app's own storage on your phone. A copy exists elsewhere only if you export one, if you turn on iCloud in the settings of the app, or if the backup of your phone includes the app.
 - The app reads the date and the place of your photos. It never opens the pictures.
 - iCloud is off at first. When it is on, iOS keeps a compressed copy of everything, places included, in your own iCloud account. Turning it off deletes that copy.
 - The app makes no network call of its own. The links to official sources and to this page open in your browser.
@@ -77,10 +77,11 @@ The copy in iCloud needs a paid Apple account. Turn on the iCloud capability of 
 
 ## Limits of the app
 
-Threshold counts days. **It is not tax advice or legal advice.** Most tax laws also look at your home, your family and your work, and laws change. Each preset names its official source and the date on which someone read it. Check that source, or ask an adviser, before you decide anything.
+Threshold counts days. **It is not tax advice or legal advice.** Most tax laws also look at your home, your family and your work, and laws change. Ask an adviser before you decide anything.
 
 ## Roadmap
 
+- Limits, such as 183 days in a year or 90 days in the Schengen area, with alerts. They are written, and hidden for now: see `Shared/Features.swift`.
 - Trip planning: see what a future trip does to each limit.
 - Imports from other apps and from location histories.
 - Apple Watch.

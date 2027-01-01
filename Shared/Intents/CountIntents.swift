@@ -34,6 +34,7 @@ struct DaysInCountryIntent: AppIntent {
 
 struct DaysLeftIntent: AppIntent {
     static let title: LocalizedStringResource = "Days left"
+    static let isDiscoverable = false // With the limits: see `Features`.
     static let description = IntentDescription("Says how many days you have left before a limit. The number is negative when you are over it.")
     static var parameterSummary: some ParameterSummary { Summary("Days left for \(\.$limit)") }
 

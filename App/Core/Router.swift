@@ -21,11 +21,17 @@ final class Router {
         switch host {
         case "review": sheet = .review
         case "settings": sheet = .settings
-        case "catalog": sheet = .ruleCatalog
+        case "catalog", "rule", "limits": if Features.limits { openLimits(host, argument) }
         case "export": sheet = .export
         case "day": if let day = argument.flatMap({ Day($0) }) { sheet = .day(day) }
-        case "rule": if let id = argument.flatMap({ UUID(uuidString: $0) }) { tab = .limits; sheet = .rule(id) }
         default: if let tab = Tab(rawValue: host) { self.tab = tab; sheet = nil }
+        }
+    }
+    private func openLimits(_ host: String, _ argument: String?) {
+        switch host {
+        case "catalog": sheet = .ruleCatalog
+        case "rule": if let id = argument.flatMap({ UUID(uuidString: $0) }) { tab = .limits; sheet = .rule(id) }
+        default: tab = .limits; sheet = nil
         }
     }
 }

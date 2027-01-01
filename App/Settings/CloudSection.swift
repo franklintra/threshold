@@ -31,7 +31,7 @@ struct CloudSection: View {
         } header: {
             Text("iCloud").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("Your days, places, corrections and limits are copied to your own iCloud account after each change, and a new iPhone can get them back. They are shared with nobody. Turning this off deletes the copy.").foregroundStyle(Palette.secondary)
+            Text("Your days, places and corrections are copied to your own iCloud account after each change, and a new iPhone can get them back. They are shared with nobody. Turning this off deletes the copy.").foregroundStyle(Palette.secondary)
         }
         .alert(question == .restore ? "Replace everything with the copy in iCloud?" : "Replace the copy in iCloud?", isPresented: Binding { question != nil } set: { if !$0 { question = nil } }, presenting: question) { question in
             switch question {
@@ -42,7 +42,7 @@ struct CloudSection: View {
         } message: { question in
             switch question {
             case .replace: Text("The days of this device take its place. You cannot undo this.")
-            case .restore: Text("It replaces your limits, your corrections and every day found on this device. You cannot undo this.")
+            case .restore: Text("It replaces your corrections and every day found on this device. You cannot undo this.")
             }
         }
         .alert("The copy cannot be read", isPresented: $hasFailed) { Button("OK", role: .cancel) {} } message: { Text("Nothing was changed. Update the app if the copy comes from a newer version, then try again.") }

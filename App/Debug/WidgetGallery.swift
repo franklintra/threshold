@@ -179,7 +179,7 @@ struct ControlGallery: View {
             .scrollContentBackground(.hidden)
             .background(Palette.ground)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button {} label: { Text("Save") } } }
-            .alert(Text("Erase all your days and limits?"), isPresented: $asks) {
+            .alert(Text("Erase all your days?"), isPresented: $asks) {
                 Button("Erase everything", role: .destructive) {}
                 Button("Cancel", role: .cancel) {}
             } message: { Text("You cannot undo this.") }

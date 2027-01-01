@@ -10,7 +10,7 @@ struct AccessSection: View {
         Section {
             location
             photos
-            notifications
+            if Features.limits { notifications }
         } header: { Text("Access").foregroundStyle(Palette.secondary) }
     }
 
@@ -164,6 +164,7 @@ struct AlertsSection: View {
 }
 
 struct AboutSection: View {
+    @Environment(AppModel.self) private var model
     private static let repository = "https://github.com/franklintra/threshold"
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -172,7 +173,11 @@ struct AboutSection: View {
 
     var body: some View {
         Section {
-            Label(UIDevice.current.userInterfaceIdiom == .pad ? "Your data stays on this iPad" : "Your data stays on this iPhone", systemImage: "lock")
+            if model.isCloudOn {
+                Label("Your data stays on your devices and in your iCloud", systemImage: "lock")
+            } else {
+                Label(UIDevice.current.userInterfaceIdiom == .pad ? "Your data stays on this iPad" : "Your data stays on this iPhone", systemImage: "lock")
+            }
             link("Source code", "chevron.left.forwardslash.chevron.right", "")
             link("MIT licence", "doc.text", "/blob/main/LICENSE")
             link("Where the borders come from", "map", "/blob/main/docs/data.md")
@@ -180,7 +185,7 @@ struct AboutSection: View {
         } header: {
             Text("About").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.").foregroundStyle(Palette.secondary)
+            Text("Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Ask an adviser before you decide.").foregroundStyle(Palette.secondary)
         }
     }
 

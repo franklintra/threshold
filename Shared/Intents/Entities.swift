@@ -84,10 +84,10 @@ enum CountPeriod: String, AppEnum {
 }
 
 enum AppScreen: String, AppEnum {
-    case today, home, calendar, map, limits, review
+    case today, home, calendar, map, review
     static var typeDisplayRepresentation: TypeDisplayRepresentation { TypeDisplayRepresentation(name: "Screen") }
     static let caseDisplayRepresentations: [AppScreen: DisplayRepresentation] = [
-        .today: "Today", .home: "Home", .calendar: "Calendar", .map: "Map", .limits: "Limits", .review: "Days to check",
+        .today: "Today", .home: "Home", .calendar: "Calendar", .map: "Map", .review: "Days to check",
     ]
     var url: URL { self == .today ? AppLink.day(.today()) : AppLink.screen(rawValue) }
 }
