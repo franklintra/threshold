@@ -54,6 +54,7 @@ targets:
         NSLocationWhenInUseUsageDescription: Threshold uses your location to know which country you are in today. It never leaves your iPhone.
         NSLocationAlwaysAndWhenInUseUsageDescription: With "Always", Threshold counts your days in each country even when the app is closed. It uses little battery, and your location never leaves your iPhone.
         NSPhotoLibraryUsageDescription: Threshold reads the date and place of your photos to find the countries of your past days. The pictures are never opened or sent.
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         UIBackgroundModes: [location, fetch, processing]
         BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).refresh, $(APP_BUNDLE_ID).photos]
         CFBundleURLTypes:

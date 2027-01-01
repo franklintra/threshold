@@ -1,0 +1,57 @@
+{
+ "sourceLanguage": "en",
+ "version": "1.0",
+ "strings": {
+  "NSLocationAlwaysAndWhenInUseUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "With \"Always\", Threshold counts your days in each country even when the app is closed. It uses little battery, and your location never leaves your iPhone."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avec « Toujours », Threshold compte tes jours dans chaque pays même quand l'app est fermée. Il utilise peu de batterie, et ta position ne quitte jamais ton iPhone."
+     }
+    }
+   }
+  },
+  "NSLocationWhenInUseUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Threshold uses your location to know which country you are in today. It never leaves your iPhone."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Threshold utilise ta position pour savoir dans quel pays tu es aujourd'hui. Elle ne quitte jamais ton iPhone."
+     }
+    }
+   }
+  },
+  "NSPhotoLibraryUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Threshold reads the date and place of your photos to find the countries of your past days. The pictures are never opened or sent."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Threshold lit la date et le lieu de tes photos pour retrouver les pays de tes jours passés. Les images ne sont jamais ouvertes ni envoyées."
+     }
+    }
+   }
+  }
+ }
+}
