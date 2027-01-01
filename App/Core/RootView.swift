@@ -27,6 +27,7 @@ struct RootView: View {
                     case .ruleCatalog: RuleCatalogView()
                     case .ruleEditor(let rule): RuleEditorView(rule: rule)
                     case .rule(let id): RuleDetailView(id: id)
+                    case .export: ExportView()
                     }
                 }
             }

@@ -24,6 +24,9 @@ struct HomeView: View {
                 if model.years.count > 1 { ToolbarItem(placement: .topBarTrailing) { yearMenu } }
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button("Export", systemImage: "square.and.arrow.up") { router.sheet = .export }.disabled(model.ledger.first == nil)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "gearshape") { router.sheet = .settings }
                 }
             }

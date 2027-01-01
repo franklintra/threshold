@@ -1,0 +1,210 @@
+{
+  "Days of presence by country": "Jours de présence par pays",
+  "Made on": "Établi le",
+  "Made with": "Établi avec",
+  "Days per country": "Jours par pays",
+  "Seen": "Observés",
+  "Inferred": "Déduits",
+  "By hand": "À la main",
+  "No day is counted in this period.": "Aucun jour n’est compté sur cette période.",
+  "Days in the period: %lld. Days with at least one country: %lld.": "Jours de la période : %1$lld. Jours avec au moins un pays : %2$lld.",
+  "Days with several countries: %lld. Each one counts in every country of that day, so the column can add up to more than the period.": "Jours avec plusieurs pays : %lld. Chacun compte dans tous les pays de la journée : la somme de la colonne peut donc dépasser la période.",
+  "Days to check: %lld. Nothing proves where they were spent.": "Jours à vérifier : %lld. Aucune preuve n’indique où ils ont été passés.",
+  "They count in no country.": "Ils ne comptent dans aucun pays.",
+  "They count in the most likely country.": "Ils comptent dans le pays le plus probable.",
+  "They could at most add: %@.": "Ils pourraient ajouter au plus : %@.",
+  "Days set by hand to count in no country: %lld.": "Jours saisis à la main comme ne comptant dans aucun pays : %lld.",
+  "Days outside the countries of this report: %lld.": "Jours hors des pays de ce rapport : %lld.",
+  "Days without any information: %lld.": "Jours sans aucune information : %lld.",
+  "Day seen": "Jour observé",
+  "Day seen or set by hand": "Jour observé ou saisi à la main",
+  "Day inferred": "Jour déduit",
+  "Day to check": "Jour à vérifier",
+  "Two countries on the same day": "Deux pays le même jour",
+  "Day not counted": "Jour non compté",
+  "State on %@.": "État au %@.",
+  "%lld to %lld of %lld days": "%1$lld à %2$lld jours sur %3$lld",
+  "%lld of %lld days": "%1$lld jours sur %2$lld",
+  "Official source, read on %@: %@": "Source officielle, lue le %1$@ : %2$@",
+  "Limit chosen by the user, without an official source.": "Limite choisie par l’utilisateur, sans source officielle.",
+  "To check: %@": "À vérifier : %@",
+  "There is no stay in this period.": "Il n’y a aucun séjour sur cette période.",
+  "The stay goes on outside the period. Only its days in the period are counted.": "Le séjour continue en dehors de la période. Seuls ses jours dans la période sont comptés.",
+  "Day by day": "Jour par jour",
+  "Source": "Source",
+  "Town": "Ville",
+  "Position": "Coordonnées",
+  "To check: may be %@": "À vérifier : peut-être %@",
+  "No country": "Aucun pays",
+  "How the days are counted": "Comment les jours sont comptés",
+  "A day is a date on the calendar of the place. A day with a border crossing counts in every country of that day.": "Un jour est une date du calendrier du lieu. Un jour de passage de frontière compte dans chacun des pays de la journée.",
+  "Seen: that day, the phone recorded its location, or a photo was taken that holds its place.": "Observé : ce jour-là, le téléphone a enregistré sa position, ou une photo qui contient son lieu a été prise.",
+  "Inferred: nothing was recorded that day. The days before and after are in the same country, and the gap is no longer than %@. After the last proof, the last country is kept for the same time.": "Déduit : rien n’a été enregistré ce jour-là. Les jours d’avant et d’après sont dans le même pays, et l’intervalle ne dépasse pas %@. Après la dernière preuve, le dernier pays est conservé pendant la même durée.",
+  "To check: nothing was recorded, and the gap is too long or the country changed. No proof exists for these days.": "À vérifier : rien n’a été enregistré, et l’intervalle est trop long ou le pays a changé. Aucune preuve n’existe pour ces jours.",
+  "By hand: the user gave the country of the day. It replaces what the phone recorded.": "À la main : l’utilisateur a indiqué le pays de la journée. Cette indication remplace ce que le téléphone a enregistré.",
+  "This report covers only the countries named on its first page. Days elsewhere are left out.": "Ce rapport porte uniquement sur les pays nommés en première page. Les jours passés ailleurs n’y figurent pas.",
+  "The records come from a personal phone and stay on it. No third party has checked this document.": "Les relevés proviennent d’un téléphone personnel et y restent. Aucun tiers n’a vérifié ce document.",
+  "This document counts days: it is not tax or legal advice, and it does not by itself establish a residence.": "Ce document compte des jours : il ne constitue pas un conseil fiscal ou juridique et n’établit pas à lui seul une résidence.",
+  "Page %lld of %lld": "Page %1$lld sur %2$lld",
+  "Schengen area": "Espace Schengen",
+  "The current year, a third of the year before and a sixth of the one before it": "L’année en cours, un tiers de la précédente et un sixième de celle d’avant",
+  "Any part of a day counts": "Toute partie de journée compte",
+  "The country at midnight counts": "Le pays à minuit compte",
+  "The number of days is reached.": "Le nombre de jours est atteint.",
+  "%lld days are missing.": {
+    "en": {
+      "one": "%lld day is missing.",
+      "other": "%lld days are missing."
+    },
+    "fr": {
+      "one": "Il manque %lld jour.",
+      "other": "Il manque %lld jours."
+    }
+  },
+  "The limit is exceeded by %lld days.": {
+    "en": {
+      "one": "The limit is exceeded by %lld day.",
+      "other": "The limit is exceeded by %lld days."
+    },
+    "fr": {
+      "one": "La limite est dépassée de %lld jour.",
+      "other": "La limite est dépassée de %lld jours."
+    }
+  },
+  "%lld days remain before the limit.": {
+    "en": {
+      "one": "%lld day remains before the limit.",
+      "other": "%lld days remain before the limit."
+    },
+    "fr": {
+      "one": "Il reste %lld jour avant la limite.",
+      "other": "Il reste %lld jours avant la limite."
+    }
+  },
+  "The total is reached, but not the minimum for the current year.": "Le total est atteint, mais pas le minimum de l’année en cours.",
+  "The limit is reached: one more day exceeds it.": "La limite est atteinte : un jour de plus la dépasse.",
+  "Phone location": "Position du téléphone",
+  "Phone location and photo": "Position du téléphone et photo",
+  "Set by hand": "Saisi à la main",
+  "Inferred between two dates": "Déduit entre deux dates",
+  "Inferred since the last proof": "Déduit depuis la dernière preuve",
+  "Country codes": "Codes des pays",
+  "Status code": "Code du statut",
+  "Country code": "Code du pays",
+  "%lld of them count in no country, the others in the most likely one.": "%lld d’entre eux ne comptent dans aucun pays, les autres comptent dans le plus probable.",
+  "Proofs": "Preuves",
+  "Under “Proofs”: the time of the first and of the last one of the day, on the clocks of the place.": "Sous « Preuves » : l’heure de la première et de la dernière de la journée, à l’heure du lieu.",
+  "Export": "Exporter",
+  "PDF report": "Rapport PDF",
+  "Spreadsheet (CSV)": "Tableau (CSV)",
+  "Calendar file (ICS)": "Fichier calendrier (ICS)",
+  "Picture of the year": "Image de l’année",
+  "For a tax office or an accountant: the days per country, the stays, and how each day is known.": "Pour le fisc ou un comptable : les jours par pays, les séjours, et comment chaque jour est connu.",
+  "For Excel or Numbers: one line per day, or one line per stay.": "Pour Excel ou Numbers : une ligne par jour, ou une ligne par séjour.",
+  "For any calendar: one event for each stay.": "Pour n’importe quel calendrier : un événement par séjour.",
+  "To share: your year in colour, with no date and no town.": "À partager : ton année en couleurs, sans date ni ville.",
+  "Other dates": "Autres dates",
+  "From": "Du",
+  "To": "Au",
+  "%lld days counted": {
+    "en": {
+      "one": "%lld day counted",
+      "other": "%lld days counted"
+    },
+    "fr": {
+      "one": "%lld jour compté",
+      "other": "%lld jours comptés"
+    }
+  },
+  "To keep a copy of everything, export a backup from Settings.": "Pour garder une copie de tout, exporte une sauvegarde depuis les réglages.",
+  "The files say nothing of the days in other countries.": "Les fichiers ne disent rien des jours dans les autres pays.",
+  "The file could not be made. Check the free space of this device, then try again.": "Le fichier n’a pas pu être créé. Vérifie l’espace libre de cet appareil, puis réessaie.",
+  "You stopped the file.": "Tu as arrêté la création du fichier.",
+  "Make the file": "Créer le fichier",
+  "Making the file": "Création du fichier",
+  "Share the file": "Partager le fichier",
+  "Language": "Langue",
+  "Optional": "Facultatif",
+  "The name is printed on this report and not kept.": "Le nom est imprimé sur ce rapport et n’est pas gardé.",
+  "Your limits": "Tes limites",
+  "The list of every day": "La liste de tous les jours",
+  "Add positions": "Ajouter les coordonnées",
+  "The list gives the time and the town of each proof. Positions are rounded to about a kilometre.": "La liste donne l’heure et la ville de chaque preuve. Les coordonnées sont arrondies à environ un kilomètre.",
+  "With the list, the reader sees how each day is known.": "Avec la liste, le lecteur voit comment chaque jour est connu.",
+  "%lld pages, open the whole file": {
+    "en": {
+      "one": "%lld page, open the whole file",
+      "other": "%lld pages, open the whole file"
+    },
+    "fr": {
+      "one": "%lld page, ouvrir le fichier entier",
+      "other": "%lld pages, ouvrir le fichier entier"
+    }
+  },
+  "%lld lines, one per day": {
+    "en": {
+      "one": "%lld line, one per day",
+      "other": "%lld lines, one per day"
+    },
+    "fr": {
+      "one": "%lld ligne, une par jour",
+      "other": "%lld lignes, une par jour"
+    }
+  },
+  "%lld lines, one per stay": {
+    "en": {
+      "one": "%lld line, one per stay",
+      "other": "%lld lines, one per stay"
+    },
+    "fr": {
+      "one": "%lld ligne, une par séjour",
+      "other": "%lld lignes, une par séjour"
+    }
+  },
+  "One line per": "Une ligne par",
+  "Day": "Jour",
+  "Stay": "Séjour",
+  "Columns separated by": "Colonnes séparées par",
+  "Comma": "Virgule",
+  "Semicolon": "Point-virgule",
+  "If everything lands in one column, choose the other separator. Threshold can import the file with one line per day.": "Si tout arrive dans une seule colonne, choisis l’autre séparateur. Threshold sait importer le fichier avec une ligne par jour.",
+  "%lld events": {
+    "en": {
+      "one": "%lld event",
+      "other": "%lld events"
+    },
+    "fr": {
+      "one": "%lld événement",
+      "other": "%lld événements"
+    }
+  },
+  "Open the file in your calendar app, and put the events in a new calendar: you can then hide or delete them together.": "Ouvre le fichier dans ton app de calendrier et range les événements dans un nouveau calendrier : tu pourras les masquer ou les supprimer ensemble.",
+  "When you import a newer file, a stay that has grown replaces the old one in most calendars.": "Quand tu importes un fichier plus récent, un séjour qui s’est allongé remplace l’ancien dans la plupart des calendriers.",
+  "Days to check that are in no event: %lld.": "Jours à vérifier qui ne sont dans aucun événement : %lld.",
+  "%@ (to check)": "%@ (à vérifier)",
+  "Inferred: %@": "Déduit : %@",
+  "Shape": "Format",
+  "Portrait": "Portrait",
+  "Story": "Story",
+  "Look": "Apparence",
+  "Light": "Clair",
+  "Dark": "Sombre",
+  "The picture always shows a whole year, up to today.": "L’image montre toujours une année entière, jusqu’à aujourd’hui.",
+  "Outlined: %lld days to check": {
+    "en": {
+      "one": "Outlined: %lld day to check",
+      "other": "Outlined: %lld days to check"
+    },
+    "fr": {
+      "one": "Entouré : %lld jour à vérifier",
+      "other": "Entourés : %lld jours à vérifier"
+    }
+  },
+  "Report, spreadsheet, calendar, picture": "Rapport, tableau, calendrier, image",
+  "The backup holds everything, places included: keep it somewhere safe. The other files are made to be given to someone.": "La sauvegarde contient tout, y compris les lieux : garde-la en lieu sûr. Les autres fichiers sont faits pour être donnés à quelqu’un.",
+  "report": "rapport",
+  "days": "jours",
+  "stays": "séjours",
+  "calendar": "calendrier",
+  "picture": "image"
+}

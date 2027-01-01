@@ -36,6 +36,23 @@
     }
    }
   },
+  "NSPhotoLibraryAddUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Threshold saves the picture of your year to your photos when you ask for it."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Threshold enregistre l'image de ton année dans tes photos quand tu le demandes."
+     }
+    }
+   }
+  },
   "NSPhotoLibraryUsageDescription": {
    "extractionState": "manual",
    "localizations": {
