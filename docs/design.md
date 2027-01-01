@@ -76,6 +76,8 @@ The mosaic is the signature: one square per day, in the colour of its country. A
 
 The palette has twelve colours, the clearest first. The twelve countries with the most days each have one of their own, in that order the first time. A country keeps its colour while it stays among the twelve, and one that joins them takes the colour of the one that leaves. Every other country shares the colour that the countries of its years use the least.
 
+A country can be **visited** without a date: the user adds it on the map. It has its colour there when the map shows all years, and it counts no day, in no rule and in no export.
+
 Colour belongs to the countries only; the interface itself is ink on ground (`Palette`), and so is the accent colour. Switches and sliders take `Palette.control`, or their white knob would vanish in the dark. Numbers are large and tabular. Native controls and iOS 26 materials everywhere else: `NavigationStack`, `List`, `.glassEffect` only where the system would use it. Light and dark, Dynamic Type up to the accessibility sizes, VoiceOver labels that say the numbers, Reduce Motion respected. No emoji except country flags. No text under 11 pt.
 
 Voice: plain, short, sentence case, the words of the user ("days left", "to check"), never of the code ("ledger", "sighting", "override"). In French, "tu". A button says what it does.

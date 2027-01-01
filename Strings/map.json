@@ -12,14 +12,18 @@
     "fr": {"one": "%lld déduit", "other": "%lld déduits"}
   },
   "%lld to check": "%lld à vérifier",
+  "Add a country": "Ajouter un pays",
   "All years": "Toutes les années",
   "Borders: geoBoundaries, CC BY 4.0, simplified": "Frontières : geoBoundaries, CC BY 4.0, simplifiées",
   "Large list": "Grande liste",
+  "Mark as visited": "Marquer comme visité",
   "Medium list": "Liste moyenne",
   "No day is counted in this period yet.": "Aucun jour n’est encore compté sur cette période.",
   "Period": "Période",
+  "Remove from the map": "Retirer de la carte",
   "Show all countries": "Voir tous les pays",
   "Size of the list": "Taille de la liste",
   "Small list": "Petite liste",
+  "Visited": "Déjà visité",
   "up to %lld more": "jusqu’à %lld de plus"
 }

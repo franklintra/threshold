@@ -46,6 +46,7 @@ public enum SampleData {
         archive.rules = rules
         archive.settings.colors = colors
         archive.settings.onboarded = true
+        archive.settings.visited = ["JP", "NO", "VA"].map { CountryCode($0) }
         return archive
     }()
 }

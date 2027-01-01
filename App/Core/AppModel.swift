@@ -83,6 +83,15 @@ final class AppModel {
         changed()
     }
 
+    // MARK: Map
+
+    /// Puts a country on the map without a date, or takes it away. No day counts there.
+    func setVisited(_ country: CountryCode, _ isVisited: Bool) {
+        guard country != .internationalWaters, archive.settings.visited.contains(country) != isVisited else { return }
+        if isVisited { archive.settings.visited.append(country) } else { archive.settings.visited.removeAll { $0 == country } }
+        changed()
+    }
+
     // MARK: Rules
 
     /// Adds the rule, or replaces the one with the same id.
@@ -204,7 +213,7 @@ final class AppModel {
         storage = .demo
         archive = SampleData.archive
         ledger = SampleData.ledger
-        colors = SampleData.colors
+        colors = CountryColors.all(SampleData.colors, for: ledger, visited: archive.settings.visited)
         today = SampleData.today
         statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         presence = Presence(country: CountryCode("CH"), place: "Zürich", seen: Date(), streak: 12)
@@ -278,7 +287,7 @@ final class AppModel {
         ledger = LedgerBuilder.build(sightings: archive.sightings, overrides: archive.overrides, through: today, settings: archive.settings.ledger)
         let main = CountryColors.main(archive.settings.colors, for: ledger)
         if main != archive.settings.colors { archive.settings.colors = main }
-        colors = CountryColors.all(main, for: ledger)
+        colors = CountryColors.all(main, for: ledger, visited: archive.settings.visited)
         statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         guard !isDemo else { return }
         presence = Derived.presence(ledger: ledger, sightings: archive.sightings, today: today)

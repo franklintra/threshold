@@ -92,6 +92,7 @@ import Testing
         #expect(archive.rules.first?.alerts == [30, 7, 0])
         #expect(archive.settings.onboarded)
         #expect(archive.settings.ledger.longestInferredGap == 14)
+        #expect(archive.settings.visited.isEmpty)
     }
     @Test func onlyABackupIsABackup() {
         for text in ["{}", "[]", "", #"{"version": 1}"#, #"{"version": "1.2.0", "name": "x"}"#, "date,countries"] {
@@ -105,6 +106,7 @@ import Testing
         archive.rules = [.year(startMonth: 4, startDay: 6), .rolling(days: 180), .rollingMonths(count: 12), .since(date("2024-02-29")), .substantialPresence]
             .map { Rule(countries: ["CH"], window: $0, limit: 1, goal: .reach, counting: .midnight, alerts: [], isPinned: true) }
         archive.settings.photosReadUntil = Date(timeIntervalSince1970: 1_767_225_000.123)
+        archive.settings.visited = ["VA", "SG"]
         #expect(try Export.archive(fromJSON: Export.json(archive)) == archive)
     }
 }

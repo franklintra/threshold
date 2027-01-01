@@ -6,24 +6,32 @@ struct CountryPanel: View {
     struct Row: Identifiable, Hashable {
         var country: CountryCode
         var tally: Tally
+        /// The user has been there, without a date.
+        var isVisited = false
         var id: CountryCode { country }
+        /// Drawn in full: it has days, or the user has been there.
+        var isFull: Bool { tally.days > 0 || isVisited }
     }
     var rows: [Row]
     var colors: [String: Int]
+    /// Every country visited without a date, also when the period leaves them out.
+    var visited: Set<CountryCode>
     var selection: CountryCode?
     /// nil goes back to all the countries.
     var select: (CountryCode?) -> Void
+    var setVisited: (CountryCode, Bool) -> Void
+    var add: () -> Void
 
-    private var visited: Int { rows.count { $0.tally.days > 0 && $0.country != .internationalWaters } }
+    private var count: Int { rows.count { $0.isFull && $0.country != .internationalWaters } }
 
     var body: some View {
         ScrollViewReader { proxy in
             List {
                 Section {
                     if let selection, !rows.contains(where: { $0.country == selection }) {
-                        row(Row(country: selection, tally: Tally()))
+                        rowAndMark(Row(country: selection, tally: Tally(), isVisited: visited.contains(selection)))
                     }
-                    ForEach(rows) { row($0) }
+                    ForEach(rows) { rowAndMark($0) }
                     if rows.isEmpty && selection == nil {
                         Text("No day is counted in this period yet.")
                             .foregroundStyle(Palette.secondary)
@@ -50,8 +58,8 @@ struct CountryPanel: View {
 
     private var header: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) { title; Spacer(minLength: 12); reset }
-            VStack(alignment: .leading, spacing: 0) { title; reset }
+            HStack(alignment: .firstTextBaseline) { title; Spacer(minLength: 12); reset; addButton }
+            VStack(alignment: .leading, spacing: 0) { HStack(alignment: .firstTextBaseline) { title; Spacer(minLength: 12); addButton }; reset }
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .padding(.horizontal, 20)
@@ -59,7 +67,7 @@ struct CountryPanel: View {
     }
 
     private var title: some View {
-        Text("\(visited) countries")
+        Text("\(count) countries")
             .font(.title3.weight(.semibold))
             .foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
@@ -70,6 +78,27 @@ struct CountryPanel: View {
                 .font(.subheadline)
                 .foregroundStyle(Palette.ink)
                 .frame(minHeight: 44)
+        }
+    }
+
+    private var addButton: some View {
+        Button(action: add) {
+            Image(systemName: "plus").fontWeight(.semibold).foregroundStyle(Palette.ink).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add a country")
+    }
+
+    /// Under the chosen country, when no day counts there: the user may have been there all the same.
+    @ViewBuilder private func rowAndMark(_ item: Row) -> some View {
+        row(item)
+        if item.country == selection, item.tally.days == 0, item.country != .internationalWaters {
+            let isVisited = visited.contains(item.country)
+            Button(isVisited ? "Remove from the map" : "Mark as visited") { setVisited(item.country, !isVisited) }
+                .foregroundStyle(Palette.ink)
+                .listRowBackground(Palette.empty)
+                .listRowSeparatorTint(Palette.line)
+                .listRowInsets(EdgeInsets(top: 10, leading: 44, bottom: 10, trailing: 20))
         }
     }
 
@@ -110,10 +139,14 @@ private struct CountryRow: View {
                 }
             }
             if !isLarge { Spacer(minLength: 0) }
-            Text("\(row.tally.days) days")
-                .fontWeight(.semibold)
-                .monospacedDigit()
-                .foregroundStyle(row.tally.days > 0 ? Palette.ink : Palette.secondary)
+            if row.tally.days == 0, row.isVisited {
+                Text("Visited").foregroundStyle(Palette.secondary)
+            } else {
+                Text("\(row.tally.days) days")
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+                    .foregroundStyle(row.tally.days > 0 ? Palette.ink : Palette.secondary)
+            }
             if isLarge { details }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,7 +156,7 @@ private struct CountryRow: View {
     @ViewBuilder private var swatch: some View {
         let shape = RoundedRectangle(cornerRadius: square * 0.24)
         Group {
-            if row.tally.days > 0 { shape.fill(color) } else { shape.strokeBorder(row.tally.possible > 0 ? color : Palette.secondary, lineWidth: 1.2) }
+            if row.isFull { shape.fill(color) } else { shape.strokeBorder(row.tally.possible > 0 ? color : Palette.secondary, lineWidth: 1.2) }
         }
         .frame(width: square, height: square)
         .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }

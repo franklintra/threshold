@@ -18,8 +18,8 @@ public enum CountryColors {
     }
 
     /// The colours of every country of the ledger. The ones after the first twelve take the colour that the countries of the same years use
-    /// the least.
-    public static func all(_ main: [String: Int], for ledger: Ledger) -> [String: Int] {
+    /// the least. The `visited` ones without a day come last, each with the colour that the fewest countries have.
+    public static func all(_ main: [String: Int], for ledger: Ledger, visited: [CountryCode] = []) -> [String: Int] {
         var days: [CountryCode: Int] = [:], years: [CountryCode: Set<Int>] = [:], year = 0, end: Day?
         for record in ledger.records {
             if end.map({ record.day > $0 }) ?? true { year = record.day.year; end = .endOfYear(year) }
@@ -32,6 +32,11 @@ public enum CountryColors {
         for country in ranked(days) where colors[country.rawValue] == nil {
             var uses = [Int](repeating: 0, count: count)
             for (code, color) in colors { uses[color] += years[CountryCode(code)]?.intersection(years[country]!).count ?? 0 }
+            colors[country.rawValue] = uses.firstIndex(of: uses.min()!)
+        }
+        for country in visited.sorted() where country != .internationalWaters && colors[country.rawValue] == nil {
+            var uses = [Int](repeating: 0, count: count)
+            for color in colors.values { uses[color] += 1 }
             colors[country.rawValue] = uses.firstIndex(of: uses.min()!)
         }
         return colors

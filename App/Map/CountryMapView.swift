@@ -4,16 +4,25 @@ import ThresholdKit
 /// The Map tab: the world in the colours of the days, and the list of its countries.
 struct CountryMapView: View {
     @Environment(AppModel.self) private var model
-    /// nil: every year.
-    @State private var year: Int? = AppModel.shared.today.year
+    /// nil: every year, and the countries visited without a date.
+    @State private var year: Int?
+    @State private var isAdding = false
 
     var body: some View {
         NavigationStack {
-            MapScreen(rows: rows, colors: model.colors, period: year, dot: dot, dotColor: model.presence.map { model.color($0.country) } ?? Palette.ink)
+            MapScreen(rows: rows, colors: model.colors, visited: Set(model.archive.settings.visited), setVisited: model.setVisited, add: { isAdding = true }, period: year, dot: dot, dotColor: model.presence.map { model.color($0.country) } ?? Palette.ink)
                 .navigationTitle("Map")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) { periodMenu }
+                }
+                .sheet(isPresented: $isAdding) {
+                    CountrySheet(title: "Add a country") { country in
+                        // A country without a date is in no year.
+                        year = nil
+                        model.setVisited(country, true)
+                    }
+                    .tint(Palette.ink)
                 }
         }
     }
@@ -36,16 +45,17 @@ struct CountryMapView: View {
     }
 
     private var rows: [CountryPanel.Row] {
-        let range: ClosedRange<Day>
+        var tallies: [CountryCode: Tally] = [:], visited: Set<CountryCode> = []
         if let year {
-            range = Day.startOfYear(year)...Day.endOfYear(year)
+            tallies = model.ledger.tallies(in: Day.startOfYear(year)...Day.endOfYear(year))
         } else {
-            guard let first = model.ledger.first, let last = model.ledger.last else { return [] }
-            range = first...last
+            if let first = model.ledger.first, let last = model.ledger.last { tallies = model.ledger.tallies(in: first...last) }
+            visited = Set(model.archive.settings.visited)
+            for country in visited where tallies[country] == nil { tallies[country] = Tally() }
         }
-        return model.ledger.tallies(in: range)
-            .filter { $0.value.days > 0 || $0.value.possible > 0 }
-            .map { CountryPanel.Row(country: $0.key, tally: $0.value) }
+        return tallies
+            .filter { $0.value.days > 0 || $0.value.possible > 0 || visited.contains($0.key) }
+            .map { CountryPanel.Row(country: $0.key, tally: $0.value, isVisited: visited.contains($0.key)) }
             .sorted { ($1.tally.days, $1.tally.possible, $0.country) < ($0.tally.days, $0.tally.possible, $1.country) }
     }
 
@@ -59,6 +69,9 @@ struct CountryMapView: View {
 private struct MapScreen: View {
     var rows: [CountryPanel.Row]
     var colors: [String: Int]
+    var visited: Set<CountryCode>
+    var setVisited: (CountryCode, Bool) -> Void
+    var add: () -> Void
     var period: Int?
     var dot: CGPoint?
     var dotColor: Color
@@ -101,7 +114,7 @@ private struct MapScreen: View {
     @ViewBuilder private func map(covered: UIEdgeInsets) -> some View {
         if let atlas {
             ZStack {
-                MapCanvas(atlas: atlas, camera: camera, filled: paint { $0.days > 0 }, outlined: paint { $0.days == 0 }, selection: selection, dot: dot, dotColor: dotColor)
+                MapCanvas(atlas: atlas, camera: camera, filled: paint { $0.isFull }, outlined: paint { !$0.isFull }, selection: selection, dot: dot, dotColor: dotColor)
                 MapGestures(camera: camera, mapHeight: rows.contains { $0.country.rawValue == "AQ" } ? MapAtlas.heightWithAntarctica : MapAtlas.height, covered: covered) { point, zoom in
                     tap(point, zoom: zoom, atlas: atlas)
                 }
@@ -112,8 +125,8 @@ private struct MapScreen: View {
         }
     }
 
-    private func paint(where matches: (Tally) -> Bool) -> [CountryCode: Color] {
-        Dictionary(uniqueKeysWithValues: rows.filter { matches($0.tally) }.map { ($0.country, Palette.country($0.country, in: colors)) })
+    private func paint(where matches: (CountryPanel.Row) -> Bool) -> [CountryCode: Color] {
+        Dictionary(uniqueKeysWithValues: rows.filter(matches).map { ($0.country, Palette.country($0.country, in: colors)) })
     }
 
     private func tap(_ point: CGPoint, zoom: CGFloat, atlas: MapAtlas) {
@@ -143,7 +156,9 @@ private struct MapScreen: View {
 
     // MARK: Panel
 
-    private var panel: some View { CountryPanel(rows: rows, colors: colors, selection: selection, select: select) }
+    private var panel: some View {
+        CountryPanel(rows: rows, colors: colors, visited: visited, selection: selection, select: select, setVisited: setVisited, add: add)
+    }
     /// Large text needs more of the screen from the start.
     private var panelSize: PanelSize { size ?? (textSize.isAccessibilitySize ? .tall : .half) }
 

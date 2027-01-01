@@ -28,6 +28,8 @@ public struct Archive: Codable, Hashable, Sendable {
         public var ledger = LedgerSettings()
         /// The colours of the most visited countries: for each, an index in the palette. See `CountryColors`.
         public var colors: [String: Int] = [:]
+        /// Countries that the user says they have been to, without a date. They are on the map and count no day.
+        public var visited: [CountryCode] = []
         public var onboarded = false
         public var alertsEnabled = false
         /// The newest photo already read, so that a later scan is short.
@@ -38,6 +40,7 @@ public struct Archive: Codable, Hashable, Sendable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             ledger = try c.value(.ledger, default: LedgerSettings())
             colors = try c.value(.colors, default: [:])
+            visited = try c.value(.visited, default: [])
             onboarded = try c.value(.onboarded, default: false)
             alertsEnabled = try c.value(.alertsEnabled, default: false)
             photosReadUntil = try c.decodeIfPresent(Date.self, forKey: .photosReadUntil)

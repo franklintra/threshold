@@ -5,7 +5,7 @@ import ThresholdKit
 struct MapCanvas: View {
     var atlas: MapAtlas
     var camera: MapCamera
-    /// The countries with days, in their colour.
+    /// The countries with days, and those visited without a date, in their colour.
     var filled: [CountryCode: Color]
     /// The countries with only days to check, in outline like the squares of the mosaic.
     var outlined: [CountryCode: Color]

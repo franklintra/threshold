@@ -46,4 +46,8 @@ import Testing
         #expect(!["FR", "CH", "IT"].contains { all[$0] == all["DK"] })
         #expect(all.values.allSatisfy { (0..<12).contains($0) } && main.allSatisfy { all[$0.key] == $0.value })
     }
+    @Test func aVisitedCountryTakesTheRarestColour() {
+        let days = ledger([("FR", 30), ("CH", 20)]), main = CountryColors.main([:], for: days)
+        #expect(CountryColors.all(main, for: days, visited: ["GR", "FR", "XZ", "AT"]) == ["FR": 0, "CH": 1, "AT": 2, "GR": 3])
+    }
 }
