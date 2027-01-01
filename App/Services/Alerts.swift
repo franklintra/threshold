@@ -21,7 +21,9 @@ import UserNotifications
     /// Replaces the plan. An empty one takes every pending alert away.
     func schedule(_ alerts: [PlannedAlert], today: Day) async {
         let before = DeviceState.alertPlan, hourNow = Calendar.current.component(.hour, from: Date())
-        DeviceState.alertPlan = Dictionary(uniqueKeysWithValues: alerts.map { ($0.id, $0.day) })
+        // iOS refuses every alert before the user says yes, so none of them may count as sent.
+        let isAllowed = await permission() == .granted
+        DeviceState.alertPlan = isAllowed ? Dictionary(alerts.map { ($0.id, $0.day) }) { first, _ in first } : [:]
         let wanted = Set(alerts.map(\.id))
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("limit.") && !wanted.contains($0) }
         center.removePendingNotificationRequests(withIdentifiers: old)
