@@ -133,10 +133,13 @@ struct DayView: View {
                     }
                     .buttonStyle(.borderless)
                 }
-                if record.countries.isEmpty {
-                    ForEach(record.candidates, id: \.self) { country in
-                        Button { set([country]) } label: { HStack(spacing: 12) { flag(country); Text("I was \(country.located)").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] } } }
+                if record.isToCheck, record.counts { action("Confirm", symbol: "checkmark") { set(record.countries) } }
+                ForEach(record.alternatives, id: \.self) { country in
+                    Button { set(model.countries(on: current, trusting: country)) } label: {
+                        HStack(spacing: 12) { flag(country); Text("I was \(country.located)").alignmentGuide(.listRowSeparatorLeading) { $0[.leading] } }
                     }
+                }
+                if record.countries.isEmpty {
                     if record.candidates.count == 2 {
                         Button { set(record.candidates) } label: {
                             HStack(spacing: 12) {
@@ -159,7 +162,7 @@ struct DayView: View {
                 }
             }
             .foregroundStyle(Palette.ink)
-        } header: { Text("Where you were").foregroundStyle(Palette.secondary) }
+        } header: { Text(record.isToCheck && record.counts ? "To check" : "Where you were").foregroundStyle(Palette.secondary) }
         .listRowBackground(Palette.surface)
     }
     private func flag(_ country: CountryCode) -> some View { Text(country.flag).font(.title3).frame(minWidth: 28).accessibilityHidden(true) }

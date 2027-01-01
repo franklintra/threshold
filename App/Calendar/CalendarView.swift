@@ -7,7 +7,7 @@ struct CalendarView: View {
     @State private var mode = Demo.screen == "stays" ? Mode.stays : .days
     @State private var selecting = false
     /// The month to scroll to, by the number of its first day.
-    @State private var target: Int?
+    @State private var target = Demo.screen == "months" ? Day(Demo.argument)?.number : nil
 
     var body: some View {
         NavigationStack {
@@ -92,6 +92,7 @@ private struct MonthsView: View {
                     .buttonStyle(.glass)
                     .frame(maxWidth: .infinity)
                     ForEach(months, id: \.number) { month($0).id($0.number) }
+                    MarkLegend(model.ledger.records)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 20)
                 .frame(maxWidth: 640)

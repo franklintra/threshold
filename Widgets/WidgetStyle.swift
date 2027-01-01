@@ -52,7 +52,7 @@ struct BigFigure: View {
     }
 }
 
-/// How much of a limit is used. The paler part is the days still to check.
+/// How much of a limit is used. The paler end is the days to check.
 struct WidgetLimitBar: View {
     var limit: Overview.Limit
     var style: WidgetStyle
@@ -62,11 +62,11 @@ struct WidgetLimitBar: View {
             let width = geometry.size.width, height = geometry.size.height
             ZStack(alignment: .leading) {
                 Capsule().fill(style.empty)
-                if limit.evaluation.possible > 0 {
-                    Capsule().fill(style.bar(limit.rule).opacity(0.4)).frame(width: max(height, width * limit.possibleProgress))
+                if limit.evaluation.unchecked > 0 {
+                    Capsule().fill(style.bar(limit.rule).opacity(0.4)).frame(width: max(height, width * limit.progress))
                 }
-                if limit.evaluation.used > 0 {
-                    Capsule().fill(style.bar(limit.rule)).frame(width: max(height, width * limit.progress))
+                if limit.evaluation.used > limit.evaluation.unchecked {
+                    Capsule().fill(style.bar(limit.rule)).frame(width: max(height, width * limit.checkedProgress))
                 }
             }
         }
@@ -87,8 +87,8 @@ struct LimitRow: View {
             VStack(spacing: 5) {
                 HStack(alignment: isTall ? .center : .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: limit.rule.displayName).fontWeight(.semibold).foregroundStyle(style.ink).lineLimit(isTall ? 2 : 1).multilineTextAlignment(.leading)
-                        if isTall { Text(verbatim: limit.count).monospacedDigit().foregroundStyle(style.secondary) }
+                        Text(verbatim: limit.rule.displayName).fontWeight(.semibold).foregroundStyle(style.ink).lineLimit(isTall && limit.evaluation.unchecked == 0 ? 2 : 1).multilineTextAlignment(.leading)
+                        if isTall { Text(verbatim: limit.count).monospacedDigit().foregroundStyle(style.secondary).lineLimit(2).multilineTextAlignment(.leading) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Group {

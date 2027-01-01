@@ -80,7 +80,7 @@ struct RuleOutlook {
         if evaluation.nextFreedDay != nil { freed = records.drop { !rule.counts($0) }.prefix { rule.counts($0) }.count }
         // The weights of the US test only matter for its first year; a day of this year is a whole day.
         let whole = rule.window == .substantialPresence ? Day.startOfYear(today.year) : evaluation.window.lowerBound
-        inferred = min(evaluation.used, records.count { $0.day >= whole && $0.status == .inferred && rule.counts($0) })
+        inferred = min(evaluation.used, records.count { $0.day >= whole && rule.countsAsInferred($0) })
     }
 
     var isReached: Bool { rule.goal == .reach && evaluation.used >= evaluation.limit }
@@ -96,7 +96,13 @@ struct RuleOutlook {
     }
     var count: String {
         let e = evaluation
-        return e.possible > 0 ? String(localized: "\(e.used) to \(e.used + e.possible) of \(e.limit)") : String(localized: "\(e.used) of \(e.limit)")
+        return e.unchecked > 0 ? String(localized: "\(e.used) of \(e.limit), \(e.unchecked) to check") : String(localized: "\(e.used) of \(e.limit)")
+    }
+    /// How far the days to check can move the count. nil when they cannot.
+    var spread: String? {
+        let e = evaluation
+        guard e.unchecked + e.possible > 0 else { return nil }
+        return String(localized: "They count for the most likely country. Depending on your answers, the count goes from \(e.used - e.unchecked) to \(e.used + e.possible).")
     }
 
     /// The one line of the list.

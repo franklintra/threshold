@@ -41,6 +41,10 @@ struct StaysList: View {
         .searchable(text: $search, prompt: Text("Search for a country"))
     }
 
+    private func details(_ stay: Stay) -> String {
+        let dates = (stay.first...stay.last).formatted(year: false), open = model.ledger.tallies(in: stay.first...stay.last)[stay.country]?.unchecked ?? 0
+        return open > 0 ? String(localized: "\(dates), \(open) to check") : dates
+    }
     private func row(_ stay: Stay) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
@@ -49,7 +53,7 @@ struct StaysList: View {
                 Text(stay.country.flag).font(.title2).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stay.country.localizedName).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                    Text((stay.first...stay.last).formatted(year: false)).font(.subheadline).foregroundStyle(Palette.secondary)
+                    Text(details(stay)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.secondary)
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }

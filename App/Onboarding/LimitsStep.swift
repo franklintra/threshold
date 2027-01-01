@@ -14,9 +14,9 @@ struct LimitsStep: View {
     var body: some View {
         OnboardingPage(title: "Choose the limits to watch",
                        text: "Threshold can warn you before you reach one, if you allow notifications. You can change these limits and add others later.",
-                       primary: chosen.isEmpty ? .init(title: "Start counting") { end(withAlerts: false) }
-                           : .init(title: "Turn on alerts and start", isBusy: isFinishing) { end(withAlerts: true) },
-                       secondary: chosen.isEmpty ? nil : .init(title: "Start without alerts") { end(withAlerts: false) }) {
+                       primary: chosen.isEmpty ? .init(title: "Continue") { end(withAlerts: false) }
+                           : .init(title: "Add \(chosen.count) limits with alerts", isBusy: isFinishing) { end(withAlerts: true) },
+                       secondary: chosen.isEmpty ? nil : .init(title: "Add without alerts") { end(withAlerts: false) }) {
             if !suggestions.isEmpty {
                 VStack(spacing: 14) {
                     ForEach(suggestions) { suggestion in
@@ -56,8 +56,6 @@ struct LimitsStep: View {
     private func suggest() {
         guard !isTouched else { return }
         suggestions = LimitSuggestion.list(for: model)
-        // Only the country the user is really in is chosen beforehand; the others are for them to decide.
-        chosen = Set(suggestions.prefix(1).filter { $0.country == model.presence?.country }.map(\.id))
     }
 
     private func end(withAlerts: Bool) {

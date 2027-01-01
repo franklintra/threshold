@@ -78,11 +78,13 @@ private struct LimitSummarySection: View {
 
     var body: some View {
         let rule = outlook.rule, e = outlook.evaluation
+        // The days themselves: the United States test gives those of past years a smaller weight.
+        let open = model.ledger.records(in: e.window).count { $0.isToCheck && !Set($0.countries + $0.candidates).isDisjoint(with: rule.countries) }
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Text(rule.displayName).font(.headline).foregroundStyle(Palette.ink)
                 LimitHeadline(outlook.headline, size: 64)
-                LimitBar(used: e.used, inferred: outlook.inferred, possible: e.possible, limit: e.limit, color: rule.color(in: model))
+                LimitBar(used: e.used, inferred: outlook.inferred, unchecked: e.unchecked, limit: e.limit, color: rule.color(in: model))
                 Text(outlook.count).font(.headline).monospacedDigit().foregroundStyle(Palette.ink)
                 ForEach([outlook.staying, outlook.comingBack].compactMap(\.self), id: \.self) { Text($0).foregroundStyle(Palette.ink) }
             }
@@ -90,10 +92,14 @@ private struct LimitSummarySection: View {
             .padding(.vertical, 6)
             .accessibilityElement(children: .combine)
             if outlook.inferred > 0 { note("\(outlook.inferred) of these days are filled in between two known days.") }
-            if e.possible > 0 {
+            if let spread = outlook.spread {
                 Button { router.sheet = .review } label: {
                     HStack {
-                        Text("\(e.possible) days to check could add to it").foregroundStyle(Palette.ink)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(open) days to check").foregroundStyle(Palette.ink)
+                            Text(spread).font(.subheadline).monospacedDigit().foregroundStyle(Palette.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary).accessibilityHidden(true)
                     }
@@ -123,6 +129,7 @@ private struct LimitStaysSection: View {
     private struct Row: Identifiable {
         var stay: Stay
         var days: Int
+        var unchecked: Int
         var id: String { stay.id }
     }
     private var rows: [Row] {
@@ -130,10 +137,10 @@ private struct LimitStaysSection: View {
             let first = max(stay.first, window.lowerBound), last = min(stay.last, window.upperBound)
             guard first <= last else { return nil }
             // With the midnight rule, the day of departure is in the stay but does not count.
-            let days = model.ledger.records(in: first...last).count {
+            let days = model.ledger.records(in: first...last).filter {
                 rule.counting == .midnight ? $0.countries.last == stay.country : $0.countries.contains(stay.country)
             }
-            return days > 0 ? Row(stay: Stay(country: stay.country, first: first, last: last), days: days) : nil
+            return days.isEmpty ? nil : Row(stay: Stay(country: stay.country, first: first, last: last), days: days.count, unchecked: days.count { $0.status == .unresolved })
         }
     }
 
@@ -157,7 +164,11 @@ private struct LimitStaysSection: View {
                 if rule.countries.count > 1 { Text(row.stay.country.localizedName).font(.subheadline).foregroundStyle(Palette.secondary) }
             }
             Spacer(minLength: 8)
-            Text("\(row.days) days").monospacedDigit().foregroundStyle(Palette.secondary)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(row.days) days")
+                if row.unchecked > 0 { Text("\(row.unchecked) to check").font(.subheadline) }
+            }
+            .monospacedDigit().foregroundStyle(Palette.secondary)
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

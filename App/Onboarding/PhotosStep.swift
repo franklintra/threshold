@@ -32,7 +32,7 @@ struct PhotosStep: View {
                                primary: .init(title: "Continue", run: next)) { selectionOnly }
             case .finished:
                 OnboardingPage(title: "Here are your past days",
-                               text: "A pale square is a day filled in between two known ones. An outlined square is a day for you to check later.",
+                               text: "A pale square is a day filled in between two known ones. An outlined square is a day without a proof: it counts for the most likely country, and you can check it later.",
                                primary: .init(title: "Continue", run: next)) {
                     PhotoScanProgress()
                     selectionOnly

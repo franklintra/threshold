@@ -53,10 +53,25 @@ struct MonthGrid: View {
                     let cell = CGRect(x: x(column), y: top, width: x(column + 1) - x(column), height: band)
                     fill(ledger[day], in: cell, column: column, context: &context, flags: &flags)
                 }
-                outline(row: row, top: top, x: x, context: &context) { ledger[$0].status == .unresolved } style: { path, context in
-                    context.stroke(path, with: .color(Palette.secondary), lineWidth: 1.2)
+                outline(row: row, top: top, x: x, inset: 1, context: &context) { ledger[$0].isToCheck } style: { path, days, context in
+                    for column in days {
+                        guard let day = layout.day(row: row, column: column) else { continue }
+                        let cell = CGRect(x: x(column), y: top, width: x(column + 1) - x(column), height: band)
+                        var part = context
+                        part.clip(to: Path(cell))
+                        if !ledger[day].counts { part.stroke(path, with: .color(Palette.secondary), lineWidth: 1.5) }
+                        for piece in pieces(ledger[day], in: cell) {
+                            let color = Palette.country(piece.country, in: colors)
+                            var inside = part
+                            inside.clip(to: path)
+                            inside.fill(piece.path, with: .color(color.opacity(0.5)))
+                            var edge = part
+                            edge.clip(to: piece.path)
+                            edge.stroke(path, with: .color(color), lineWidth: 2)
+                        }
+                    }
                 }
-                outline(row: row, top: top, x: x, context: &context) { selected?.contains($0) ?? false } style: { path, context in
+                outline(row: row, top: top, x: x, context: &context) { selected?.contains($0) ?? false } style: { path, _, context in
                     context.fill(path, with: .color(Palette.ink.opacity(0.18)))
                     context.stroke(path, with: .color(Palette.ink), lineWidth: 2.5)
                 }
@@ -79,7 +94,7 @@ struct MonthGrid: View {
                             if let day = layout.day(row: row, column: column) {
                                 Rectangle()
                                     .accessibilityLabel(Text(day.formatted(.init().weekday(.wide).day().month(.wide))))
-                                    .accessibilityValue(Text(ledger[day].whereabouts(today: today)))
+                                    .accessibilityValue(Text(ledger[day].spoken(today: today)))
                                     .accessibilityAddTraits(day > today ? [] : selected?.contains(day) == true ? [.isButton, .isSelected] : .isButton)
                                     .accessibilityAction { open(day) }
                             } else {
@@ -108,26 +123,34 @@ struct MonthGrid: View {
         let frame = CGRect(x: cell.minX + (left ? 0 : 1.5), y: cell.minY, width: cell.width - (left ? 0 : 1.5) - (right ? 0 : 1.5), height: cell.height)
         let shape = Path(roundedRect: frame, cornerRadii: RectangleCornerRadii(topLeading: leading, bottomLeading: leading, bottomTrailing: trailing, topTrailing: trailing))
 
-        let color = { (country: CountryCode) in Palette.country(country, in: colors).opacity(record.status == .inferred ? 0.5 : 1) }
-        if record.countries.count == 1 {
-            context.fill(shape, with: .color(color(last)))
-        } else {
-            var inner = context
-            inner.clip(to: shape)
-            // A cut near the edge of the cell stands straighter, to stay inside it.
-            let slant = min(cell.height * 0.18, cut(1, of: record.countries.count, in: cell) - 1)
-            for (i, country) in record.countries.enumerated() {
-                let start = i == 0 ? cell.minX - slant : cell.minX + cut(i, of: record.countries.count, in: cell) + 0.75
-                let end = i == record.countries.count - 1 ? cell.maxX + slant : cell.minX + cut(i + 1, of: record.countries.count, in: cell) - 0.75
-                inner.fill(Path { p in
-                    p.move(to: CGPoint(x: start + slant, y: cell.minY)); p.addLine(to: CGPoint(x: end + slant, y: cell.minY))
-                    p.addLine(to: CGPoint(x: end - slant, y: cell.maxY)); p.addLine(to: CGPoint(x: start - slant, y: cell.maxY)); p.closeSubpath()
-                }, with: .color(color(country)))
-            }
+        var inner = context
+        inner.clip(to: shape)
+        // A run of days to check has a shape of its own, drawn with its outline.
+        for piece in record.isToCheck ? [] : pieces(record, in: cell) {
+            inner.fill(piece.path, with: .color(Palette.country(piece.country, in: colors).opacity(isPale(record, in: piece.country) ? 0.5 : 1)))
         }
         for (i, country) in record.countries.enumerated() where !before.contains(country) {
             let x = cell.minX + (i == 0 ? 0 : cut(i, of: record.countries.count, in: cell))
             flags.append((country.flag, CGPoint(x: x + (i == 0 ? 11 : 15), y: cell.minY - 1)))
+        }
+    }
+
+    /// No proof, or a question: paler than the days that are known.
+    private func isPale(_ record: DayRecord, in country: CountryCode) -> Bool { record.isToCheck || !record.isCertain(in: country) }
+
+    /// The part of a cell that each country of the day takes, from the morning on the left to the evening.
+    private func pieces(_ record: DayRecord, in cell: CGRect) -> [(country: CountryCode, path: Path)] {
+        let count = record.countries.count
+        guard count > 1 else { return record.countries.map { ($0, Path(cell)) } }
+        // A cut near the edge of the cell stands straighter, to stay inside it.
+        let slant = min(cell.height * 0.18, cut(1, of: count, in: cell) - 1)
+        return record.countries.enumerated().map { i, country in
+            let start = i == 0 ? cell.minX - slant : cell.minX + cut(i, of: count, in: cell) + 0.75
+            let end = i == count - 1 ? cell.maxX + slant : cell.minX + cut(i + 1, of: count, in: cell) - 0.75
+            return (country, Path { p in
+                p.move(to: CGPoint(x: start + slant, y: cell.minY)); p.addLine(to: CGPoint(x: end + slant, y: cell.minY))
+                p.addLine(to: CGPoint(x: end - slant, y: cell.maxY)); p.addLine(to: CGPoint(x: start - slant, y: cell.maxY)); p.closeSubpath()
+            })
         }
     }
 
@@ -142,14 +165,14 @@ struct MonthGrid: View {
     }
 
     /// Draws one shape around each run of days of a line that pass `test`.
-    private func outline(row: Int, top: CGFloat, x: (Int) -> CGFloat, context: inout GraphicsContext, test: (Day) -> Bool, style: (Path, inout GraphicsContext) -> Void) {
+    private func outline(row: Int, top: CGFloat, x: (Int) -> CGFloat, inset: CGFloat = 2, context: inout GraphicsContext, test: (Day) -> Bool, style: (Path, Range<Int>, inout GraphicsContext) -> Void) {
         var start: Int?
         for column in 0...7 {
             let inside = column < 7 && (layout.day(row: row, column: column).map(test) ?? false)
             if inside, start == nil { start = column }
             if !inside, let from = start {
-                let rect = CGRect(x: x(from) + 2, y: top + 0.6, width: x(column) - x(from) - 4, height: band - 1.2)
-                style(Path(roundedRect: rect, cornerRadius: 10.5), &context)
+                let rect = CGRect(x: x(from) + inset, y: top + 0.6, width: x(column) - x(from) - 2 * inset, height: band - 1.2)
+                style(Path(roundedRect: rect, cornerRadius: 10.5), from..<column, &context)
                 start = nil
             }
         }
@@ -158,9 +181,10 @@ struct MonthGrid: View {
     private func textColor(_ day: Day, in environment: EnvironmentValues) -> Color {
         let record = ledger[day]
         guard !record.countries.isEmpty else { return Palette.secondary }
-        if record.status == .inferred { return Palette.ink }
         // White on the dark colours, black on the light ones, by their luminance. On a border day the digits lie on the second country.
-        let c = Palette.country(record.countries[record.countries.count / 2], in: colors).resolve(in: environment)
+        let country = record.countries[record.countries.count / 2]
+        if isPale(record, in: country) { return Palette.ink }
+        let c = Palette.country(country, in: colors).resolve(in: environment)
         return 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue < 0.19 ? .white : .black
     }
 }

@@ -15,7 +15,7 @@ The pictures show a made-up year.
 
 ## What is different
 
-- **It shows its doubts.** A day is known, inferred, or left for you to check. When a doubt could change a count, you see a range: "112, up to 115".
+- **It shows its doubts.** A day is known, inferred, or to check. A day to check counts for the most likely country, and the count says so: "116 of 183, 3 to check".
 - **You have the last word.** Your correction always wins over a photo or a location, and you can go back to what the phone found.
 - **You can open every number.** A count leads to its days, and a day leads to the photos and the positions behind it.
 - **Nothing leaves the phone.** The borders are inside the app, so it finds the country of a position without a network call.
@@ -25,7 +25,9 @@ The pictures show a made-up year.
 - A day is the date at the place where you were. A photo taken in New York at 23:50 counts for that date in New York.
 - By default, any part of a day counts. On a day with a border, both countries get the day. A rule can instead count only the country where you were at midnight.
 - When a gap is short and you were in the same country before and after it, the days in between count for that country, and the app marks them as inferred. The longest gap is 14 days, and you can change it.
-- Any other gap does not count. The app asks you to check it.
+- In any other gap, each day counts for the most likely country, and the app asks you to confirm or correct it. Between two countries, the change falls in the middle of the gap.
+- When you travel overnight, one day has a part in both countries even if no photo shows it. The app adds the missing country to the more likely of the two days, and marks it.
+- When a single photo puts you far away between two days in the same country, someone may have sent it to you. The app asks.
 
 [docs/design.md](docs/design.md) has the full rules.
 

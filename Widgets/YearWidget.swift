@@ -56,23 +56,23 @@ private struct YearContent: View {
     var body: some View {
         // Twelve by twelve squares, today in the corner.
         let range = family == .systemSmall ? overview.today.advanced(by: -143)...overview.today : span.range(on: overview.today)
-        let countries = overview.countries(in: range)
+        let countries = overview.countries(in: range), open = overview.ledger.records(in: range).count(where: \.isToCheck)
         let style = WidgetStyle(mode, colors: overview.colors, order: countries.map(\.country))
         switch family {
         case .systemSmall:
             WidgetMosaic(overview: overview, range: range, style: style, columns: 12)
                 .aspectRatio(1, contentMode: .fit)
-                .modifier(Spoken(title: String(localized: "Last five months"), countries: countries))
+                .modifier(Spoken(title: String(localized: "Last five months"), countries: countries, open: open))
         case .systemMedium:
-            WidgetMosaic(overview: overview, range: range, style: style).modifier(Spoken(title: title, countries: countries))
-        case .systemExtraLarge: extraLarge(range, style, countries)
+            WidgetMosaic(overview: overview, range: range, style: style).modifier(Spoken(title: title, countries: countries, open: open))
+        case .systemExtraLarge: extraLarge(range, style, countries, open)
         default:
             VStack(alignment: .leading, spacing: 12) {
                 heading(style)
                 WidgetMosaic(overview: overview, range: range, style: style)
-                MosaicLegend(countries: countries, style: style)
+                MosaicLegend(countries: countries, open: open, style: style)
             }
-            .modifier(Spoken(title: title, countries: countries))
+            .modifier(Spoken(title: title, countries: countries, open: open))
         }
     }
 
@@ -80,7 +80,7 @@ private struct YearContent: View {
         Text(verbatim: title).font(.title2.bold()).monospacedDigit().foregroundStyle(style.ink).lineLimit(1).minimumScaleFactor(0.7)
     }
 
-    private func extraLarge(_ range: ClosedRange<Day>, _ style: WidgetStyle, _ countries: [(country: CountryCode, days: Int)]) -> some View {
+    private func extraLarge(_ range: ClosedRange<Day>, _ style: WidgetStyle, _ countries: [(country: CountryCode, days: Int)], _ open: Int) -> some View {
         let limits = overview.limits, main = limits.headline
         let shown = [main].compactMap { $0 } + limits.filter { $0.id != main?.id }
         return HStack(alignment: .top, spacing: 28) {
@@ -88,9 +88,9 @@ private struct YearContent: View {
                 heading(style)
                 WidgetMosaic(overview: overview, range: range, style: style)
             }
-            .modifier(Spoken(title: title, countries: countries))
+            .modifier(Spoken(title: title, countries: countries, open: open))
             VStack(alignment: .leading, spacing: 14) {
-                MosaicLegend(countries: countries, style: style, columns: 1, limit: shown.isEmpty ? 10 : 5)
+                MosaicLegend(countries: countries, open: open, style: style, columns: 1, limit: shown.isEmpty ? 10 : 5)
                 if !shown.isEmpty {
                     Rectangle().fill(style.line).frame(height: 1)
                     ForEach(shown.prefix(3)) { LimitRow(limit: $0, style: style) }
@@ -106,8 +106,10 @@ private struct YearContent: View {
     private struct Spoken: ViewModifier {
         var title: String
         var countries: [(country: CountryCode, days: Int)]
+        var open: Int
         func body(content: Content) -> some View {
             let lines = [title] + countries.map { Phrases.pair($0.country.localizedName, Phrases.days($0.days)) }
+                + (open > 0 ? [Phrases.pair(String(localized: "To check"), Phrases.days(open))] : [])
             content.accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: lines.map { $0 + "." }.joined(separator: " ")))
         }
     }

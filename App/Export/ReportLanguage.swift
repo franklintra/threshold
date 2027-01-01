@@ -48,6 +48,13 @@ struct ReportLanguage: Sendable {
 
     /// How a day is known, with the countries a day to check may have been in.
     func source(_ line: PresenceReport.DayLine) -> String {
+        // A country that no proof gives, or that only a photo gives, must not pass for one that was seen.
+        var source = basis(line)
+        if !line.journey.isEmpty { source += "; " + text(localized: "inferred from the journey: \(names(line.journey))") }
+        if line.basis != .toCheck, !line.alternatives.isEmpty { source += "; " + text(localized: "to check: a lone photo, \(names(line.alternatives))") }
+        return source
+    }
+    private func basis(_ line: PresenceReport.DayLine) -> String {
         switch line.basis {
         case .location: text(localized: "Phone location")
         case .photo: text(localized: "Photo")
@@ -56,7 +63,13 @@ struct ReportLanguage: Sendable {
         case .inferred: text(localized: "Inferred between two dates")
         case .continued: text(localized: "Inferred since the last proof")
         case .toCheck:
-            if line.alternatives.isEmpty { text(localized: "To check") } else { text(localized: "To check: may be \(names(line.alternatives, or: true))") }
+            if !line.record.counts {
+                if line.alternatives.isEmpty { text(localized: "To check") } else { text(localized: "To check: may be \(names(line.alternatives, or: true))") }
+            } else if line.alternatives.isEmpty {
+                text(localized: "To check: most likely country")
+            } else {
+                text(localized: "To check: most likely country, or \(names(line.alternatives, or: true))")
+            }
         }
     }
 

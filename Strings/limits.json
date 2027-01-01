@@ -50,7 +50,6 @@
     }
   },
   "%lld of %lld": "%1$lld sur %2$lld",
-  "%lld to %lld of %lld": "%1$lld à %2$lld sur %3$lld",
   "%@, 183 days": "%@, 183 jours",
   "%@: %lld": "%1$@ : %2$lld",
   "%lld days come back from %@.": {
@@ -145,16 +144,6 @@
     "fr": {
       "one": "%lld de ces jours est déduit de ceux qui l’entourent.",
       "other": "%lld de ces jours sont déduits de ceux qui les entourent."
-    }
-  },
-  "%lld days to check could add to it": {
-    "en": {
-      "one": "%lld day to check could add to it",
-      "other": "%lld days to check could add to it"
-    },
-    "fr": {
-      "one": "%lld jour à vérifier pourrait s’y ajouter",
-      "other": "%lld jours à vérifier pourraient s’y ajouter"
     }
   },
   "Period": "Période",
@@ -263,5 +252,9 @@
   },
   "Choose the whole Schengen area": "Choisir tout l’espace Schengen",
   "All countries": "Tous les pays",
-  "Search for a country": "Chercher un pays"
+  "Search for a country": "Chercher un pays",
+  "%lld of %lld, %lld to check": {"en": "%1$lld of %2$lld, %3$lld to check", "fr": "%1$lld sur %2$lld, dont %3$lld à vérifier"},
+  "%lld days to check": {"en": {"one": "%lld day to check", "other": "%lld days to check"}, "fr": {"one": "%lld jour à vérifier", "other": "%lld jours à vérifier"}},
+  "They count for the most likely country. Depending on your answers, the count goes from %lld to %lld.": "Ils comptent pour le pays le plus probable. Selon tes réponses, le compte va de %1$lld à %2$lld.",
+  "%lld to check": "%lld à vérifier"
 }

@@ -95,7 +95,7 @@ struct YearMosaic: View {
                 Mosaic(ledger: model.ledger, range: day...day, colors: model.colors, columns: 1).frame(width: 30, height: 30)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(day.formatted(.init().weekday(.abbreviated).day().month(.wide))).font(.footnote).foregroundStyle(Palette.secondary)
-                    Text(verbatim: ([record.whereabouts(today: model.today)] + record.countries.map(\.flag)).joined(separator: " "))
+                    Text(verbatim: ([record.spoken(today: model.today)] + record.countries.map(\.flag)).joined(separator: " "))
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 }
                 .lineLimit(1)
@@ -132,7 +132,7 @@ struct YearMosaic: View {
     private var firstDay: Day { min(max(range.lowerBound, model.ledger.first ?? range.lowerBound), lastDay) }
     private var lastDay: Day { min(range.upperBound, model.today) }
     private func spoken(_ day: Day) -> String {
-        [day.formatted(.init().weekday(.wide).day().month(.wide)), model.ledger[day].whereabouts(today: model.today)].formatted(.list(type: .and, width: .narrow))
+        [day.formatted(.init().weekday(.wide).day().month(.wide)), model.ledger[day].spoken(today: model.today)].formatted(.list(type: .and, width: .narrow))
     }
     private var summary: String {
         model.ledger.tallies(in: range).filter { $0.value.days > 0 }.sorted { ($1.value.days, $0.key) < ($0.value.days, $1.key) }

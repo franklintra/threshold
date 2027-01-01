@@ -47,7 +47,8 @@ final class AppModel {
     /// Something the user must know: the vault cannot be read or written.
     private(set) var problem: String?
 
-    var colors: [String: Int] { archive.settings.colors }
+    /// Every country of the ledger. The archive holds only those of the first ones.
+    private(set) var colors: [String: Int] = [:]
     var rules: [Rule] { archive.rules }
     var isOnboarded: Bool { archive.settings.onboarded }
     /// The rule in large type on Home: the first pinned one, else the one with the fewest days left.
@@ -135,6 +136,7 @@ final class AppModel {
     func restore(_ data: Data) throws {
         let backup = try Export.archive(fromJSON: data)
         replaceArchive(with: backup, folder: storage == .unreadable ? .setAside : .keep)
+        Task { if await dropUselessPhotos() { changed() } }
     }
     /// Adds the days of a CSV as the user's own. Returns how many.
     @discardableResult func importCSV(_ text: String) throws -> Int {
@@ -178,6 +180,7 @@ final class AppModel {
             starting = Task {
                 let time = BackgroundTime("start")
                 await load()
+                await dropUselessPhotos()
                 updatePermissions()
                 isLoaded = true
                 refreshDay()
@@ -201,6 +204,7 @@ final class AppModel {
         storage = .demo
         archive = SampleData.archive
         ledger = SampleData.ledger
+        colors = SampleData.colors
         today = SampleData.today
         statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         presence = Presence(country: CountryCode("CH"), place: "Zürich", seen: Date(), streak: 12)
@@ -217,10 +221,17 @@ final class AppModel {
             }
             return changed()
         }
+        if demo == .doubts {
+            let day = Self.lonePhotoDay
+            archive.sightings.removeAll { $0.day == day || ($0.day == Day(2026, 10, 3) && $0.country == CountryCode("GB")) }
+            archive.sightings.append(Sighting(instant: day.noonUTC, day: day, timeZoneID: "America/Los_Angeles", country: CountryCode("US"),
+                                              coordinate: Coordinate(latitude: 37.77, longitude: -122.42), source: .photo, place: "San Francisco"))
+            return changed()
+        }
         archive.rules = []; statuses = []
         locationPermission = .notAsked; photoPermission = .notAsked
         switch demo {
-        case .year, .threeYears: break
+        case .year, .threeYears, .doubts: break
         case .firstDay: archive.sightings = []; ledger = Ledger(); presence = nil
         case .welcome: archive.settings.onboarded = false
         case .photosRead:
@@ -229,7 +240,8 @@ final class AppModel {
             photoScan = .finished(photos: 1_284, days: ledger.records.count { $0.counts }, countries: 5)
         }
     }
-    enum Demonstration { case year, threeYears, firstDay, welcome, photosRead }
+    enum Demonstration { case year, threeYears, doubts, firstDay, welcome, photosRead }
+    static let lonePhotoDay = Day(2026, 9, 12)
 
     // MARK: Private state
 
@@ -264,8 +276,9 @@ final class AppModel {
     /// Recomputes what depends on the archive, then saves it and tells the widgets and the alerts.
     private func changed() {
         ledger = LedgerBuilder.build(sightings: archive.sightings, overrides: archive.overrides, through: today, settings: archive.settings.ledger)
-        let colors = Derived.colors(archive.settings.colors, for: ledger)
-        if colors != archive.settings.colors { archive.settings.colors = colors }
+        let main = CountryColors.main(archive.settings.colors, for: ledger)
+        if main != archive.settings.colors { archive.settings.colors = main }
+        colors = CountryColors.all(main, for: ledger)
         statuses = archive.rules.map { RuleStatus(rule: $0, evaluation: RuleEngine.evaluate($0, in: ledger, on: today)) }
         guard !isDemo else { return }
         presence = Derived.presence(ledger: ledger, sightings: archive.sightings, today: today)
@@ -293,6 +306,11 @@ final class AppModel {
             // Other evidence may have come during the work: start again with it.
             if archive.sightings == base { archive.sightings = reduced; return true }
         }
+    }
+    /// An older version kept photos that the reducer now refuses, and without new evidence nothing would reduce them.
+    @discardableResult private func dropUselessPhotos() async -> Bool {
+        guard archive.sightings.contains(where: EvidenceReducer.isUseless) else { return false }
+        return await reduce { $0 }
     }
     private func replaceArchive(with new: Archive, folder change: FolderChange) {
         generation += 1
@@ -334,6 +352,7 @@ final class AppModel {
         guard storage == .unreadable else { return }
         await load()
         guard storage == .ready else { return }
+        await dropUselessPhotos()
         let late = parked
         parked = []
         if late.isEmpty { refreshDay() } else { await add(late) }
@@ -355,7 +374,7 @@ final class AppModel {
         }
     }
     private func write() async {
-        let archive = archive, ledger = ledger, today = today, country = presence?.country, place = presence?.place, old = snapshot
+        let archive = archive, ledger = ledger, colors = colors, today = today, country = presence?.country, place = presence?.place, old = snapshot
         let change = folderChange
         if archive != saved || change != .keep {
             folderChange = .keep
@@ -373,7 +392,7 @@ final class AppModel {
             }
         }
         let (new, isNew) = await Task.detached { () -> (Snapshot?, Bool) in
-            var new = Snapshot(ledger: ledger, rules: archive.rules, colors: archive.settings.colors, currentCountry: country, currentPlace: place)
+            var new = Snapshot(ledger: ledger, rules: archive.rules, colors: colors, currentCountry: country, currentPlace: place)
             new.longestInferredGap = archive.settings.ledger.longestInferredGap
             guard Derived.needsReload(old: old ?? SnapshotStore.read(), new: new) else { return (new, false) }
             return SnapshotStore.write(new) ? (new, true) : (old, false)

@@ -4,11 +4,6 @@ import ThresholdKit
 /// The words for counts, shared by the widgets, VoiceOver and Siri.
 enum Phrases {
     static func days(_ count: Int) -> String { String(localized: "\(count) days") }
-    /// "112 days", or "112 to 115 days" when some days are still to check.
-    static func days(_ tally: Tally) -> String {
-        let most = tally.days + tally.possible
-        return tally.possible > 0 ? String(localized: "\(tally.days) to \(most) days") : days(tally.days)
-    }
     /// "Switzerland: 112 days"
     static func pair(_ name: String, _ value: String) -> String { String(localized: "\(name): \(value)") }
 
@@ -48,14 +43,15 @@ extension Overview.Limit {
     /// For a narrow column, next to a limit that has its caption.
     var shortFigure: String { over > 0 ? "+\(over.formatted())" : evaluation.remaining.formatted() }
 
-    /// "112 of 183", or "112 to 115 of 183" when some days are still to check.
+    /// "112 of 183", or "115 of 183, 3 to check" when some of these days are guesses.
     var count: String {
-        let used = evaluation.used, most = used + evaluation.possible, limit = evaluation.limit
-        return evaluation.possible > 0 ? String(localized: "\(used) to \(most) of \(limit)") : String(localized: "\(used) of \(limit)")
+        let used = evaluation.used, open = evaluation.unchecked, limit = evaluation.limit
+        return open > 0 ? String(localized: "\(used) of \(limit), \(open) to check") : String(localized: "\(used) of \(limit)")
     }
     /// From 0 to 1, for a bar.
     var progress: Double { evaluation.limit > 0 ? min(1, Double(evaluation.used) / Double(evaluation.limit)) : 1 }
-    var possibleProgress: Double { evaluation.limit > 0 ? min(1, Double(evaluation.used + evaluation.possible) / Double(evaluation.limit)) : 1 }
+    /// The same without the days to check.
+    var checkedProgress: Double { evaluation.limit > 0 ? min(1, Double(evaluation.used - evaluation.unchecked) / Double(evaluation.limit)) : 1 }
 
     /// A full sentence, for Siri and VoiceOver.
     var sentence: String {

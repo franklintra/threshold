@@ -51,8 +51,6 @@
       "other": "%lld autres pays"
     }
   },
-  "%lld to %lld days": "%1$lld à %2$lld jours",
-  "%lld to %lld of %lld": "%1$lld à %2$lld sur %3$lld",
   "Add one in Threshold.": "Ajoutes-en une dans Threshold.",
   "Choose the days to show. The small size always shows the last five months.": "Choisis les jours à afficher. La petite taille montre toujours les cinq derniers mois.",
   "Choose the limit to show.": "Choisis la limite à afficher.",
@@ -116,5 +114,10 @@
   "day to go": "jour à passer",
   "days left": "jours restants",
   "days over": "jours de trop",
-  "days to go": "jours à passer"
+  "days to go": "jours à passer",
+  "%lld of %lld, %lld to check": {"en": "%1$lld of %2$lld, %3$lld to check", "fr": "%1$lld sur %2$lld, dont %3$lld à vérifier"},
+  "%lld of them are to check.": {"en": {"one": "%lld of them is to check.", "other": "%lld of them are to check."}, "fr": {"one": "Dont %lld à vérifier.", "other": "Dont %lld à vérifier."}},
+  "On %@: most likely %@, to check.": "Le %1$@ : sans doute %2$@, à vérifier.",
+  "On %@: %@. No proof for %@, only a journey.": "Le %1$@ : %2$@. Aucune preuve pour %3$@, seulement un trajet.",
+  "To check": "À vérifier"
 }

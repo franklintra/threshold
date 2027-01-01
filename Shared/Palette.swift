@@ -15,7 +15,7 @@ enum Palette {
     static let empty = Color(light: 0xE6E4DD, dark: 0x26282B)
 
     /// White reads on the dark ones at 4.5:1, black on the others.
-    /// Given to the countries in order of first appearance (`Archive.Settings.colors`).
+    /// The clearest hues first: the countries with the most days take them (`CountryColors`).
     static let countries: [Color] = [
         Color(light: 0xD7371F, dark: 0xD83C2A), Color(light: 0x2F63D0, dark: 0x3E71DD), Color(light: 0x29855C, dark: 0x3FA777),
         Color(light: 0x7B63D3, dark: 0x9A86E8), Color(light: 0xD98A12, dark: 0xEDA32F), Color(light: 0x118194, dark: 0x2FB0C4),

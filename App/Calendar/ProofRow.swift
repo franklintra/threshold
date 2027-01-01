@@ -51,9 +51,9 @@ struct ProofRow: View {
 }
 
 /// A small picture from the photo library. It never downloads: a photo kept only in iCloud shows the symbol.
-private struct PhotoThumbnail: View {
+struct PhotoThumbnail: View {
     var assetID: String?
-    var symbol: String
+    var symbol = "photo"
     @Environment(AppModel.self) private var model
     @State private var image: UIImage?
     private static let side: CGFloat = 44

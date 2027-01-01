@@ -24,7 +24,8 @@ struct DaysInCountryIntent: AppIntent {
         guard let overview = Overview.current() else { throw CountError.noHistory }
         let code = country.country, range = period.range(on: overview.today)
         let tally = overview.ledger.tallies(in: range)[code] ?? Tally()
-        let sentence = period.sentence(code.localizedName, Phrases.days(tally))
+        var sentence = period.sentence(code.localizedName, Phrases.days(tally.days))
+        if tally.unchecked > 0 { sentence += " " + String(localized: "\(tally.unchecked) of them are to check.") }
         return .result(value: tally.days, dialog: IntentDialog("\(sentence)")) {
             CountSnippet(figure: tally.days, sentence: sentence, overview: overview, range: range, countries: [code])
         }
@@ -74,8 +75,12 @@ struct WhereWasIIntent: AppIntent {
             countries.map(\.localizedName).formatted(.list(type: type))
         }
         if record.counts {
-            let countries = names(record.countries, .and)
-            return String(localized: "On \(date): \(countries).")
+            if record.isToCheck {
+                let countries = names(record.countries, .and)
+                return String(localized: "On \(date): most likely \(countries), to check.")
+            }
+            let countries = names(record.countries, .and), likely = names(record.assumed, .and)
+            return record.assumed.isEmpty ? String(localized: "On \(date): \(countries).") : String(localized: "On \(date): \(countries). No proof for \(likely), only a journey.")
         }
         if record.status == .unresolved, !record.candidates.isEmpty {
             let countries = names(record.candidates, .or)

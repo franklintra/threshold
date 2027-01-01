@@ -104,7 +104,7 @@ struct PhotosSection: View {
                 }
             }
         } footer: {
-            Text("Useful after you add old photos or correct their place. Your corrections stay.").foregroundStyle(Palette.secondary)
+            Text("Useful after you add old photos or correct their place. Days known only from photos that are no longer in the library are forgotten. Your corrections stay.").foregroundStyle(Palette.secondary)
         }
     }
 }
@@ -120,12 +120,12 @@ struct GapSection: View {
             Stepper(value: Binding { value } set: { length = $0 }, in: 3...30) {
                 Text("Fill gaps of up to \(value) days").monospacedDigit()
             }
-            LabeledContent("Filled in now") { Text("\(count(.inferred)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
-            LabeledContent("Left for you to check") { Text("\(count(.unresolved)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
+            LabeledContent("Filled in now") { Text("\(model.ledger.records.count { $0.status == .inferred }) days").monospacedDigit().foregroundStyle(Palette.secondary) }
+            LabeledContent("Left for you to check") { Text("\(model.ledger.records.count(where: \.isToCheck)) days").monospacedDigit().foregroundStyle(Palette.secondary) }
         } header: {
             Text("Days without a trace").foregroundStyle(Palette.secondary)
         } footer: {
-            Text("When you were in the same country before and after a gap, the days in between count there. A longer gap waits for you to check it.").foregroundStyle(Palette.secondary)
+            Text("When you were in the same country before and after a gap, the days in between count there. In a longer gap, or when the country changed, each day counts for the most likely country and stays “to check” until you confirm it.").foregroundStyle(Palette.secondary)
         }
         // A held stepper goes through many values, and each one counts every day again.
         .task(id: length) {
@@ -135,7 +135,6 @@ struct GapSection: View {
         .onDisappear(perform: commit)
     }
 
-    private func count(_ status: DayStatus) -> Int { model.ledger.records.count { $0.status == status } }
     private func commit() {
         if let length, length != model.archive.settings.ledger.longestInferredGap { model.setLongestInferredGap(length) }
         length = nil

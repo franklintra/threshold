@@ -165,14 +165,14 @@ private final class Layout {
         var facts: [String] = [words.text(localized: "Days in the period: \(length(report.range)). Days with at least one country: \(report.counted).")]
         if report.crossings > 0 { facts.append(words.text(localized: "Days with several countries: \(report.crossings). Each one counts in every country of that day, so the column can add up to more than the period.")) }
         if report.toCheck > 0 {
-            var fact = words.text(localized: "Days to check: \(report.toCheck). Nothing proves where they were spent.")
+            var fact = words.text(localized: "Days to check: \(report.toCheck).")
             switch report.toCheckNowhere {
             case 0: fact += " " + words.text(localized: "They count in the most likely country.")
             case report.toCheck: fact += " " + words.text(localized: "They count in no country.")
             default: fact += " " + words.text(localized: "\(report.toCheckNowhere) of them count in no country, the others in the most likely one.")
             }
             let possible = report.totals.filter { $0.possible > 0 }.map { unbroken("\(words.name($0.country)) +\(format($0.possible))") }.joined(separator: ", ")
-            if !possible.isEmpty { fact += " " + words.text(localized: "They could at most add: \(possible).") }
+            if !possible.isEmpty { fact += " " + words.text(localized: "If they were spent elsewhere, they would add at most: \(possible).") }
             facts.append(fact)
         }
         if report.nowhere > 0 { facts.append(words.text(localized: "Days set by hand to count in no country: \(report.nowhere).")) }
@@ -225,18 +225,22 @@ private final class Layout {
         }
     }
 
-    /// Seen or by hand: full. Inferred: paler. To check: an outline, in the colour of the country when there is one.
+    /// Seen or by hand: full. Inferred: paler. To check: paler with an outline, which a black and white print keeps.
     private func draw(_ record: DayRecord, in square: CGRect, _ context: CGContext) {
         let radius = square.width * 0.2
-        guard record.status != .unresolved else {
-            context.fill(square, radius: radius, .white)
-            return context.outline(square, radius: radius, width: max(0.7, square.width * 0.13), record.countries.last.map(ink) ?? .soft)
+        let line = max(0.7, square.width * 0.13)
+        guard let last = record.countries.last else {
+            context.fill(square, radius: radius, record.isToCheck ? .white : .empty)
+            return record.isToCheck ? context.outline(square, radius: radius, width: line, .soft) : ()
         }
-        guard let last = record.countries.last else { return context.fill(square, radius: radius, .empty) }
-        func shade(_ country: CountryCode) -> Ink { record.status == .inferred ? ink(country).paler(0.42) : ink(country) }
-        context.fill(square, radius: radius, shade(last))
-        guard let first = record.countries.first, first != last else { return }
-        half(square, radius, shade(first), context)
+        func paint(_ square: CGRect, _ radius: CGFloat, _ shade: (CountryCode) -> Ink) {
+            context.fill(square, radius: radius, shade(last))
+            if let first = record.countries.first, first != last { half(square, radius, shade(first), context) }
+        }
+        func pale(_ country: CountryCode) -> Ink { ink(country).paler(0.42) }
+        guard record.isToCheck else { return paint(square, radius) { record.isCertain(in: $0) ? ink($0) : pale($0) } }
+        paint(square, radius, ink)
+        paint(square.insetBy(dx: line, dy: line), max(0, radius - line), pale)
     }
     /// The upper left half: where the day began.
     private func half(_ square: CGRect, _ radius: CGFloat, _ ink: Ink, _ context: CGContext) {
@@ -258,12 +262,14 @@ private final class Layout {
             return ({ $1.fill($0, radius: radius, color) }, words.name(total.country))
         }
         let countries = entries.count
-        let statuses = Set(report.ledger.records.map(\.status))
+        let records = report.ledger.records, statuses = Set(records.map(\.status))
         entries.append(({ $1.fill($0, radius: radius, gray) }, statuses.contains(.manual) ? words.text(localized: "Day seen or set by hand") : words.text(localized: "Day seen")))
-        if statuses.contains(.inferred) { entries.append(({ $1.fill($0, radius: radius, gray.paler(0.42)) }, words.text(localized: "Day inferred"))) }
-        if statuses.contains(.unresolved) { entries.append(({ $1.outline($0, radius: radius, width: 1, gray) }, words.text(localized: "Day to check"))) }
+        if records.contains(where: { record in record.countries.contains(where: record.isInferred) }) { entries.append(({ $1.fill($0, radius: radius, gray.paler(0.42)) }, words.text(localized: "Day inferred"))) }
+        if report.toCheck > 0 {
+            entries.append(({ $1.fill($0, radius: radius, gray.paler(0.42)); $1.outline($0, radius: radius, width: 1, gray) }, words.text(localized: "Day to check")))
+        }
         if report.crossings > 0 {
-            entries.append(({ [self] in $1.fill($0, radius: radius, gray.paler(0.42)); half($0, radius, gray, $1) }, words.text(localized: "Two countries on the same day")))
+            entries.append(({ [self] in $1.fill($0, radius: radius, gray); half($0, radius, Ink(gray: 0.15), $1) }, words.text(localized: "Two countries on the same day")))
         }
         entries.append(({ $1.fill($0, radius: radius, .empty) }, words.text(localized: "Day not counted")))
 
@@ -290,10 +296,11 @@ private final class Layout {
         section(words.text(localized: "Limits"), note: words.text(localized: "State on \(words.date(report.range.upperBound))."))
         for (i, limit) in pdf.limits.enumerated() {
             let rule = limit.rule, e = limit.evaluation
-            let count = e.possible > 0 ? words.text(localized: "\(e.used) to \(e.used + e.possible) of \(e.limit) days") : words.text(localized: "\(e.used) of \(e.limit) days")
-            let value = TextBlock(count, strong, width: 150, align: .right)
-            let name = TextBlock(words.title(of: rule), strong, width: width - 160)
-            let state = TextBlock(words.state(of: rule, e), smallInk, width: width)
+            let count = e.unchecked > 0 ? words.text(localized: "\(e.used) of \(e.limit) days, \(e.unchecked) to check") : words.text(localized: "\(e.used) of \(e.limit) days")
+            let value = TextBlock(count, strong, width: 190, align: .right)
+            let name = TextBlock(words.title(of: rule), strong, width: width - 200)
+            let spread = e.unchecked + e.possible > 0 ? " " + words.text(localized: "Depending on the days to check, the count goes from \(e.used - e.unchecked) to \(e.used + e.possible).") : ""
+            let state = TextBlock(words.state(of: rule, e) + spread, smallInk, width: width)
             let terms = TextBlock([words.countries(of: rule), words.window(of: rule), words.counting(of: rule)].joined(separator: " · "), small, width: width)
             let source = TextBlock(limit.preset.map { words.text(localized: "Official source, read on \(words.date($0.checked)): \($0.source.absoluteString)") }
                 ?? words.text(localized: "Limit chosen by the user, without an official source."), small, width: width)
@@ -373,7 +380,8 @@ private final class Layout {
             words.text(localized: "A day is a date on the calendar of the place. A day with a border crossing counts in every country of that day."),
             words.text(localized: "Seen: that day, the phone recorded its location, or a photo was taken that holds its place."),
             words.text(localized: "Inferred: nothing was recorded that day. The days before and after are in the same country, and the gap is no longer than \(words.days(pdf.longestGap)). After the last proof, the last country is kept for the same time."),
-            words.text(localized: "To check: nothing was recorded, and the gap is too long or the country changed. No proof exists for these days."),
+            words.text(localized: "Also inferred: a country on the day of a journey. When the proofs of two days in a row are in different countries, the journey took place on one of these days, and the day with more time for it counts in both."),
+            words.text(localized: "To check: no proof places the day. The gap is too long, the country changed, or a lone photo contradicts the days around it. The day counts in the most likely country: the one on both sides, or the nearer one, and both on the day in the middle of a gap between two countries."),
             words.text(localized: "By hand: the user gave the country of the day. It replaces what the phone recorded."),
         ]
         if report.scope.countries != nil { notes.append(words.text(localized: "This report covers only the countries named on its first page. Days elsewhere are left out.")) }

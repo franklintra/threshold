@@ -32,7 +32,6 @@
   "No place found in your photos": "Aucun lieu trouvé dans tes photos",
   "The camera may not be allowed to save where a photo was taken. You can enter your past days yourself in the calendar.": "L’appareil photo n’a peut-être pas le droit d’enregistrer le lieu des photos. Tu peux saisir tes jours passés dans le calendrier.",
   "Here are your past days": "Voici tes jours passés",
-  "A pale square is a day filled in between two known ones. An outlined square is a day for you to check later.": "Un carré pâle est un jour déduit de ceux qui l’entourent. Un carré vide avec un contour est un jour que tu pourras vérifier plus tard.",
   "Your photos could not be read": "Tes photos n’ont pas pu être lues",
   "Try again now, or later in the settings of Threshold.": "Réessaie maintenant, ou plus tard dans les réglages de Threshold.",
   "Try again": "Réessayer",
@@ -74,9 +73,6 @@
   },
   "Choose the limits to watch": "Choisis les limites à surveiller",
   "Threshold can warn you before you reach one, if you allow notifications. You can change these limits and add others later.": "Threshold peut te prévenir avant que tu en atteignes une, si tu autorises les notifications. Tu pourras modifier ces limites et en ajouter d’autres plus tard.",
-  "Start counting": "Commencer à compter",
-  "Turn on alerts and start": "Activer les alertes et commencer",
-  "Start without alerts": "Commencer sans alertes",
   "%lld days per calendar year": {
     "en": {
       "one": "%lld day per calendar year",
@@ -147,7 +143,6 @@
   "Threshold cannot warn you before a limit.": "Threshold ne peut pas te prévenir avant une limite.",
   "Allow notifications": "Autoriser les notifications",
   "Read all the photos again": "Relire toutes les photos",
-  "Useful after you add old photos or correct their place. Your corrections stay.": "Utile après l’ajout d’anciennes photos ou la correction de leur lieu. Tes corrections restent.",
   "Fill gaps of up to %lld days": "Combler les trous jusqu’à %lld jours",
   "Filled in now": "Comblés en ce moment",
   "Left for you to check": "À vérifier",
@@ -162,7 +157,6 @@
       "other": "%lld jours"
     }
   },
-  "When you were in the same country before and after a gap, the days in between count there. A longer gap waits for you to check it.": "Si tu étais dans le même pays avant et après un trou, les jours entre les deux y comptent. Un trou plus long attend que tu le vérifies.",
   "Alerts before a limit": "Alertes avant une limite",
   "No alert can come while notifications are not allowed. Repair this under “Access”.": "Aucune alerte ne peut arriver sans l’accès aux notifications. Règle cela dans « Accès ».",
   "Each limit has its own alerts: change them in the limit itself.": "Chaque limite a ses propres alertes : modifie-les dans la limite elle-même.",
@@ -173,5 +167,10 @@
   "Where the borders come from": "D’où viennent les frontières",
   "Version": "Version",
   "About": "À propos",
-  "Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.": "Threshold compte des jours. Il ne donne aucun conseil fiscal ou juridique : la plupart des lois ne regardent pas que les jours, et elles changent. Vérifie la source officielle de chaque limite, ou demande à un conseiller."
+  "Threshold counts days. It gives no tax or legal advice: most laws look at more than days, and they change. Check the official source of each limit, or ask an adviser.": "Threshold compte des jours. Il ne donne aucun conseil fiscal ou juridique : la plupart des lois ne regardent pas que les jours, et elles changent. Vérifie la source officielle de chaque limite, ou demande à un conseiller.",
+  "Add %lld limits with alerts": {"en": {"one": "Add %lld limit with alerts", "other": "Add %lld limits with alerts"}, "fr": {"one": "Ajouter %lld limite avec alertes", "other": "Ajouter %lld limites avec alertes"}},
+  "Add without alerts": "Ajouter sans alertes",
+  "Useful after you add old photos or correct their place. Days known only from photos that are no longer in the library are forgotten. Your corrections stay.": "Utile après l’ajout d’anciennes photos ou la correction de leur lieu. Les jours connus seulement par des photos qui ne sont plus dans la photothèque sont oubliés. Tes corrections restent.",
+  "When you were in the same country before and after a gap, the days in between count there. In a longer gap, or when the country changed, each day counts for the most likely country and stays “to check” until you confirm it.": "Si tu étais dans le même pays avant et après un trou, les jours entre les deux y comptent. Dans un trou plus long, ou si le pays a changé, chaque jour compte pour le pays le plus probable et reste « à vérifier » jusqu’à ce que tu le confirmes.",
+  "A pale square is a day filled in between two known ones. An outlined square is a day without a proof: it counts for the most likely country, and you can check it later.": "Un carré pâle est un jour déduit de ceux qui l’entourent. Un carré avec un contour est un jour sans preuve : il compte pour le pays le plus probable, et tu pourras le vérifier plus tard."
 }

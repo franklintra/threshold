@@ -57,6 +57,7 @@ struct HomeView: View {
                 headline.padding(.bottom, 28)
                 YearMosaic(year: year, highlighted: highlighted).zIndex(1)
                 YearLegend(range: range, highlighted: $highlighted).padding(.top, 14)
+                MarkLegend(model.ledger.records(in: range)).padding(.top, 8)
                 HomeRows(range: range, isPresent: year == model.today.year).padding(.top, 18)
             }
             .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 32)
@@ -91,12 +92,14 @@ private struct HomeRows: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
 
-    private var unresolved: Int { model.ledger.records(in: range).count { $0.status == .unresolved } }
+    private var open: Int { model.ledger.records(in: range).count(where: \.isToCheck) }
+    /// Next to a day that counts nowhere, a day can be without a guess.
+    private var isGuessed: Bool { model.ledger.records(in: range).contains { $0.isToCheck && $0.counts } }
 
     var body: some View {
         VStack(spacing: 0) {
-            if unresolved > 0 {
-                HomeRow(title: Text("\(unresolved) days to check"), value: nil) { router.sheet = .review }
+            if open > 0 {
+                HomeRow(title: Text("\(open) days to check"), detail: isGuessed ? Text("They count for the most likely country.") : nil) { router.sheet = .review }
             }
             if isPresent {
                 ServiceRows()
@@ -107,7 +110,7 @@ private struct HomeRows: View {
         }
         // The last line closes the list, as each row draws the one above it.
         .overlay(alignment: .bottom) { Palette.line.frame(height: 1) }
-        .animation(.snappy, value: unresolved)
+        .animation(.snappy, value: open)
     }
 
     private func title(_ rule: Rule) -> String {
@@ -170,6 +173,7 @@ private struct PhotoScanRow: View {
 
 private struct HomeRow: View {
     var title: Text
+    var detail: Text?
     var value: Text?
     var action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -178,7 +182,11 @@ private struct HomeRow: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         Button(action: action) {
             layout {
-                title.fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    title.fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink)
+                    detail?.font(.subheadline).foregroundStyle(Palette.secondary)
+                }
+                .multilineTextAlignment(.leading)
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 if let value {
                     value.monospacedDigit().foregroundStyle(Palette.secondary).contentTransition(.numericText())

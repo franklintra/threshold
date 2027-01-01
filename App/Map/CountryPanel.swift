@@ -132,7 +132,7 @@ private struct CountryRow: View {
 
     /// Side by side when they fit, else one under the other.
     @ViewBuilder private var details: some View {
-        if row.tally.inferred > 0 || row.tally.possible > 0 {
+        if row.tally.inferred + row.tally.unchecked + row.tally.possible > 0 {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { parts }
                 VStack(alignment: .leading, spacing: 2) { parts }
@@ -143,6 +143,7 @@ private struct CountryRow: View {
     }
     @ViewBuilder private var parts: some View {
         if row.tally.inferred > 0 { Text("\(row.tally.inferred) inferred") }
-        if row.tally.possible > 0 { Text("\(row.tally.possible) to check") }
+        if row.tally.unchecked > 0 { Text("\(row.tally.unchecked) to check") }
+        if row.tally.possible > 0 { Text("up to \(row.tally.possible) more") }
     }
 }

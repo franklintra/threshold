@@ -2,7 +2,8 @@ import SwiftUI
 import ThresholdKit
 
 /// The signature of the app: one square per day, in the colour of its country. Drawn in one Canvas, so a year costs one view.
-/// Observed or manual: a full square. Inferred: the same colour, paler. Unresolved: an outline. Two countries: cut on the diagonal.
+/// Seen or set by hand: a full square. No proof: the same colour, paler. To check: paler too, with an outline. Two countries: cut on the
+/// diagonal, each half with its own strength.
 struct Mosaic: View, Animatable {
     var ledger: Ledger
     var range: ClosedRange<Day>
@@ -85,26 +86,82 @@ struct Mosaic: View, Animatable {
 
     private func draw(_ record: DayRecord, in rect: CGRect, context: inout GraphicsContext) {
         let square = square(rect)
-        guard let last = record.countries.last else {
-            if record.status == .unresolved, highlighted.map({ !$0.isDisjoint(with: record.candidates) }) ?? true {
+        func isShown(_ country: CountryCode) -> Bool { highlighted?.contains(country) ?? true }
+        guard let last = record.countries.last, record.countries.contains(where: isShown) else {
+            if record.isToCheck, record.candidates.isEmpty ? highlighted == nil : record.candidates.contains(where: isShown) {
                 context.stroke(Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: rect.width * 0.2), with: .color(Palette.secondary), lineWidth: 1.2)
             } else {
                 context.fill(square, with: .color(Palette.empty))
             }
             return
         }
-        func color(_ country: CountryCode) -> Color {
-            let base = Palette.country(country, in: colors)
-            if let highlighted, !highlighted.contains(country) { return Palette.empty }
-            return record.status == .inferred ? base.opacity(0.5) : base
+        func color(_ country: CountryCode) -> Color { isShown(country) ? Palette.country(country, in: colors) : Palette.empty }
+        let first = record.countries.first ?? last, morning = Path { p in
+            p.move(to: rect.origin); p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY)); p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY)); p.closeSubpath()
         }
-        context.fill(square, with: .color(color(last)))
-        if let first = record.countries.first, first != last {
-            var inner = context
-            inner.clip(to: square)
-            inner.fill(Path { p in
-                p.move(to: rect.origin); p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY)); p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY)); p.closeSubpath()
-            }, with: .color(color(first)))
+        guard record.isToCheck || !record.isCertain(in: first) || !record.isCertain(in: last) else {
+            context.fill(square, with: .color(color(last)))
+            if first != last {
+                var inner = context
+                inner.clip(to: square)
+                inner.fill(morning, with: .color(color(first)))
+            }
+            return
+        }
+        // Drawn in full, then thinned out: two pale colours one over the other would mix.
+        context.drawLayer { layer in
+            layer.clip(to: square)
+            layer.fill(square, with: .color(color(last)))
+            if first != last { layer.fill(morning, with: .color(color(first))) }
+            layer.blendMode = .destinationOut
+            let half = GraphicsContext.Shading.color(.black.opacity(0.5))
+            if record.isToCheck {
+                let line = min(1.6, max(0.8, rect.width * 0.115))
+                layer.fill(Path(roundedRect: rect.insetBy(dx: line, dy: line), cornerRadius: max(0, rect.width * 0.24 - line)), with: half)
+            } else if !record.isCertain(in: last), !record.isCertain(in: first) {
+                layer.fill(square, with: half)
+            } else if !record.isCertain(in: first) {
+                layer.fill(morning, with: half)
+            } else {
+                var evening = layer
+                evening.clip(to: morning, options: .inverse)
+                evening.fill(square, with: half)
+            }
+        }
+    }
+}
+
+/// What a pale square and an outlined one mean. Only the signs that are in the days shown.
+struct MarkLegend: View {
+    var hasInferred: Bool
+    var hasOpen: Bool
+    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 11
+
+    init(_ records: some Sequence<DayRecord>) {
+        hasInferred = false; hasOpen = false
+        for record in records {
+            if record.isToCheck { hasOpen = true } else if record.countries.contains(where: { !record.isCertain(in: $0) }) { hasInferred = true }
+        }
+    }
+
+    var body: some View {
+        if hasInferred || hasOpen {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { entries }
+                VStack(alignment: .leading, spacing: 4) { entries }
+            }
+            .font(.footnote).foregroundStyle(Palette.secondary)
+        }
+    }
+    @ViewBuilder private var entries: some View {
+        let shape = RoundedRectangle(cornerRadius: side * 0.24)
+        if hasInferred { entry("Filled in") { shape.fill(Palette.secondary.opacity(0.5)) } }
+        if hasOpen { entry("To check") { shape.fill(Palette.secondary.opacity(0.5)).overlay { shape.strokeBorder(Palette.secondary, lineWidth: 1.4) } } }
+    }
+    private func entry(_ title: LocalizedStringKey, @ViewBuilder sign: () -> some View) -> some View {
+        HStack(spacing: 6) {
+            sign().frame(width: side, height: side).accessibilityHidden(true)
+            Text(title)
         }
     }
 }

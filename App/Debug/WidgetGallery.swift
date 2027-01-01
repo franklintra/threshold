@@ -86,7 +86,7 @@ struct WidgetGallery: View {
             widget(.systemMedium) { LimitWidgetView(entry: Limits.long) }
         }
         HStack(spacing: 22) {
-            widget(.systemLarge) { LimitWidgetView(entry: .oneLimit) }
+            widget(.systemLarge) { LimitWidgetView(entry: Limits.over) }
             widget(.systemLarge) { LimitWidgetView(entry: Limits.long) }
         }
         HStack(spacing: 22) {

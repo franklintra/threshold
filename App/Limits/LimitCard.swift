@@ -32,30 +32,31 @@ struct LimitHeadline: View {
     }
 }
 
-/// Used days in full, inferred ones paler, possible ones as an outline. When the count is over, the bar holds it all and a line marks the limit.
+/// Days with a proof in full, inferred ones paler, those to check paler with an outline, as in the mosaic. When the count is over, the bar holds it all and a line marks the limit.
 struct LimitBar: View {
     var used: Int
     var inferred = 0
-    var possible = 0
+    var unchecked = 0
     var limit: Int
     var color: Color
 
     var body: some View {
         Canvas { context, size in
-            let scale = size.width / CGFloat(max(1, limit, used + possible))
+            let scale = size.width / CGFloat(max(1, limit, used))
             func rect(_ from: Int, _ to: Int) -> CGRect { CGRect(x: CGFloat(from) * scale, y: 0, width: CGFloat(to - from) * scale, height: size.height) }
             let shape = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: size.height * 0.36)
             var inside = context
             inside.clip(to: shape)
             inside.fill(shape, with: .color(Palette.empty))
-            inside.fill(Path(rect(0, used - inferred)), with: .color(color))
-            inside.fill(Path(rect(used - inferred, used)), with: .color(color.opacity(0.5)))
-            if possible > 0 {
+            let proven = max(0, used - inferred - unchecked)
+            inside.fill(Path(rect(0, proven)), with: .color(color))
+            inside.fill(Path(rect(proven, used)), with: .color(color.opacity(0.5)))
+            if unchecked > 0 {
                 // A few days make a narrow box: with round corners it would read as a zero.
-                let box = rect(used, used + possible).insetBy(dx: 1, dy: 1), outline = Path(roundedRect: box, cornerRadius: min(size.height * 0.28, box.width * 0.2))
-                inside.stroke(outline, with: .color(Palette.secondary), lineWidth: 1.5)
+                let box = rect(used - unchecked, used).insetBy(dx: 1, dy: 1), outline = Path(roundedRect: box, cornerRadius: min(size.height * 0.28, box.width * 0.2))
+                inside.stroke(outline, with: .color(color), lineWidth: 2)
             }
-            if used + possible > limit {
+            if used > limit {
                 // Ground on both sides keeps the line visible on ink.
                 let x = CGFloat(limit) * scale
                 inside.fill(Path(CGRect(x: x - 3, y: 0, width: 6, height: size.height)), with: .color(Palette.surface))
@@ -76,7 +77,9 @@ struct LimitCard: View {
 
     var body: some View {
         let outlook = RuleOutlook(rule, evaluation, in: model)
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+        // With the days to check, the count is too long to stand beside a sentence.
+        let isStacked = typeSize.isAccessibilitySize || evaluation.unchecked > 0
+        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -93,10 +96,10 @@ struct LimitCard: View {
                 if outlook.isOver { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.ink).accessibilityHidden(true) }
                 if outlook.isReached { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ink).accessibilityHidden(true) }
             }
-            LimitBar(used: evaluation.used, inferred: outlook.inferred, possible: evaluation.possible, limit: evaluation.limit, color: rule.color(in: model))
+            LimitBar(used: evaluation.used, inferred: outlook.inferred, unchecked: evaluation.unchecked, limit: evaluation.limit, color: rule.color(in: model))
             layout {
                 if let next = outlook.next { Text(next).foregroundStyle(Palette.ink) }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if !isStacked { Spacer(minLength: 0) }
                 Text(outlook.count).monospacedDigit().foregroundStyle(Palette.secondary).layoutPriority(1)
             }
             .font(.subheadline)

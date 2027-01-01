@@ -39,7 +39,7 @@ struct Headline: Equatable {
             result.sentence = place.map { String(localized: "\(e.remaining) days left \($0)") } ?? String(localized: "\(e.remaining) days left")
         }
         if place == nil { result.details.append("\(rule.displayName).") }
-        result.details.append(e.possible > 0 ? String(localized: "\(e.used) to \(e.used + e.possible) of \(e.limit).") : String(localized: "\(e.used) of \(e.limit)."))
+        result.details.append(e.unchecked > 0 ? String(localized: "\(e.used) of \(e.limit), \(e.unchecked) to check.") : String(localized: "\(e.used) of \(e.limit)."))
         if let line = presenceLine(model) { result.details.append(line) }
         return result
     }

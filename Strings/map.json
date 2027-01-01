@@ -20,5 +20,6 @@
   "Period": "Période",
   "Show all countries": "Voir tous les pays",
   "Size of the list": "Taille de la liste",
-  "Small list": "Petite liste"
+  "Small list": "Petite liste",
+  "up to %lld more": "jusqu’à %lld de plus"
 }

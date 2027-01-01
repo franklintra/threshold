@@ -79,8 +79,9 @@ private struct LimitContent: View {
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .padding(.top, 4)
             Spacer(minLength: 2)
-            Text(verbatim: main.rule.displayName).lineLimit(2).font(.footnote).foregroundStyle(style.secondary).minimumScaleFactor(0.85)
-            Text(verbatim: main.count).lineLimit(1).font(.footnote).monospacedDigit().foregroundStyle(style.secondary).minimumScaleFactor(0.85)
+            // The days to check make the count longer, in French above all: it then takes the second line of the name.
+            Text(verbatim: main.rule.displayName).lineLimit(main.evaluation.unchecked > 0 ? 1 : 2).font(.footnote).foregroundStyle(style.secondary).minimumScaleFactor(0.85)
+            Text(verbatim: main.count).lineLimit(2).font(.footnote).monospacedDigit().foregroundStyle(style.secondary).minimumScaleFactor(0.85)
             if hasBar { WidgetLimitBar(limit: main, style: style).padding(.top, 6) }
         }
         .multilineTextAlignment(.leading) // A link centres its text.
@@ -113,10 +114,11 @@ private struct LimitContent: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(verbatim: main.caption).font(.headline).foregroundStyle(style.ink).frame(maxWidth: .infinity, alignment: .leading)
-                            Text(verbatim: main.count).font(.footnote).monospacedDigit().foregroundStyle(style.secondary)
+                            if main.evaluation.unchecked == 0 { Text(verbatim: main.count).font(.footnote).monospacedDigit().foregroundStyle(style.secondary) }
                         }
                         // Alone on its line, because the name of a preset is long.
                         Text(verbatim: main.rule.displayName).font(.footnote).foregroundStyle(style.secondary)
+                        if main.evaluation.unchecked > 0 { Text(verbatim: main.count).font(.footnote).monospacedDigit().foregroundStyle(style.secondary) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.85)
                 }
@@ -124,7 +126,7 @@ private struct LimitContent: View {
             .accessibilityLabel(Text(verbatim: main.spoken))
             WidgetMosaic(overview: overview, range: year, style: style)
             if others.isEmpty {
-                MosaicLegend(countries: countries, style: style)
+                MosaicLegend(countries: countries, open: overview.ledger.records(in: year).count(where: \.isToCheck), style: style)
             } else {
                 VStack(spacing: 9) { ForEach(others.prefix(3)) { LimitRow(limit: $0, style: style) } }
             }

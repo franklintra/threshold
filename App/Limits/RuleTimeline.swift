@@ -8,6 +8,12 @@ extension Rule {
         case .midnight: record.countries.last.map { $0 != .internationalWaters && countries.contains($0) } ?? false
         }
     }
+    /// True when it counts, and only a short gap or a journey says so.
+    func countsAsInferred(_ record: DayRecord) -> Bool {
+        var proven = record
+        proven.countries = record.countries.filter { !record.isInferred(in: $0) }
+        return record.status != .unresolved && counts(record) && !counts(proven)
+    }
 }
 
 /// The count of a rule on any day, past or planned. `RuleEngine` gives the numbers of today; this gives the curve of the chart and the
