@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds world.bin (borders) and zones.bin (time zones) in ThresholdKit/Sources/ThresholdKit/Resources.
 
-Sources and licences: docs/data.md. Python's standard library only, but it takes about 6 GB of memory and several minutes.
+Sources and licences: docs/data.md. Python's standard library only, 1.3 GB of memory and two minutes after the downloads.
 Usage: Tools/build-geo.py [folder for the downloads, default ~/.cache/threshold-geo]
 
 world.bin holds arcs, not polygons: a border shared by two countries is stored once, with the country on its left and the one on

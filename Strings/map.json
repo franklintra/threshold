@@ -1,0 +1,24 @@
+{
+  "%lld countries": {
+    "en": {"one": "%lld country", "other": "%lld countries"},
+    "fr": {"one": "%lld pays", "other": "%lld pays"}
+  },
+  "%lld days": {
+    "en": {"one": "%lld day", "other": "%lld days"},
+    "fr": {"one": "%lld jour", "other": "%lld jours"}
+  },
+  "%lld inferred": {
+    "en": {"one": "%lld inferred", "other": "%lld inferred"},
+    "fr": {"one": "%lld déduit", "other": "%lld déduits"}
+  },
+  "%lld to check": "%lld à vérifier",
+  "All years": "Toutes les années",
+  "Borders: geoBoundaries, CC BY 4.0, simplified": "Frontières : geoBoundaries, CC BY 4.0, simplifiées",
+  "Large list": "Grande liste",
+  "Medium list": "Liste moyenne",
+  "No day is counted in this period yet.": "Aucun jour n’est encore compté sur cette période.",
+  "Period": "Période",
+  "Show all countries": "Voir tous les pays",
+  "Size of the list": "Taille de la liste",
+  "Small list": "Petite liste"
+}

@@ -1,6 +1,6 @@
 # Borders and time zones
 
-`Tools/build-geo.py` builds `world.bin` and `zones.bin` (in `ThresholdKit/Sources/ThresholdKit/Resources`) from open data. It needs Python 3 only, about 6 GB of memory, and two minutes after the downloads (350 MB, kept in `~/.cache/threshold-geo`).
+`Tools/build-geo.py` builds `world.bin` and `zones.bin` (in `ThresholdKit/Sources/ThresholdKit/Resources`) from open data. It needs Python 3 only, 1.3 GB of memory, and two minutes after the downloads (350 MB, kept in `~/.cache/threshold-geo`).
 
 ## Sources
 
@@ -11,9 +11,9 @@
 | [Natural Earth](https://www.naturalearthdata.com) 5.1.2, 1:10 m map subunits and populated places | The code of each territory, some 300 small islands, towns with their time zone | Public domain |
 | [tz database](https://www.iana.org/time-zones), `zone.tab` and `backward` | Time-zone places | Public domain |
 
-The app must name geoBoundaries and its licence on a screen the user can open. The files were changed: cut, relabelled and simplified.
+CC BY asks the app to name geoBoundaries and its licence: the list of the Map tab ends with them. The files were changed: cut, relabelled and simplified.
 
-Natural Earth alone is not enough: its borders are some hundred metres off at 1:10 m, so Geneva airport or Campione d'Italia can fall in the wrong country.
+Natural Earth alone is not enough: its borders are some hundred metres off at 1:10 m, so a place near a border can fall in the wrong country.
 
 ## What the script does
 
